@@ -105,6 +105,13 @@ class LocalizationGuardObstacle:
         self.jump_rate = math.radians(
             float(rospy.get_param("~jump_rate_deg_per_sec", 45.0))
         )
+        # Optional translation-discontinuity protection.  It is disabled for
+        # the proven normal scenario and enabled by the Scenario-3 wrapper,
+        # where GNSS reacquisition can correct map->odom abruptly.
+        self.jump_distance = float(rospy.get_param("~jump_distance_m", 0.0))
+        self.jump_linear_rate = float(
+            rospy.get_param("~jump_linear_rate_mps", 0.0)
+        )
 
         if self.check_frequency <= 0.0:
             raise ValueError("check_frequency must be positive")
@@ -114,6 +121,10 @@ class LocalizationGuardObstacle:
             raise ValueError("sensor_timeout must be positive")
         if self.imu_tf_yaw_tolerance <= 0.0:
             raise ValueError("imu_tf_yaw_tolerance_deg must be positive")
+        if self.jump_distance < 0.0:
+            raise ValueError("jump_distance_m must be >= 0")
+        if self.jump_linear_rate < 0.0:
+            raise ValueError("jump_linear_rate_mps must be >= 0")
 
         self.lock = threading.RLock()
         self.start_time = time.monotonic()
@@ -243,6 +254,8 @@ class LocalizationGuardObstacle:
                     rospy.Duration(0.02),
                 )
                 yaw = quaternion_yaw(transform.transform.rotation)
+                translation = transform.transform.translation
+                position = (float(translation.x), float(translation.y))
             except (tf2_ros.LookupException, tf2_ros.ConnectivityException,
                     tf2_ros.ExtrapolationException, ValueError):
                 missing_frames.append(target_frame)
@@ -253,7 +266,7 @@ class LocalizationGuardObstacle:
             self._prune_history(history, now)
 
             previous = self.previous_tf.get(target_frame)
-            self.previous_tf[target_frame] = (now, yaw)
+            self.previous_tf[target_frame] = (now, yaw, position[0], position[1])
             if previous is None:
                 continue
             dt = now - previous[0]
@@ -269,6 +282,30 @@ class LocalizationGuardObstacle:
                         self.base_frame,
                         math.degrees(delta),
                         dt,
+                    )
+                )
+
+            translation_delta = math.hypot(
+                position[0] - previous[2],
+                position[1] - previous[3],
+            )
+            translation_guard_enabled = (
+                self.jump_distance > 0.0 and self.jump_linear_rate > 0.0
+            )
+            if (
+                jump_reason is None
+                and translation_guard_enabled
+                and 0.0 < dt <= self.sensor_timeout
+                and translation_delta >= self.jump_distance
+                and translation_delta / dt >= self.jump_linear_rate
+            ):
+                jump_reason = (
+                    "{}->{} position jumped {:.2f}m in {:.2f}s ({:.2f}m/s)".format(
+                        target_frame,
+                        self.base_frame,
+                        translation_delta,
+                        dt,
+                        translation_delta / dt,
                     )
                 )
 

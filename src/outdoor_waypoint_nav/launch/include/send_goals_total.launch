@@ -2,10 +2,20 @@
 <launch>
   <!-- Waypoint sender for FIXED, FLOAT, normal GPS, and dead reckoning. -->
   <arg name="coordinates_file" default="/waypoint_files/points_total.txt" />
+  <arg name="reverse_waypoint_order" default="false" />
+  <arg name="start_waypoint_index" default="1" />
+  <arg name="waypoint_following_status_topic"
+       default="/outdoor_waypoint_nav/waypoint_following_status" />
+  <arg name="return_to_start_enabled" default="false" />
   <arg name="waypoint_advance_radius" default="0.80" />
 
   <include file="$(find outdoor_waypoint_nav)/launch/include/send_goals_obstacle.launch">
     <arg name="coordinates_file" value="$(arg coordinates_file)" />
+    <arg name="reverse_waypoint_order" value="$(arg reverse_waypoint_order)" />
+    <arg name="start_waypoint_index" value="$(arg start_waypoint_index)" />
+    <arg name="waypoint_following_status_topic"
+         value="$(arg waypoint_following_status_topic)" />
+    <arg name="return_to_start_enabled" value="$(arg return_to_start_enabled)" />
   </include>
 
   <!-- Do not wait for the RTK-only arrival checker.  Completion is based on

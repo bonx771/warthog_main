@@ -2,6 +2,11 @@
 """Obstacle-only entry point for the shared joystick/keyboard controller."""
 
 import os
+import sys
+
+SCRIPT_DIRECTORY = os.path.dirname(os.path.realpath(__file__))
+if SCRIPT_DIRECTORY not in sys.path:
+    sys.path.insert(0, SCRIPT_DIRECTORY)
 
 import joy_launch_control as controller
 import rospkg
@@ -37,7 +42,7 @@ def install_obstacle_navigation_gate():
         if label in (
             "send_goals.launch",
             "send_goals_reverse.launch",
-            "home_to_initial_waypoint.launch",
+            "send_goals_home.launch",
         ):
             if not navigation_ready:
                 rospy.logerr(

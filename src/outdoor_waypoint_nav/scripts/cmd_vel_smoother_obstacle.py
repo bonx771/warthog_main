@@ -12,7 +12,7 @@ import threading
 import time
 
 import rospy
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import PoseStamped, Twist
 from nav_msgs.msg import Odometry, Path
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Bool
@@ -66,6 +66,38 @@ class ObstacleCmdVelSmoother:
         self.enforce_in_place_angular_floor = bool(
             rospy.get_param("~enforce_in_place_angular_floor", False)
         )
+        # TEB intentionally has no minimum forward velocity. On the real
+        # skid-steer base a small, valid TEB command may remain below the
+        # drivetrain's static-friction deadband. This optional assist raises
+        # only a confirmed stalled forward start to the breakaway command; it
+        # is not a permanent minimum-speed clamp.
+        self.linear_startup_assist_enabled = bool(
+            rospy.get_param("~linear_startup_assist_enabled", False)
+        )
+        self.linear_startup_floor = float(
+            rospy.get_param("~linear_startup_floor", 0.0)
+        )
+        self.linear_startup_min_command = float(
+            rospy.get_param("~linear_startup_min_command", 0.02)
+        )
+        self.linear_stuck_velocity_threshold = float(
+            rospy.get_param("~linear_stuck_velocity_threshold", 0.03)
+        )
+        self.linear_stuck_timeout = float(
+            rospy.get_param("~linear_stuck_timeout", 0.50)
+        )
+        self.linear_startup_release_velocity = float(
+            rospy.get_param("~linear_startup_release_velocity", 0.08)
+        )
+        self.linear_startup_release_hold = float(
+            rospy.get_param("~linear_startup_release_hold", 0.30)
+        )
+        self.linear_startup_odom_timeout = float(
+            rospy.get_param("~linear_startup_odom_timeout", 0.50)
+        )
+        self.linear_startup_min_scan_clearance = float(
+            rospy.get_param("~linear_startup_min_scan_clearance", 1.20)
+        )
         self.in_place_linear_threshold = float(
             rospy.get_param("~in_place_linear_threshold", 0.02)
         )
@@ -81,6 +113,14 @@ class ObstacleCmdVelSmoother:
             "~navigation_ready_topic",
             "/outdoor_waypoint_nav/navigation_ready_obstacle",
         )
+        self.external_stop_topic = str(
+            rospy.get_param("~external_stop_topic", "")
+        ).strip()
+        self.external_stop_goal_topic = str(
+            rospy.get_param(
+                "~external_stop_goal_topic", "/move_base/current_goal"
+            )
+        ).strip()
         self.require_navigation_ready = bool(
             rospy.get_param("~require_navigation_ready", True)
         )
@@ -152,12 +192,39 @@ class ObstacleCmdVelSmoother:
             ("pre_align_command_timeout", self.pre_align_command_timeout),
             ("align_yaw_progress_timeout", self.align_yaw_progress_timeout),
             ("align_retry_pause", self.align_retry_pause),
+            ("linear_stuck_timeout", self.linear_stuck_timeout),
+            ("linear_startup_release_hold", self.linear_startup_release_hold),
+            ("linear_startup_odom_timeout", self.linear_startup_odom_timeout),
         ):
             if value <= 0.0:
                 raise ValueError("{} must be positive".format(name))
         self.angular_startup_floor = min(
             self.max_angular, max(0.0, self.angular_startup_floor)
         )
+        self.linear_startup_floor = min(
+            self.max_linear, max(0.0, self.linear_startup_floor)
+        )
+        self.linear_startup_min_command = max(
+            0.0, self.linear_startup_min_command
+        )
+        self.linear_stuck_velocity_threshold = max(
+            0.0, self.linear_stuck_velocity_threshold
+        )
+        self.linear_startup_release_velocity = max(
+            self.linear_stuck_velocity_threshold,
+            self.linear_startup_release_velocity,
+        )
+        self.linear_startup_min_scan_clearance = max(
+            0.0, self.linear_startup_min_scan_clearance
+        )
+        if (
+            self.linear_startup_assist_enabled
+            and self.linear_startup_floor <= self.linear_startup_min_command
+        ):
+            raise ValueError(
+                "linear_startup_floor must be greater than "
+                "linear_startup_min_command when startup assist is enabled"
+            )
         self.align_min_angular = min(
             self.max_angular, max(0.0, self.align_min_angular)
         )
@@ -191,8 +258,12 @@ class ObstacleCmdVelSmoother:
         self.pre_align_angular = 0.0
         self.pre_align_last_command_time = None
         self.latest_odom = None
+        self.latest_linear_velocity = None
         self.latest_plan = None
         self.latest_scan_clearance = None
+        self.linear_startup_candidate_since = None
+        self.linear_startup_active = False
+        self.linear_startup_motion_since = None
         self.target_linear = 0.0
         self.target_angular = 0.0
         self.output_linear = 0.0
@@ -200,6 +271,9 @@ class ObstacleCmdVelSmoother:
         self.last_command_time = None
         self.last_update_time = time.monotonic()
         self.navigation_ready = not self.require_navigation_ready
+        self.external_stop_active = False
+        self.external_stop_goal_seen = False
+        self.external_stop_release_requested = False
 
         self.publisher = rospy.Publisher(self.output_topic, Twist, queue_size=1)
         self.ready_subscriber = rospy.Subscriber(
@@ -208,6 +282,21 @@ class ObstacleCmdVelSmoother:
             self.navigation_ready_callback,
             queue_size=1,
         )
+        self.external_stop_subscriber = None
+        self.external_stop_goal_subscriber = None
+        if self.external_stop_topic:
+            self.external_stop_subscriber = rospy.Subscriber(
+                self.external_stop_topic,
+                Bool,
+                self.external_stop_callback,
+                queue_size=1,
+            )
+            self.external_stop_goal_subscriber = rospy.Subscriber(
+                self.external_stop_goal_topic,
+                PoseStamped,
+                self.external_stop_goal_callback,
+                queue_size=10,
+            )
         self.subscriber = rospy.Subscriber(
             self.input_topic, Twist, self.command_callback, queue_size=1
         )
@@ -237,6 +326,7 @@ class ObstacleCmdVelSmoother:
             "linear accel/decel=%.2f/%.2f m/s^2 | "
             "angular accel/decel=%.2f/%.2f rad/s^2 | "
             "turn startup floor=%.2f rad/s | continuous turn floor=%s | "
+            "linear startup assist=%s (floor=%.2f m/s, wait=%.2fs) | "
             "planner-zero=%s | heading states=%s (slow>%.1fdeg, "
             "drive<%.1fdeg, align>%.1fdeg, exit<%.1fdeg) | "
             "lateral acceleration<=%.2fm/s^2",
@@ -250,6 +340,9 @@ class ObstacleCmdVelSmoother:
             self.angular_decel,
             self.angular_startup_floor,
             "enabled" if self.enforce_in_place_angular_floor else "disabled",
+            "enabled" if self.linear_startup_assist_enabled else "disabled",
+            self.linear_startup_floor,
+            self.linear_stuck_timeout,
             "ramped" if self.smooth_zero_commands else "immediate",
             "enabled" if self.heading_control_enabled else "disabled",
             math.degrees(self.drive_enter_slow_angle),
@@ -262,6 +355,13 @@ class ObstacleCmdVelSmoother:
             rospy.logwarn(
                 "[cmd_vel_smoother_obstacle] Velocity LOCKED until %s is true.",
                 self.navigation_ready_topic,
+            )
+        if self.external_stop_topic:
+            rospy.loginfo(
+                "[cmd_vel_smoother_obstacle] External immediate-stop gate: %s; "
+                "release requires a new goal on %s.",
+                self.external_stop_topic,
+                self.external_stop_goal_topic,
             )
 
     @staticmethod
@@ -293,6 +393,10 @@ class ObstacleCmdVelSmoother:
                 self.normalized_frame(msg.header.frame_id),
                 received_at,
             )
+            self.latest_linear_velocity = (
+                float(msg.twist.twist.linear.x),
+                received_at,
+            )
 
     def plan_callback(self, msg):
         if not msg.poses:
@@ -320,16 +424,96 @@ class ObstacleCmdVelSmoother:
         with self.lock:
             self.latest_scan_clearance = (clearance, time.monotonic())
 
-    def align_clearance_available_locked(self, now):
-        if self.align_min_scan_clearance <= 0.0:
+    def scan_clearance_available_locked(self, now, minimum_clearance):
+        if minimum_clearance <= 0.0:
             return True
         if self.latest_scan_clearance is None:
             return False
         clearance, received_at = self.latest_scan_clearance
         return (
             now - received_at <= self.scan_timeout
-            and clearance >= self.align_min_scan_clearance
+            and clearance >= minimum_clearance
         )
+
+    def align_clearance_available_locked(self, now):
+        return self.scan_clearance_available_locked(
+            now, self.align_min_scan_clearance
+        )
+
+    def reset_linear_startup_assist_locked(self):
+        self.linear_startup_candidate_since = None
+        self.linear_startup_active = False
+        self.linear_startup_motion_since = None
+
+    def linear_startup_target_locked(self, now, requested_linear):
+        """Apply a temporary forward breakaway command after confirmed stall.
+
+        The floor is limited to DRIVE, a fresh stationary odom sample and a
+        clear forward LaserScan. It is released after odometry confirms
+        sustained motion, preserving normal TEB slowing near goals/obstacles.
+        """
+        eligible = (
+            self.linear_startup_assist_enabled
+            and self.motion_state == "DRIVE"
+            and requested_linear > self.linear_startup_min_command
+            and requested_linear < self.linear_startup_floor
+            and self.latest_linear_velocity is not None
+            and self.scan_clearance_available_locked(
+                now, self.linear_startup_min_scan_clearance
+            )
+        )
+        if not eligible:
+            self.reset_linear_startup_assist_locked()
+            return requested_linear
+
+        measured_velocity, odom_time = self.latest_linear_velocity
+        if now - odom_time > self.linear_startup_odom_timeout:
+            self.reset_linear_startup_assist_locked()
+            return requested_linear
+
+        if measured_velocity >= self.linear_startup_release_velocity:
+            self.linear_startup_candidate_since = None
+            if not self.linear_startup_active:
+                return requested_linear
+            if self.linear_startup_motion_since is None:
+                self.linear_startup_motion_since = now
+            elif (
+                now - self.linear_startup_motion_since
+                >= self.linear_startup_release_hold
+            ):
+                self.reset_linear_startup_assist_locked()
+                rospy.loginfo(
+                    "[cmd_vel_smoother_obstacle] Linear startup assist "
+                    "released after odometry confirmed forward motion."
+                )
+                return requested_linear
+            return self.linear_startup_floor
+
+        self.linear_startup_motion_since = None
+        if measured_velocity > self.linear_stuck_velocity_threshold:
+            self.linear_startup_candidate_since = None
+            return (
+                self.linear_startup_floor
+                if self.linear_startup_active
+                else requested_linear
+            )
+
+        if self.linear_startup_active:
+            return self.linear_startup_floor
+        if self.linear_startup_candidate_since is None:
+            self.linear_startup_candidate_since = now
+        elif now - self.linear_startup_candidate_since >= self.linear_stuck_timeout:
+            self.linear_startup_active = True
+            self.linear_startup_motion_since = None
+            rospy.logwarn(
+                "[cmd_vel_smoother_obstacle] Odom reports a stalled forward "
+                "start; temporarily raising %.3f m/s to the %.3f m/s "
+                "breakaway floor.",
+                requested_linear,
+                self.linear_startup_floor,
+            )
+            return self.linear_startup_floor
+        return requested_linear
 
     def heading_error_locked(self, now):
         if not self.heading_control_enabled:
@@ -641,6 +825,7 @@ class ObstacleCmdVelSmoother:
                 self.output_linear = 0.0
                 self.output_angular = 0.0
                 self.last_command_time = None
+                self.reset_linear_startup_assist_locked()
 
         if not ready:
             # The callback path provides an immediate stop; the timer continues
@@ -653,6 +838,81 @@ class ObstacleCmdVelSmoother:
         elif changed:
             rospy.loginfo(
                 "[cmd_vel_smoother_obstacle] Localization ready; velocity ENABLED."
+            )
+
+    def external_stop_callback(self, msg):
+        """Force zero until both release is requested and a new goal exists."""
+        requested_active = bool(msg.data)
+        release_now = False
+        waiting_for_goal = False
+        with self.lock:
+            was_active = self.external_stop_active
+            if requested_active:
+                self.external_stop_active = True
+                self.external_stop_goal_seen = False
+                self.external_stop_release_requested = False
+                self.motion_state = "DRIVE"
+                self.in_place_turn_blocked = False
+                self.alignment_rotation_limited = False
+                self.alignment_rotation = 0.0
+                self.alignment_rotation_limit = 0.0
+                self.alignment_last_yaw_progress_time = None
+                self.alignment_retry_after = 0.0
+                self.raw_linear = 0.0
+                self.raw_angular = 0.0
+                self.pre_align_angular = 0.0
+                self.pre_align_last_command_time = None
+                self.target_linear = 0.0
+                self.target_angular = 0.0
+                self.output_linear = 0.0
+                self.output_angular = 0.0
+                self.last_command_time = None
+                self.latest_plan = None
+                self.reset_linear_startup_assist_locked()
+            elif self.external_stop_active:
+                self.external_stop_release_requested = True
+                if self.external_stop_goal_seen:
+                    self.external_stop_active = False
+                    self.external_stop_release_requested = False
+                    release_now = True
+                else:
+                    waiting_for_goal = True
+
+        if requested_active:
+            # Do not ramp this stop: publish zero from the callback immediately;
+            # update() keeps publishing zero until the HOME goal is confirmed.
+            self.publisher.publish(Twist())
+            if not was_active:
+                rospy.logwarn(
+                    "[cmd_vel_smoother_obstacle] External stop ACTIVE; output forced to zero."
+                )
+        elif release_now:
+            rospy.loginfo(
+                "[cmd_vel_smoother_obstacle] HOME goal confirmed; external "
+                "stop released, waiting for a fresh planner command."
+            )
+        elif waiting_for_goal:
+            rospy.logwarn(
+                "[cmd_vel_smoother_obstacle] Stop release requested before "
+                "the HOME goal arrived; output remains zero."
+            )
+
+    def external_stop_goal_callback(self, _msg):
+        """Record the first move_base goal received after HOME locked motion."""
+        release_now = False
+        with self.lock:
+            if not self.external_stop_active:
+                return
+            self.external_stop_goal_seen = True
+            if self.external_stop_release_requested:
+                self.external_stop_active = False
+                self.external_stop_release_requested = False
+                release_now = True
+
+        if release_now:
+            rospy.loginfo(
+                "[cmd_vel_smoother_obstacle] New HOME goal arrived; external "
+                "stop released, waiting for a fresh planner command."
             )
 
     def command_callback(self, msg):
@@ -675,7 +935,7 @@ class ObstacleCmdVelSmoother:
         is_zero = abs(linear) <= self.deadband and abs(angular) <= self.deadband
 
         with self.lock:
-            if not self.navigation_ready:
+            if not self.navigation_ready or self.external_stop_active:
                 self.last_command_time = None
                 return
             self.last_command_time = now
@@ -719,7 +979,7 @@ class ObstacleCmdVelSmoother:
             is_zero = True
 
         with self.lock:
-            if not self.navigation_ready:
+            if not self.navigation_ready or self.external_stop_active:
                 self.pre_align_last_command_time = None
                 self.pre_align_angular = 0.0
                 return
@@ -734,6 +994,22 @@ class ObstacleCmdVelSmoother:
         with self.lock:
             dt = min(max(now - self.last_update_time, 0.0), 0.20)
             self.last_update_time = now
+
+            if self.external_stop_active:
+                # This branch intentionally bypasses both acceleration ramps
+                # and every planner/pre-align input while HOME is preparing.
+                self.raw_linear = 0.0
+                self.raw_angular = 0.0
+                self.pre_align_angular = 0.0
+                self.pre_align_last_command_time = None
+                self.target_linear = 0.0
+                self.target_angular = 0.0
+                self.output_linear = 0.0
+                self.output_angular = 0.0
+                self.last_command_time = None
+                self.reset_linear_startup_assist_locked()
+                self.publisher.publish(Twist())
+                return
 
             pre_align_fresh = (
                 self.navigation_ready
@@ -764,6 +1040,7 @@ class ObstacleCmdVelSmoother:
                 self.target_angular = 0.0
                 self.output_linear = 0.0
                 self.output_angular = 0.0
+                self.reset_linear_startup_assist_locked()
             else:
                 if pre_align_fresh:
                     # Pre-align owns the output briefly and exclusively. It is
@@ -899,9 +1176,12 @@ class ObstacleCmdVelSmoother:
                             self.set_motion_state_locked("DRIVE", heading_error)
                         self.apply_motion_state_targets_locked(heading_error)
 
+                assisted_linear_target = self.linear_startup_target_locked(
+                    now, self.target_linear
+                )
                 self.output_linear = step_towards(
                     self.output_linear,
-                    self.target_linear,
+                    assisted_linear_target,
                     self.linear_accel,
                     self.linear_decel,
                     dt,

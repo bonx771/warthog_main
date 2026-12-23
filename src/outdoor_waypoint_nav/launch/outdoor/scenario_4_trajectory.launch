@@ -39,7 +39,7 @@
          value="$(arg waypoint_file)"
          type="string" />
 
-  <!-- K4 owns l/y/r/h itself. Do not include joy_launch_control.launch:
+  <!-- K4 owns l/y/r itself. Do not include joy_launch_control.launch:
        its LB/RB callbacks start the legacy collector/sender. -->
   <node ns="/outdoor_waypoint_nav"
         pkg="outdoor_waypoint_nav"

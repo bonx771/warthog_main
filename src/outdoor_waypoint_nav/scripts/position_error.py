@@ -92,10 +92,7 @@ class FinalPositionErrorEvaluator:
             "/outdoor_waypoint_nav/waypoint_following_status",
         )
         self.home_finish_topic = str(
-            rospy.get_param(
-                "~home_finish_topic",
-                "/outdoor_waypoint_nav/home_navigation_status",
-            )
+            rospy.get_param("~home_finish_topic", "")
         ).strip()
         configured_waypoint_file = rospy.get_param("~waypoint_file", "")
         if not configured_waypoint_file:
@@ -250,7 +247,7 @@ class FinalPositionErrorEvaluator:
             )
         rospy.loginfo(
             "[final_position_error] Start this node before waypoint navigation. "
-            "The report image will be generated automatically when navigation or home finishes."
+            "The report image will be generated automatically when navigation finishes."
         )
 
     def _resolve_package_path(self, value):
@@ -601,7 +598,11 @@ class FinalPositionErrorEvaluator:
     def _home_finish_cb(self, msg):
         if not msg.data:
             return
-        self._request_finish("home completion signal", 0, "initial waypoint")
+        self._request_finish(
+            "HOME completion signal",
+            0,
+            "WP1 (initial waypoint)",
+        )
 
     def _request_finish(self, reason, target_index, target_description):
         if self.finish_requested:

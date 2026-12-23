@@ -51,6 +51,11 @@
     <arg name="direct_rtk_position" default="true" />
     <arg name="angular_startup_floor" default="0.5" /> <!-- Lực đề pa khi qua tại chỗ  0.36-->
     <arg name="enforce_in_place_angular_floor" default="false" />
+    <!-- Disabled for the already validated normal scenario. Scenario-3's
+         Terminal-1 wrapper enables these so a GNSS-recovery translation jump
+         stops navigation and rebuilds both costmaps. -->
+    <arg name="localization_jump_distance_m" default="0.0" />
+    <arg name="localization_jump_linear_rate_mps" default="0.0" />
 
     <include if="$(arg use_gps)" file="$(find gps_pkg)/launch/navsat_transform_gps.launch">
       <arg name="serial_port" value="$(arg gps_serial_port)" />
@@ -161,6 +166,10 @@
       <param name="costmap_warmup_duration" value="1.0" />
       <param name="jump_angle_deg" value="5.0" />
       <param name="jump_rate_deg_per_sec" value="45.0" />
+      <param name="jump_distance_m"
+             value="$(arg localization_jump_distance_m)" />
+      <param name="jump_linear_rate_mps"
+             value="$(arg localization_jump_linear_rate_mps)" />
     </node>
 
     <!-- Dedicated obstacle stack: Helios 2-D LaserScan -> VoxelLayer. -->

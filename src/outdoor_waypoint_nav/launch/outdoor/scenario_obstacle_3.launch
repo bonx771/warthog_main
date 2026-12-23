@@ -4,7 +4,7 @@
     Scenario Obstacle 3: LiDAR obstacle avoidance with a temporary GNSS outage.
 
     Terminal 1 must already be running:
-      roslaunch outdoor_waypoint_nav outdoor_waypoint_obstacle.launch
+      roslaunch outdoor_waypoint_nav outdoor_waypoint_obstacle_3.launch
 
     This is the GNSS-outage counterpart of scenario_obstacle.launch. It keeps
     the same obstacle navigation, controls, logging and evaluation flow, but
@@ -22,6 +22,14 @@
        and restore it after 20 m measured by GPS-independent odometry. -->
   <arg name="start_after_waypoint_index" default="2" />
   <arg name="outage_distance_m" default="20.0" />
+  <!-- Scenario-1 motion/navigation parameters are unchanged. These parameters
+       only make the outage boundary and RTK reacquisition deterministic. -->
+  <arg name="max_odom_step_m" default="1.0" />
+  <arg name="odom_stale_timeout_sec" default="1.0" />
+  <arg name="recovery_min_consecutive_rtk_fixes" default="3" />
+  <arg name="recovery_max_horizontal_stddev_m" default="0.20" />
+  <arg name="recovery_fix_wait_timeout_sec" default="3.0" />
+  <arg name="allow_degraded_recovery" default="true" />
 
   <arg name="evaluation_enabled" default="true" />
   <arg name="evaluation_output_dir" default="/results" />
@@ -47,6 +55,16 @@
     <arg name="start_after_waypoint_index"
          value="$(arg start_after_waypoint_index)" />
     <arg name="outage_distance_m" value="$(arg outage_distance_m)" />
+    <arg name="max_odom_step_m" value="$(arg max_odom_step_m)" />
+    <arg name="odom_stale_timeout_sec" value="$(arg odom_stale_timeout_sec)" />
+    <arg name="recovery_min_consecutive_rtk_fixes"
+         value="$(arg recovery_min_consecutive_rtk_fixes)" />
+    <arg name="recovery_max_horizontal_stddev_m"
+         value="$(arg recovery_max_horizontal_stddev_m)" />
+    <arg name="recovery_fix_wait_timeout_sec"
+         value="$(arg recovery_fix_wait_timeout_sec)" />
+    <arg name="allow_degraded_recovery"
+         value="$(arg allow_degraded_recovery)" />
   </include>
 
   <!-- The original outdoor_waypoint_obstacle.launch consumes this selected
@@ -68,6 +86,9 @@
     <arg name="evaluation_finish_delay_sec"
          value="$(arg evaluation_finish_delay_sec)" />
     <arg name="evaluation_waypoint_file" value="$(arg waypoint_file)" />
+    <!-- Keep a continuous independent RTK trace in the report while the
+         localization-selected stream is intentionally silent. -->
+    <arg name="evaluation_gps_topic" value="/gps/fix" />
     <!-- This file can be empty while LB/l is collecting a new route. -->
     <arg name="evaluation_defer_waypoint_load" value="true" />
     <arg name="evaluation_start_on_waypoint_index_zero" value="true" />
@@ -77,6 +98,6 @@
     <arg name="trajectory_waypoint_file" value="$(arg waypoint_file)" />
     <arg name="trajectory_scenario_name" value="scenario_obstacle_3" />
     <arg name="trajectory_scenario_metadata"
-         value="selected_gnss=temporary_outage;reference_gnss=raw_rtk;rtk_arrival_source=/gps/fix;localization_gnss=direct_selected_fix;outage_distance_source=/outdoor_waypoint_nav/odometry/filtered_odom;navigation=move_base_lidar_static_obstacle_avoidance;start_after_wp=$(arg start_after_waypoint_index);outage_distance_m=$(arg outage_distance_m)" />
+         value="selected_gnss=temporary_outage;reference_gnss=raw_rtk;rtk_arrival_source=/gps/fix;localization_gnss=direct_selected_fix;outage_distance_source=/outdoor_waypoint_nav/odometry/filtered_odom;navigation=move_base_lidar_static_obstacle_avoidance;start_after_wp=$(arg start_after_waypoint_index);outage_distance_m=$(arg outage_distance_m);recovery_rtk_fixes=$(arg recovery_min_consecutive_rtk_fixes);recovery_max_stddev_m=$(arg recovery_max_horizontal_stddev_m);recovery_wait_timeout_sec=$(arg recovery_fix_wait_timeout_sec)" />
   </include>
 </launch>

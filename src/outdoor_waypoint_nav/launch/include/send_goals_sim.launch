@@ -3,12 +3,23 @@
 <launch>
 
   <arg name="coordinates_file" default="/waypoint_files/points_sim.txt" />
+  <arg name="reverse_waypoint_order" default="false" />
+  <arg name="start_waypoint_index" default="1" />
+  <arg name="waypoint_following_status_topic"
+       default="/outdoor_waypoint_nav/waypoint_following_status" />
+  <arg name="return_to_start_enabled" default="true" />
 
   <!-- Chạy node đọc waypoint GPS, gửi goal cho move_base và theo dõi tiến trình. -->
   <node ns="/outdoor_waypoint_nav" pkg="outdoor_waypoint_nav" type="gps_waypoint" name="gps_waypoint" output="screen"/>
 
   <!-- File chứa danh sách waypoint lat/long dùng trong mô phỏng. -->
   <param name="/outdoor_waypoint_nav/coordinates_file" value="$(arg coordinates_file)" type="string" />
+  <param name="/outdoor_waypoint_nav/reverse_waypoint_order" value="$(arg reverse_waypoint_order)" type="bool" />
+  <param name="/outdoor_waypoint_nav/start_waypoint_index" value="$(arg start_waypoint_index)" type="int" />
+  <param name="/outdoor_waypoint_nav/waypoint_following_status_topic"
+         value="$(arg waypoint_following_status_topic)" type="string" />
+  <param name="/outdoor_waypoint_nav/return_to_start_enabled"
+         value="$(arg return_to_start_enabled)" type="bool" />
   <!-- Frame dùng để gửi goal cho move_base; thường là map khi đã có TF utm -> map. -->
   <param name="/outdoor_waypoint_nav/goal_frame" value="map" type="string" />
 

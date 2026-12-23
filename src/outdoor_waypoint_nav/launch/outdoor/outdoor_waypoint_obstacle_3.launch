@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<launch>
+  <!--
+    Terminal-1 stack for scenario_obstacle_3.launch.
+
+    Navigation, controller, LiDAR and direct-RTK settings remain identical to
+    the experimentally validated normal obstacle scenario.  The only added
+    protection detects an abrupt map-frame translation when GNSS returns,
+    stops command output, and lets localization_guard_obstacle clear/rebuild
+    both costmaps before motion resumes.
+  -->
+  <arg name="launch_rviz" default="true" />
+  <arg name="recovery_jump_distance_m" default="0.50" />
+  <arg name="recovery_jump_linear_rate_mps" default="2.50" />
+
+  <include file="$(find outdoor_waypoint_nav)/launch/outdoor/outdoor_waypoint_obstacle.launch">
+    <arg name="launch_rviz" value="$(arg launch_rviz)" />
+    <arg name="localization_jump_distance_m"
+         value="$(arg recovery_jump_distance_m)" />
+    <arg name="localization_jump_linear_rate_mps"
+         value="$(arg recovery_jump_linear_rate_mps)" />
+  </include>
+</launch>

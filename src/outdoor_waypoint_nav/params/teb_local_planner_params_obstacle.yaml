@@ -1,0 +1,152 @@
+TebLocalPlannerROS:
+  # ------------------------ CỤM THAM SỐ CHỈNH NHANH -------------------------
+  max_global_plan_lookahead_dist: 4.0
+  # Khoảng TEB nhìn trước trên global plan. Tăng: nhìn xa, quỹ đạo thường mượt hơn
+  # nhưng tối ưu nặng hơn; giảm: phản ứng cục bộ nhanh hơn nhưng dễ ngoặt gắt.
+
+  max_vel_x: 0.80
+  max_vel_trans: 0.80
+  # Vận tốc tiến tối đa (m/s). Nên giữ hai giá trị trên bằng nhau.
+  max_vel_theta: 0.60
+  # Vận tốc quay tối đa (rad/s). Giảm nếu xe quay giật hoặc trượt bánh.
+  acc_lim_x: 0.50
+  # Gia tốc tiến tối đa (m/s^2). Giảm để đề-pa/phanh êm hơn.
+  acc_lim_theta: 0.70
+  # Gia tốc quay tối đa (rad/s^2). Giảm nếu chuyển hướng quá gắt.
+
+  min_obstacle_dist: 0.40
+  # Khoảng hở tối thiểu từ footprint TEB tới vật cản (m). Tăng để tránh xa hơn;
+  # tăng quá lớn có thể khiến xe không tìm được đường qua lối hẹp.
+  inflation_dist: 0.90
+  # Vùng TEB bắt đầu chịu chi phí đẩy xa vật cản. Nên >= min_obstacle_dist.
+
+  weight_obstacle: 50.0
+  # Tăng để né vật cản mạnh hơn; quá cao có thể gây dao động hoặc bí lối hẹp.
+  weight_viapoint: 5.0
+  # Tăng để bám global plan chặt hơn; giảm để TEB tự do vòng vật cản hơn.
+  weight_optimaltime: 10.0
+  # Tăng để ưu tiên thời gian ngắn/đi nhanh; quá cao có thể làm xe cua gắt hơn.
+
+  # LƯU Ý: final_teb.launch ghi đè lại lookahead, vận tốc, gia tốc và khoảng
+  # vật cản bằng các arg cùng tên. Các weight ở trên được dùng trực tiếp từ đây.
+  # --------------------------------------------------------------------------
+
+  # move_base remaps this relative topic to the same filtered odometry used by
+  # the validated TrajectoryPlannerROS flow.
+  odom_topic: odom
+  map_frame: odom
+
+  # A 4 m horizon fits inside the 10 x 10 m rolling local costmap, including
+  # the 1.52 m long footprint. Keep the optimization light enough for 10 Hz.
+  teb_autosize: true
+  dt_ref: 0.30
+  # Bước thời gian mục tiêu của quỹ đạo. Nhỏ hơn: quỹ đạo mịn hơn nhưng tốn CPU;
+  # lớn hơn: nhẹ CPU hơn nhưng phản ứng và quỹ đạo có thể thô hơn.
+  dt_hysteresis: 0.10
+  # Biên cho phép quanh dt_ref, tránh TEB liên tục thêm/bớt điểm quỹ đạo.
+  min_samples: 5
+  # Số pose tối thiểu của quỹ đạo. Tăng nếu đoạn quỹ đạo quá thô.
+  max_samples: 60
+  # Số pose tối đa. Tăng quá cao có thể làm tối ưu chậm trên máy thật.
+  global_plan_overwrite_orientation: true
+  allow_init_with_backwards_motion: false
+  global_plan_viapoint_sep: 0.75
+  # Khoảng cách giữa các via-point lấy từ global plan. Giảm để bám đường global
+  # chặt hơn; tăng để TEB được tự do bo cua/chọn quỹ đạo hơn.
+  via_points_ordered: true
+  global_plan_prune_distance: 1.0
+  # Xóa phần global plan đã đi qua. Quá nhỏ có thể giữ nhiều điểm phía sau xe.
+  exact_arc_length: false
+  force_reinit_new_goal_dist: 1.0
+  # Khởi tạo lại TEB khi goal đổi vị trí quá giá trị này (m).
+  force_reinit_new_goal_angular: 0.78
+  # Khởi tạo lại khi hướng goal đổi quá giá trị này (rad, 0.78 ~ 45 độ).
+  feasibility_check_no_poses: -1
+  feasibility_check_lookahead_distance: 3.0
+  control_look_ahead_poses: 3
+  prevent_look_ahead_poses_near_goal: 1
+  publish_feedback: true
+
+  # Các ràng buộc vận tốc còn lại của xe thật.
+  max_vel_x_backwards: 0.05
+  # Vận tốc lùi tối đa. Giá trị nhỏ hiện tại gần như hạn chế TEB chạy lùi.
+  max_vel_y: 0.0
+  acc_lim_y: 0.0
+  min_turning_radius: 0.0
+  wheelbase: 0.0
+  cmd_angle_instead_rotvel: false
+  use_proportional_saturation: false
+
+  # Preserve the final route's strict 10 cm position tolerance and yaw-agnostic
+  # waypoint behavior. Unlike the simulation profile, the robot stops at goals.
+  xy_goal_tolerance: 0.10
+  # Dung sai vị trí riêng của move_base/TEB (m). Việc xác nhận waypoint cuối còn
+  # chịu ngưỡng GNSS 0.70 m hoặc map-EKF 1.00 m trong scenario_final_teb.launch.
+  yaw_goal_tolerance: 3.1415927
+  # Dung sai hướng gần 180 độ: robot không bị ép xoay đúng hướng tại waypoint.
+  free_goal_vel: false
+  complete_global_plan: true
+  trans_stopped_vel: 0.05
+  theta_stopped_vel: 0.10
+
+  # Base footprint is 1.52 x 1.38 m. The wrapper replaces these vertices with
+  # values derived from its footprint arguments plus the 3 cm costmap padding.
+  footprint_model:
+    type: "polygon"
+    vertices: [[-0.79, -0.72], [-0.79, 0.72], [0.79, 0.72], [0.79, -0.72]]
+
+  # Use occupied local-costmap cells directly. No converter plugin is enabled,
+  # avoiding polygon-conversion latency and preserving current scan semantics.
+  dynamic_obstacle_inflation_dist: 0.90
+  include_costmap_obstacles: true
+  include_dynamic_obstacles: false
+  costmap_obstacles_behind_robot_dist: 1.0
+  # Khoảng phía sau xe vẫn xét vật cản (m), quan trọng khi quay tại chỗ/lùi.
+  legacy_obstacle_association: false
+  obstacle_association_force_inclusion_factor: 2.0
+  obstacle_association_cutoff_factor: 6.0
+  costmap_converter_plugin: ""
+  costmap_converter_spin_thread: true
+  costmap_converter_rate: 5
+
+  # Conservative real-robot optimization: obstacle and forward-motion weights
+  # dominate time minimization. The downstream smoother remains the final hard
+  # command cap and acceleration limiter.
+  no_inner_iterations: 4
+  # Số vòng tối ưu bên trong. Tăng có thể cải thiện quỹ đạo nhưng tăng tải CPU.
+  no_outer_iterations: 3
+  # Số vòng tối ưu bên ngoài. Chỉ tăng khi CPU còn dư và quỹ đạo chưa ổn định.
+  optimization_activate: true
+  optimization_verbose: false
+  penalty_epsilon: 0.02
+  weight_max_vel_x: 2.0
+  weight_max_vel_y: 0.0
+  weight_max_vel_theta: 1.0
+  weight_acc_lim_x: 1.0
+  weight_acc_lim_y: 0.0
+  weight_acc_lim_theta: 1.0
+  weight_kinematics_nh: 1000.0
+  # Trọng số ràng buộc non-holonomic. Giữ cao cho Warthog không đi ngang.
+  weight_kinematics_forward_drive: 100.0
+  # Tăng để ưu tiên chạy tiến, giảm nếu thực sự muốn TEB cân nhắc chạy lùi.
+  weight_kinematics_turning_radius: 1.0
+  weight_shortest_path: 0.10
+  # Tăng: ưu tiên đường ngắn; không nên tăng mạnh khi môi trường nhiều vật cản.
+  weight_inflation: 0.20
+  # Trọng số giữ xe ra khỏi vùng inflation. Tăng dần nếu xe đi quá sát vật cản.
+  weight_dynamic_obstacle: 1.0
+  weight_dynamic_obstacle_inflation: 0.20
+  weight_velocity_obstacle_ratio: 0.0
+  weight_adapt_factor: 2.0
+
+  # Keep a single corridor around GlobalPlanner's route for the first real
+  # deployment. Dynamic prediction and topology switching require wider scan
+  # coverage and separate field validation.
+  enable_homotopy_class_planning: false
+  # false: chỉ tối ưu một hành lang, ổn định và nhẹ CPU. true: thử nhiều đường
+  # vòng vật cản nhưng nặng hơn; chưa nên bật khi chưa thử riêng trên xe thật.
+  enable_multithreading: false
+  selection_cost_hysteresis: 1.0
+
+  shrink_horizon_backup: false
+  oscillation_recovery: false

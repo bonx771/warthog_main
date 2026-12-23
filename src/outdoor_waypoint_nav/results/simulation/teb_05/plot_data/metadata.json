@@ -1,0 +1,18 @@
+{
+  "actual": [
+    7.245253559704741,
+    2.1879811265784896
+  ],
+  "duration_sec": 17.980000000000018,
+  "final_error_m": 43.38693114490918,
+  "goal": [
+    38.70985093328636,
+    32.06112803632823
+  ],
+  "line_width_scale": 1.0,
+  "stop_reason": "manual shutdown",
+  "target_description": "final waypoint",
+  "target_index": 10,
+  "target_name": "WP11",
+  "trajectory_length_m": 9.817306886350705
+}

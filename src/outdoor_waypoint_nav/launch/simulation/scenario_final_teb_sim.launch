@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Complete Terminal-2 simulation of the same GNSS policy used on robot. -->
+  <arg name="gazebo_fix_topic" default="/navsat/fix" />
+  <arg name="sim_gnss_fix_topic"
+       default="/outdoor_waypoint_nav/gps/fix_teb_sim" />
+  <!-- rtk: GBAS + 0.05m sigma; gps: STATUS_FIX + configurable normal sigma. -->
+  <arg name="sim_gnss_quality" default="rtk" />
+  <arg name="sim_rtk_horizontal_sigma_m" default="0.05" />
+  <arg name="sim_gps_horizontal_sigma_m" default="1.50" />
+  <arg name="sim_vertical_sigma_m" default="0.10" />
+  <arg name="rebase_gazebo_gps" default="true" />
+  <arg name="gazebo_reference_latitude" default="49.9" />
+  <arg name="gazebo_reference_longitude" default="8.9" />
+  <arg name="gazebo_reference_altitude" default="0.0" />
+  <arg name="gazebo_reference_heading_deg" default="0.0" />
+
+  <arg name="manual_outage_topic"
+       default="/outdoor_waypoint_nav/final/manual_gnss_outage" />
+  <arg name="waypoint_file"
+       default="/waypoint_files/points_teb_sim.txt" />
+  <arg name="degraded_final_arrival_radius_m" default="1.00" />
+  <arg name="evaluation_enabled" default="true" />
+  <arg name="trajectory_logging_enabled" default="true" />
+  <arg name="result_output_dir" default="/results/simulation" />
+  <arg name="result_prefix" default="teb" />
+  <arg name="result_index_width" default="2" />
+  <arg name="result_save_plot_data" default="true" />
+  <arg name="result_allow_multiple_runs" default="true" />
+
+  <node pkg="outdoor_waypoint_nav"
+        type="sim_gnss_quality_adapter_teb.py"
+        name="sim_gnss_quality_adapter_teb"
+        output="screen"
+        required="true">
+    <param name="input_topic" value="$(arg gazebo_fix_topic)" />
+    <param name="output_topic" value="$(arg sim_gnss_fix_topic)" />
+    <param name="quality_mode" value="$(arg sim_gnss_quality)" />
+    <param name="rebase_enabled"
+           value="$(arg rebase_gazebo_gps)" type="bool" />
+    <param name="set_reference_enabled" value="false" type="bool" />
+    <param name="reference_latitude"
+           value="$(arg gazebo_reference_latitude)" type="double" />
+    <param name="reference_longitude"
+           value="$(arg gazebo_reference_longitude)" type="double" />
+    <param name="reference_altitude"
+           value="$(arg gazebo_reference_altitude)" type="double" />
+    <param name="reference_heading_deg"
+           value="$(arg gazebo_reference_heading_deg)" type="double" />
+    <param name="horizontal_sigma_m"
+           value="$(eval arg('sim_rtk_horizontal_sigma_m') if arg('sim_gnss_quality') == 'rtk' else arg('sim_gps_horizontal_sigma_m'))"
+           type="double" />
+    <param name="vertical_sigma_m"
+           value="$(arg sim_vertical_sigma_m)" type="double" />
+  </node>
+
+  <!-- Reuse the real TEB scenario composition with simulation topics/control.
+       Shared trajectory logging is disabled because the sequential TEB logger
+       below owns results/simulation/teb_NN. -->
+  <include file="$(find outdoor_waypoint_nav)/launch/outdoor/scenario_final_teb.launch">
+    <arg name="raw_fix_topic" value="$(arg sim_gnss_fix_topic)" />
+    <arg name="arrival_fix_topic"
+         value="/outdoor_waypoint_nav/gps/fix_arrival_final_teb_sim" />
+    <arg name="waypoint_file" value="$(arg waypoint_file)" />
+    <arg name="manual_outage_topic" value="$(arg manual_outage_topic)" />
+    <arg name="distance_odom_topic"
+         value="/outdoor_waypoint_nav/odometry/filtered" />
+    <arg name="normal_cmd_topic" value="/cmd_vel_intermediate" />
+    <arg name="pre_align_cmd_topic" value="/cmd_vel_intermediate" />
+    <arg name="send_goals_launch_file"
+         value="$(find outdoor_waypoint_nav)/launch/include/send_goals_obstacle_final_teb_sim.launch" />
+    <arg name="joy_control_launch"
+         value="$(find outdoor_waypoint_nav)/launch/simulation/joy_launch_control_final_teb_sim_internal.launch" />
+    <arg name="degraded_final_arrival_radius_m"
+         value="$(arg degraded_final_arrival_radius_m)" />
+    <arg name="evaluation_enabled" value="$(arg evaluation_enabled)" />
+    <arg name="evaluation_output_dir" value="$(arg result_output_dir)" />
+    <arg name="evaluation_plot_encoder_odometry" value="false" />
+    <arg name="trajectory_logging_enabled" value="false" />
+    <arg name="trajectory_output_dir" value="$(arg result_output_dir)" />
+  </include>
+
+  <param name="/outdoor_waypoint_nav/coordinates_file"
+         value="$(arg waypoint_file)" type="string" />
+  <param name="/real_world_localization_error_eval/save_plot_data"
+         value="$(arg result_save_plot_data)" type="bool" />
+  <param name="/real_world_localization_error_eval/allow_multiple_runs"
+         value="$(arg result_allow_multiple_runs)" type="bool" />
+  <param name="/real_world_localization_error_eval/shutdown_after_report"
+         value="false" type="bool" />
+
+  <node if="$(arg trajectory_logging_enabled)"
+        pkg="outdoor_waypoint_nav"
+        type="experiment_trajectory_csv_logger_teb.py"
+        name="experiment_trajectory_csv_logger"
+        output="screen">
+    <param name="scenario_name" value="$(arg result_prefix)" />
+    <param name="run_naming_mode" value="sequential" />
+    <param name="sequential_index_width"
+           value="$(arg result_index_width)" type="int" />
+    <param name="output_dir" value="$(arg result_output_dir)" />
+    <param name="waypoint_file" value="$(arg waypoint_file)" type="string" />
+    <param name="reference_gps_topic" value="$(arg sim_gnss_fix_topic)" />
+    <param name="controller_odom_topic"
+           value="/outdoor_waypoint_nav/odometry/filtered_map" />
+    <param name="cmd_vel_topic" value="/cmd_vel" />
+    <param name="home_finish_topic"
+           value="/outdoor_waypoint_nav/home_navigation_status" />
+    <param name="allow_multiple_runs"
+           value="$(arg result_allow_multiple_runs)" type="bool" />
+    <param name="outage_active_topic"
+           value="/outdoor_waypoint_nav/final/gnss_outage_active" />
+    <param name="run_directory_topic"
+           value="/outdoor_waypoint_nav/experiment_logger/run_directory" />
+    <param name="finish_delay_sec" value="0.5" type="double" />
+    <param name="scenario_metadata"
+           value="environment=simulation;local_planner=teb;gnss_quality=$(arg sim_gnss_quality);rtk_final_radius_m=0.70;normal_or_lost_final_radius_m=$(arg degraded_final_arrival_radius_m);gnss_loss_navigation=continuous_odom_imu" />
+  </node>
+</launch>

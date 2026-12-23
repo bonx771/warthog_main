@@ -49,7 +49,7 @@
          value="/outdoor_waypoint_nav/odometry/filtered" />
     <arg name="activation_mode" value="waypoint_interval" />
     <arg name="noise_start_after_waypoint_index" value="0" />
-    <!-- Keep noise active for the complete route and return to WP1. -->
+    <!-- Keep noise active for the complete waypoint route. -->
     <arg name="noise_stop_at_waypoint_index" value="1000000" />
     <arg name="alpha" value="$(arg gps_noise_alpha)" />
     <arg name="innovation_sigma_m"

@@ -1,0 +1,229 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="gazebo_fix_topic" default="/navsat/fix" />
+  <arg name="sim_rtk_fix_topic"
+       default="/outdoor_waypoint_nav/gps/fix_rtk_sim" />
+  <arg name="selected_fix_topic"
+       default="/outdoor_waypoint_nav/gps/fix_selected" />
+  <arg name="arrival_fix_topic"
+       default="/outdoor_waypoint_nav/gps/fix_arrival_final_sim" />
+  <arg name="waypoint_file" default="/waypoint_files/points_sim.txt" />
+  <arg name="manual_outage_topic"
+       default="/outdoor_waypoint_nav/final/manual_gnss_outage" />
+  <arg name="outage_active_topic"
+       default="/outdoor_waypoint_nav/final/gnss_outage_active" />
+  <arg name="gnss_state_topic"
+       default="/outdoor_waypoint_nav/final/gnss_state" />
+  <arg name="gnss_initialized_topic"
+       default="/outdoor_waypoint_nav/final/gnss_initialized" />
+  <arg name="global_plan_topic" default="/move_base/NavfnROS/plan" />
+
+  <arg name="rebase_gazebo_gps" default="true" />
+  <arg name="set_gazebo_gps_reference" default="false" />
+  <arg name="gazebo_reference_service"
+       default="$(arg gazebo_fix_topic)/set_reference_geopose" />
+  <arg name="gazebo_reference_latitude" default="49.9" />
+  <arg name="gazebo_reference_longitude" default="8.9" />
+  <arg name="gazebo_reference_altitude" default="0.0" />
+  <!-- This is GeoPose quaternion yaw, not the plugin's referenceHeading.
+       yaw=0 corresponds to the plugin referenceHeading=90 used by Warthog. -->
+  <arg name="gazebo_reference_heading_deg" default="0.0" />
+  <arg name="gazebo_reference_service_timeout_sec" default="30.0" />
+  <arg name="sim_rtk_horizontal_sigma_m" default="0.05" />
+  <arg name="sim_rtk_vertical_sigma_m" default="0.10" />
+  <arg name="raw_fix_timeout_sec" default="1.5" />
+  <arg name="recovery_min_consecutive_rtk_fixes" default="3" />
+  <arg name="recovery_max_horizontal_stddev_m" default="0.20" />
+  <arg name="dead_reckoning_publish_rate_hz" default="10.0" />
+  <arg name="dead_reckoning_odom_timeout_sec" default="0.50" />
+  <arg name="dead_reckoning_initial_sigma_m" default="0.50" />
+  <arg name="dead_reckoning_sigma_per_meter" default="0.05" />
+
+  <arg name="no_path_timeout_sec" default="60.0" />
+  <arg name="plan_stale_timeout_sec" default="2.5" />
+  <arg name="replan_jump_distance_m" default="0.50" />
+  <arg name="replan_jump_linear_rate_mps" default="2.50" />
+  <arg name="recovery_settle_sec" default="0.50" />
+
+  <!-- GNSS waypoint acceptance radii. The final radius also applies to WP1
+       when HOME is selected. Units: metres. -->
+  <arg name="waypoint_arrival_radius_m" default="1.50" />
+  <arg name="final_waypoint_arrival_radius_m" default="0.70" />
+
+  <arg name="evaluation_enabled" default="true" />
+  <arg name="evaluation_output_dir" default="/results/simulation" />
+  <arg name="evaluation_show_plot" default="false" />
+  <arg name="evaluation_finish_delay_sec" default="0.5" />
+  <arg name="trajectory_logging_enabled" default="true" />
+  <arg name="trajectory_output_dir" default="/results/simulation" />
+  <arg name="trajectory_run_naming_mode" default="sequential" />
+  <arg name="remote_heartbeat_topic" default="/hmi/remote_heartbeat" />
+  <arg name="remote_heartbeat_timeout_sec" default="3.0" />
+
+  <param name="/outdoor_waypoint_nav/coordinates_file"
+         value="$(arg waypoint_file)" type="string" />
+  <param name="/outdoor_waypoint_nav/send_goals_launch_file"
+         value="$(find outdoor_waypoint_nav)/launch/include/send_goals_obstacle_final_sim.launch"
+         type="string" />
+  <param name="/outdoor_waypoint_nav/final/resume_waypoint_index"
+         value="1" type="int" />
+  <param name="/outdoor_waypoint_nav/final/waypoint_arrival_radius"
+         value="$(arg waypoint_arrival_radius_m)" type="double" />
+  <param name="/outdoor_waypoint_nav/final/final_waypoint_arrival_radius"
+         value="$(arg final_waypoint_arrival_radius_m)" type="double" />
+  <!-- HOME keeps this gate active until move_base publishes the newly-created
+       reverse goal; there is no fixed-duration release timer. -->
+  <param name="/outdoor_waypoint_nav/final/home_stop_topic"
+         value="/outdoor_waypoint_nav/final/home_stop_active" type="string" />
+
+  <node pkg="outdoor_waypoint_nav"
+        type="sim_rtk_adapter.py"
+        name="sim_rtk_adapter"
+        output="screen">
+    <param name="input_topic" value="$(arg gazebo_fix_topic)" />
+    <param name="output_topic" value="$(arg sim_rtk_fix_topic)" />
+    <param name="rebase_enabled"
+           value="$(arg rebase_gazebo_gps)" type="bool" />
+    <param name="set_reference_enabled"
+           value="$(arg set_gazebo_gps_reference)" type="bool" />
+    <param name="set_reference_service"
+           value="$(arg gazebo_reference_service)" />
+    <param name="reference_latitude"
+           value="$(arg gazebo_reference_latitude)" type="double" />
+    <param name="reference_longitude"
+           value="$(arg gazebo_reference_longitude)" type="double" />
+    <param name="reference_altitude"
+           value="$(arg gazebo_reference_altitude)" type="double" />
+    <param name="reference_heading_deg"
+           value="$(arg gazebo_reference_heading_deg)" type="double" />
+    <param name="reference_service_timeout_sec"
+           value="$(arg gazebo_reference_service_timeout_sec)" type="double" />
+    <param name="horizontal_sigma_m"
+           value="$(arg sim_rtk_horizontal_sigma_m)" type="double" />
+    <param name="vertical_sigma_m"
+           value="$(arg sim_rtk_vertical_sigma_m)" type="double" />
+  </node>
+
+  <!-- Sole publisher to the GNSS stream consumed by final_sim localization. -->
+  <node pkg="outdoor_waypoint_nav"
+        type="final_gnss_gate.py"
+        name="final_gnss_gate_sim"
+        output="screen">
+    <param name="input_topic" value="$(arg sim_rtk_fix_topic)" />
+    <param name="output_topic" value="$(arg selected_fix_topic)" />
+    <param name="manual_outage_topic" value="$(arg manual_outage_topic)" />
+    <param name="outage_active_topic" value="$(arg outage_active_topic)" />
+    <param name="state_topic" value="$(arg gnss_state_topic)" />
+    <param name="initialized_topic" value="$(arg gnss_initialized_topic)" />
+    <param name="raw_fix_timeout_sec"
+           value="$(arg raw_fix_timeout_sec)" type="double" />
+    <param name="recovery_min_consecutive_rtk_fixes"
+           value="$(arg recovery_min_consecutive_rtk_fixes)" type="int" />
+    <param name="recovery_max_horizontal_stddev_m"
+           value="$(arg recovery_max_horizontal_stddev_m)" type="double" />
+  </node>
+
+  <node pkg="outdoor_waypoint_nav"
+        type="final_arrival_fix.py"
+        name="final_arrival_fix_sim"
+        output="screen">
+    <param name="raw_fix_topic" value="$(arg sim_rtk_fix_topic)" />
+    <param name="output_topic" value="$(arg arrival_fix_topic)" />
+    <param name="outage_active_topic" value="$(arg outage_active_topic)" />
+    <param name="map_odom_topic"
+           value="/outdoor_waypoint_nav/odometry/filtered_map" />
+    <!-- Simulation's local EKF publishes filtered, not filtered_odom. -->
+    <param name="distance_odom_topic"
+           value="/outdoor_waypoint_nav/odometry/filtered" />
+    <param name="to_ll_service"
+           value="/outdoor_waypoint_nav/toLL" />
+    <param name="publish_rate_hz"
+           value="$(arg dead_reckoning_publish_rate_hz)" type="double" />
+    <param name="odom_timeout_sec"
+           value="$(arg dead_reckoning_odom_timeout_sec)" type="double" />
+    <param name="initial_sigma_m"
+           value="$(arg dead_reckoning_initial_sigma_m)" type="double" />
+    <param name="sigma_per_meter"
+           value="$(arg dead_reckoning_sigma_per_meter)" type="double" />
+  </node>
+
+  <node pkg="outdoor_waypoint_nav"
+        type="final_navigation_manager.py"
+        name="final_navigation_manager_sim"
+        output="screen">
+    <param name="gnss_state_topic" value="$(arg gnss_state_topic)" />
+    <param name="map_odom_topic"
+           value="/outdoor_waypoint_nav/odometry/filtered_map" />
+    <param name="global_plan_topic" value="$(arg global_plan_topic)" />
+    <param name="goal_topic" value="/move_base/goal" />
+    <param name="status_topic" value="/move_base/status" />
+    <param name="cancel_topic" value="/move_base/cancel" />
+    <param name="clear_costmaps_service" value="/move_base/clear_costmaps" />
+    <param name="replan_topic"
+           value="/outdoor_waypoint_nav/replan_requested" />
+    <param name="normal_cmd_topic" value="/cmd_vel_intermediate" />
+    <param name="pre_align_cmd_topic" value="/cmd_vel_intermediate" />
+    <param name="timeout_active_topic"
+           value="/outdoor_waypoint_nav/final/no_path_timeout_active" />
+    <param name="no_path_timeout_sec"
+           value="$(arg no_path_timeout_sec)" type="double" />
+    <param name="plan_stale_timeout_sec"
+           value="$(arg plan_stale_timeout_sec)" type="double" />
+    <param name="translation_jump_distance_m"
+           value="$(arg replan_jump_distance_m)" type="double" />
+    <param name="translation_jump_linear_rate_mps"
+           value="$(arg replan_jump_linear_rate_mps)" type="double" />
+    <param name="recovery_settle_sec"
+           value="$(arg recovery_settle_sec)" type="double" />
+  </node>
+
+  <!-- End-to-end remote-control failsafe. It arms on the first heartbeat and
+       injects the same Joy button as keyboard 'h' once a heartbeat outage lasts
+       three seconds. The existing final HOME flow then stops, cancels the old
+       goal, and returns through the traversed waypoints to WP1. -->
+  <node ns="/outdoor_waypoint_nav"
+        pkg="outdoor_waypoint_nav"
+        type="remote_heartbeat_home_watchdog.py"
+        name="remote_heartbeat_home_watchdog"
+        output="screen">
+    <param name="heartbeat_topic" value="$(arg remote_heartbeat_topic)" />
+    <param name="timeout_sec"
+           value="$(arg remote_heartbeat_timeout_sec)" type="double" />
+    <param name="joy_topic"
+           value="/outdoor_waypoint_nav/keyboard_joy" />
+    <param name="home_button_index" value="0" type="int" />
+    <param name="button_count" value="8" type="int" />
+    <param name="check_rate_hz" value="20.0" type="double" />
+  </node>
+
+  <include file="$(find outdoor_waypoint_nav)/launch/include/experiment_control_and_evaluation.launch">
+    <arg name="joy_control_launch"
+         value="$(find outdoor_waypoint_nav)/launch/simulation/joy_launch_control_final_sim.launch" />
+    <arg name="evaluation_enabled" value="$(arg evaluation_enabled)" />
+    <arg name="evaluation_output_dir" value="$(arg evaluation_output_dir)" />
+    <arg name="evaluation_show_plot" value="$(arg evaluation_show_plot)" />
+    <arg name="evaluation_finish_delay_sec"
+         value="$(arg evaluation_finish_delay_sec)" />
+    <arg name="evaluation_home_finish_topic"
+         value="/outdoor_waypoint_nav/home_navigation_status" />
+    <arg name="evaluation_waypoint_file" value="$(arg waypoint_file)" />
+    <arg name="evaluation_gps_topic" value="$(arg sim_rtk_fix_topic)" />
+    <arg name="evaluation_plot_encoder_odometry" value="false" />
+    <arg name="evaluation_defer_waypoint_load" value="true" />
+    <arg name="evaluation_start_on_waypoint_index_zero" value="true" />
+    <arg name="trajectory_logging_enabled"
+         value="$(arg trajectory_logging_enabled)" />
+    <arg name="trajectory_output_dir" value="$(arg trajectory_output_dir)" />
+    <arg name="trajectory_run_naming_mode"
+         value="$(arg trajectory_run_naming_mode)" />
+    <arg name="trajectory_waypoint_file" value="$(arg waypoint_file)" />
+    <arg name="trajectory_home_finish_topic"
+         value="/outdoor_waypoint_nav/home_navigation_status" />
+    <arg name="trajectory_outage_active_topic"
+         value="$(arg outage_active_topic)" />
+    <arg name="trajectory_scenario_name" value="scenario_final_sim" />
+    <arg name="trajectory_scenario_metadata"
+         value="environment=simulation;gazebo_gps_reference_lat=$(arg gazebo_reference_latitude);gazebo_gps_reference_lon=$(arg gazebo_reference_longitude);gazebo_gps_reference_source=sim_adapter_wgs84_rebase;gazebo_gps_metadata=rtk_fixed_adapter;localization_gnss=sim_rtk_via_final_recovery_gate;normal_arrival=sim_rtk;outage_arrival=map_ekf_dead_reckoning;navigation=move_base_lidar_scenario_1_parameters;translation_jump_velocity_lock=disabled;translation_jump_action=clear_costmaps_and_replan;rtk_recovery=clear_costmaps_and_replan;continuous_no_path_timeout_sec=$(arg no_path_timeout_sec);manual_outage_command=miss;manual_recovery_command=fix;recovery_rtk_fixes=$(arg recovery_min_consecutive_rtk_fixes);recovery_max_stddev_m=$(arg recovery_max_horizontal_stddev_m)" />
+  </include>
+</launch>

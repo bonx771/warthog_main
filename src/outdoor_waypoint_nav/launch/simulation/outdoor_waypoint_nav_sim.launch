@@ -10,12 +10,15 @@
   <arg name="launch_rviz" default="true" />
   <arg name="record_gps_waypoints" default="true" />
   <arg name="gps_fix_topic" default="/outdoor_waypoint_nav/gps/fix_selected" />
+  <arg name="direct_rtk_position" default="false" />
+  <arg name="sim_nav_sensors" default="true" />
 
   <!-- Run gazebo to simulate robot -->
     <include file="$(find outdoor_waypoint_nav)/launch/include/gazebo.launch">
       <arg name="world_name" value="$(arg world_name)" />
       <arg name="gui" value="$(arg gazebo_gui)" />
       <arg name="headless" value="$(arg gazebo_headless)" />
+      <arg name="sim_nav_sensors" value="$(arg sim_nav_sensors)" />
     </include>
 
 
@@ -23,6 +26,7 @@
   <!-- Launch robot_localization and navsat node -->
     <include file="$(find outdoor_waypoint_nav)/launch/include/localization_run_sim.launch">
       <arg name="gps_fix_topic" value="$(arg gps_fix_topic)" />
+      <arg name="direct_rtk_position" value="$(arg direct_rtk_position)" />
     </include>
   <!-- Record GPS trajectory to waypoint file -->
     <include if="$(arg record_gps_waypoints)"

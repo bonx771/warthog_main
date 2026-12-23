@@ -15,7 +15,13 @@ GlobalPlanner:
   cost_factor: 0.50
   allow_unknown: true
   default_tolerance: 0.30
-  outline_map: true
+  # A lethal outline is appropriate for a fixed map, but on a rolling
+  # costmap GlobalPlanner writes that outline into the live master grid. When
+  # the window moves, Costmap2D copies the overlap and preserves old outlines,
+  # producing the nested square/stripe walls seen in RViz. Array bounds already
+  # prevent Dijkstra from expanding outside the costmap, and obstacle goals are
+  # kept well inside it by the 60 m virtual-subgoal stage.
+  outline_map: false
 
   orientation_mode: 1
   orientation_window_size: 3

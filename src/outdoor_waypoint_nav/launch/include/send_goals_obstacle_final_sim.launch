@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Scenario-1 obstacle motion and retry parameters, connected to Gazebo's
+       move_base -> /cmd_vel_intermediate -> safety_node command chain. -->
+  <arg name="coordinates_file" default="/waypoint_files/points_sim.txt" />
+  <arg name="reverse_waypoint_order" default="false" />
+  <arg name="start_waypoint_index" default="1" />
+  <arg name="waypoint_following_status_topic"
+       default="/outdoor_waypoint_nav/waypoint_following_status" />
+  <arg name="return_to_start_enabled" default="false" />
+  <arg name="arrival_fix_topic"
+       default="/outdoor_waypoint_nav/gps/fix_arrival_final_sim" />
+  <arg name="waypoint_arrival_radius" default="1.50" />
+  <arg name="final_waypoint_arrival_radius" default="0.70" />
+
+  <include file="$(find outdoor_waypoint_nav)/launch/include/send_goals_obstacle.launch">
+    <arg name="coordinates_file" value="$(arg coordinates_file)" />
+    <arg name="reverse_waypoint_order" value="$(arg reverse_waypoint_order)" />
+    <arg name="start_waypoint_index" value="$(arg start_waypoint_index)" />
+    <arg name="waypoint_following_status_topic"
+         value="$(arg waypoint_following_status_topic)" />
+    <arg name="return_to_start_enabled" value="$(arg return_to_start_enabled)" />
+    <arg name="rtk_fix_topic" value="$(arg arrival_fix_topic)" />
+    <arg name="waypoint_arrival_radius"
+         value="$(arg waypoint_arrival_radius)" />
+    <arg name="final_waypoint_arrival_radius"
+         value="$(arg final_waypoint_arrival_radius)" />
+  </include>
+
+  <!-- These overrides must follow the include because the shared obstacle
+       sender installs the real robot command topics as its defaults. -->
+  <param name="/outdoor_waypoint_nav/waypoint_cmd_topic"
+         value="/cmd_vel_intermediate" type="string" />
+  <param name="/outdoor_waypoint_nav/waypoint_pre_align_cmd_topic"
+         value="/cmd_vel_intermediate" type="string" />
+  <!-- final_sim owns one alignment stage after move_base receives the goal. -->
+  <param name="/outdoor_waypoint_nav/waypoint_pre_align_enabled"
+         value="false" type="bool" />
+  <param name="/outdoor_waypoint_nav/safety_replan_enabled"
+         value="true" type="bool" />
+  <param name="/outdoor_waypoint_nav/safety_replan_topic"
+         value="/outdoor_waypoint_nav/replan_requested" type="string" />
+  <param name="/outdoor_waypoint_nav/safety_replan_cooldown"
+         value="0.0" type="double" />
+</launch>

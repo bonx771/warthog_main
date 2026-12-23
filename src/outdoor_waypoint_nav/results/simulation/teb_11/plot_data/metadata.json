@@ -1,0 +1,18 @@
+{
+  "actual": [
+    0.2979337199700126,
+    -0.06215135782976928
+  ],
+  "duration_sec": 65.77999999999997,
+  "final_error_m": 0.30432068416702385,
+  "goal": [
+    0.00014087185263633728,
+    0.0005423294284128133
+  ],
+  "line_width_scale": 1.0,
+  "stop_reason": "HOME completion signal",
+  "target_description": "WP1 (initial waypoint)",
+  "target_index": 0,
+  "target_name": "WP1",
+  "trajectory_length_m": 39.919843406970664
+}

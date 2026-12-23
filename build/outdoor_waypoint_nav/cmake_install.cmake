@@ -85,6 +85,18 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/final_arrival_fix.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/final_gnss_gate.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/final_navigation_manager.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/filtered_collect_gps_waypoints.py")
 endif()
 
@@ -109,10 +121,6 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/home_to_initial_waypoint.py")
-endif()
-
-if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/imu_covariance_log.py")
 endif()
 
@@ -133,6 +141,14 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/joy_launch_control_final.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/joy_launch_control_obstacle.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/joy_launch_control_continuous.py")
 endif()
 
@@ -142,6 +158,10 @@ endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/keyboard_to_joy.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/keyboard_final_control.py")
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
@@ -165,14 +185,18 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/return_home.py")
-endif()
-
-if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/record_gps_waypoints.py")
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/remote_heartbeat_home_watchdog.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/scenario_4_waypoint_manager.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/outdoor_waypoint_nav" TYPE PROGRAM FILES "/home/cuong/warthog/build/outdoor_waypoint_nav/catkin_generated/installspace/sim_rtk_adapter.py")
 endif()
 

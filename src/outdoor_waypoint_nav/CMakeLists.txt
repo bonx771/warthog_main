@@ -68,28 +68,34 @@ catkin_install_python(PROGRAMS
   scripts/position_error.py
   scripts/encoder_odometry_node.py
   scripts/experiment_trajectory_csv_logger.py
+  scripts/final_arrival_fix.py
+  scripts/final_gnss_gate.py
+  scripts/final_navigation_manager.py
   scripts/filtered_collect_gps_waypoints.py
   scripts/gnss_correlated_noise.py
   scripts/gnss_outage_gate.py
   scripts/gnss_periodic_gate.py
   scripts/gps_kalman_filter.py
   scripts/gps_covariance_relay.py
-  scripts/home_to_initial_waypoint.py
   scripts/imu_covariance_log.py
   scripts/imu_covariance_relay.py
   scripts/inovation.py
   scripts/inovation_sim.py
   scripts/joy_launch_control.py
+  scripts/joy_launch_control_final.py
+  scripts/joy_launch_control_obstacle.py
   scripts/joy_launch_control_continuous.py
   scripts/joy_launch_control_mapping.py
   scripts/keyboard_to_joy.py
+  scripts/keyboard_final_control.py
   scripts/path_node.py
   scripts/plot_results.py
   scripts/square_eval.py
   scripts/stationary_gps_gate.py
   scripts/tracking_control.py
-  scripts/return_home.py
   scripts/record_gps_waypoints.py
+  scripts/remote_heartbeat_home_watchdog.py
   scripts/scenario_4_waypoint_manager.py
+  scripts/sim_rtk_adapter.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )

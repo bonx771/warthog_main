@@ -14,6 +14,8 @@
   <arg name="launch_rviz" default="true" />
   <arg name="record_gps_waypoints" default="true" />
   <arg name="gps_fix_topic" default="/outdoor_waypoint_nav/gps/fix_selected" />
+  <arg name="direct_rtk_position" default="false" />
+  <arg name="sim_nav_sensors" default="true" />
 
   <include file="$(find outdoor_waypoint_nav)/launch/simulation/outdoor_waypoint_nav_sim.launch">
     <arg name="world_name" value="$(arg world_name)" />
@@ -22,6 +24,8 @@
     <arg name="launch_rviz" value="$(arg launch_rviz)" />
     <arg name="record_gps_waypoints" value="$(arg record_gps_waypoints)" />
     <arg name="gps_fix_topic" value="$(arg gps_fix_topic)" />
+    <arg name="direct_rtk_position" value="$(arg direct_rtk_position)" />
+    <arg name="sim_nav_sensors" value="$(arg sim_nav_sensors)" />
   </include>
 
   <!-- Narrow-passage profile. The robot footprint is 1.50 m wide with 0.02 m

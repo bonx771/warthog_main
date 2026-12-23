@@ -12,7 +12,7 @@ Keyboard / joystick state machine:
     l -> wait for WP1
     y -> sample stationary WP1 and heading, then generate/validate/lock route
     r -> start gps_waypoint with the locked route
-    h -> return to WP1 of the locked route
+    h -> stop and follow the traversed waypoints back to WP1
 
 The standard joy_launch_control.py is deliberately not used here because its
 LB/RB handlers start the legacy collector/sender and would overwrite the
@@ -114,6 +114,9 @@ class Scenario4WaypointManager:
         self.finish_topic = rospy.get_param(
             "~finish_topic", "/outdoor_waypoint_nav/waypoint_following_status"
         )
+        self.home_finish_topic = rospy.get_param(
+            "~home_finish_topic", "/outdoor_waypoint_nav/home_navigation_status"
+        )
         self.reached_waypoint_topic = rospy.get_param(
             "~reached_waypoint_topic",
             "/outdoor_waypoint_nav/waypoint_reached_index",
@@ -174,16 +177,11 @@ class Scenario4WaypointManager:
         self.heading_calibration_launch_path = os.path.join(
             self.package_dir, "launch", "include", "heading_calibration.launch"
         )
-        home_launch_value = rospy.get_param(
-            "~home_launch_file", "/launch/include/home_to_initial_waypoint.launch"
-        )
-        self.home_launch_path = self._resolve_package_launch_file(home_launch_value)
-
         self.button_numbers = {
             "l": int(rospy.get_param("~l_button_num", 4)),
             "y": int(rospy.get_param("~y_button_num", 3)),
-            "h": int(rospy.get_param("~h_button_num", 0)),
             "r": int(rospy.get_param("~r_button_num", 5)),
+            "h": int(rospy.get_param("~h_button_num", 0)),
             "b": int(rospy.get_param("~b_button_num", 1)),
         }
         self.previous_buttons = {
@@ -200,10 +198,8 @@ class Scenario4WaypointManager:
         self.anchor = None
         self.route_points = []
         self.sender_process = None
-        self.home_process = None
         self.calibration_process = None
         self.sender_output_thread = None
-        self.home_output_thread = None
         self.calibration_output_thread = None
         self.last_reached_index = 0
         self.finish_pending = False
@@ -237,6 +233,9 @@ class Scenario4WaypointManager:
         )
         rospy.Subscriber(self.command_topic, String, self._command_cb, queue_size=20)
         rospy.Subscriber(self.finish_topic, Bool, self._finish_cb, queue_size=10)
+        rospy.Subscriber(
+            self.home_finish_topic, Bool, self._home_finish_cb, queue_size=10
+        )
         rospy.Subscriber(
             self.reached_waypoint_topic,
             Int32,
@@ -283,8 +282,8 @@ class Scenario4WaypointManager:
 
     def _print_help(self):
         rospy.loginfo(
-            "[scenario4] Key sequence: l -> y -> r | h returns to WP1 | "
-            "b aborts a run."
+            "[scenario4] Key sequence: l -> y -> r | h returns through "
+            "traversed waypoints | b aborts a run."
         )
         rospy.loginfo(
             "[scenario4] theta=%.1f deg, total route=%.1f m, generated file=%s",
@@ -369,7 +368,7 @@ class Scenario4WaypointManager:
     def _timer_cb(self, _event):
         if self.state == STATE_RUNNING:
             self._check_sender_exit()
-        if self.state == STATE_RETURNING_HOME:
+        elif self.state == STATE_RETURNING_HOME:
             self._check_home_exit()
         if self.state != STATE_SAMPLING:
             return
@@ -402,22 +401,26 @@ class Scenario4WaypointManager:
         )
 
     def _check_home_exit(self):
-        if self.home_process is None or self.home_process.poll() is None:
+        if self.sender_process is None or self.sender_process.poll() is None:
+            self.sender_exit_observed_at = None
             return
-
-        return_code = self.home_process.poll()
-        self.home_process = None
+        now = rospy.Time.now()
+        if self.sender_exit_observed_at is None:
+            self.sender_exit_observed_at = now
+            return
+        if (now - self.sender_exit_observed_at).to_sec() < 0.5:
+            return
+        return_code = self.sender_process.poll()
+        self.sender_process = None
+        if self.state != STATE_RETURNING_HOME:
+            return
         self._publish_route_ready(True)
-        if return_code == 0:
-            self._set_state(
-                STATE_HOME,
-                "Đã về waypoint ban đầu WP1. Run hiện tại kết thúc; khởi động lại Terminal 2 trước lần đo tiếp theo.",
-            )
-        else:
-            self._set_state(
-                STATE_ABORTED,
-                "Lệnh home dừng lỗi. Đã gửi vận tốc 0; kiểm tra log trước khi chạy lại.",
-            )
+        self._set_state(
+            STATE_ABORTED,
+            "Lệnh h dừng trước khi báo đã về WP1 (exit {}). Kiểm tra log.".format(
+                return_code
+            ),
+        )
 
     def _lookup_utm_yaw(self):
         try:
@@ -972,32 +975,41 @@ class Scenario4WaypointManager:
     def _start_home_return(self):
         if not self.route_points or not os.path.isfile(self.route_file_path):
             rospy.logwarn(
-                "[scenario4] Chưa có route K4 đã khóa để về WP1. Nhấn l rồi y trước."
+                "[scenario4] Chưa có route đã khóa. Nhấn l rồi y trước khi dùng h."
             )
             return
-        if self._process_is_running(self.home_process):
-            rospy.logwarn("[scenario4] Home return đang chạy.")
-            return
-        if not os.path.isfile(self.home_launch_path):
-            rospy.logerr("[scenario4] Không tìm thấy home launch: %s", self.home_launch_path)
-            return
 
+        waypoint_count = len(self.route_points)
+        return_anchor = max(1, min(self.last_reached_index, waypoint_count))
+        reverse_start_index = waypoint_count - return_anchor + 1
+
+        rospy.logwarn(
+            "[scenario4] HOME: dừng ngay và quay về qua WP%d..WP1 "
+            "(reverse index %d/%d).",
+            return_anchor,
+            reverse_start_index,
+            waypoint_count,
+        )
         self._publish_zero_velocity()
         if self._process_is_running(self.sender_process):
             self._terminate_process(self.sender_process, "gps_waypoint")
-            self.sender_process = None
-        if self._process_is_running(self.calibration_process):
-            self._terminate_process(self.calibration_process, "heading calibration")
-            self.calibration_process = None
+        self.sender_process = None
+        self._publish_zero_velocity()
 
         rospy.set_param("/outdoor_waypoint_nav/coordinates_file", self.route_file_param)
         command = [
             "roslaunch",
-            self.home_launch_path,
+            self.send_launch_path,
             "coordinates_file:={}".format(self.route_file_param),
+            "reverse_waypoint_order:=true",
+            "start_waypoint_index:={}".format(reverse_start_index),
+            "waypoint_following_status_topic:={}".format(self.home_finish_topic),
+            "return_to_start_enabled:=false",
         ]
         try:
-            self.home_process = subprocess.Popen(
+            self.finish_pending = False
+            self.sender_exit_observed_at = None
+            self.sender_process = subprocess.Popen(
                 command,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
@@ -1006,23 +1018,23 @@ class Scenario4WaypointManager:
                 preexec_fn=os.setsid,
             )
         except OSError as exc:
-            rospy.logerr("[scenario4] Không khởi được home return: %s", exc)
-            self.home_process = None
+            rospy.logerr("[scenario4] Không khởi được đường về: %s", exc)
+            self.sender_process = None
             self._publish_route_ready(True)
             return
 
-        self.home_output_thread = threading.Thread(
+        self.sender_output_thread = threading.Thread(
             target=self._relay_process_output,
-            args=(self.home_process, "scenario4 home"),
+            args=(self.sender_process, "scenario4 home"),
             daemon=True,
         )
-        self.home_output_thread.start()
+        self.sender_output_thread.start()
         self._publish_route_ready(True)
         self._publish_run_started(False)
         self._set_state(
             STATE_RETURNING_HOME,
-            "Đang dừng route hiện tại và đưa UGV về WP1 từ {}.".format(
-                self.route_file_param
+            "Đang quay về WP1 qua các waypoint đã đi: WP{}..WP1.".format(
+                return_anchor
             ),
         )
 
@@ -1040,6 +1052,17 @@ class Scenario4WaypointManager:
         self.finish_pending = True
         self.finish_timer = rospy.Timer(
             rospy.Duration(0.2), self._finalize_route_from_status, oneshot=True
+        )
+
+    def _home_finish_cb(self, message):
+        if not message.data or self.state != STATE_RETURNING_HOME:
+            return
+        self._publish_zero_velocity()
+        self.sender_exit_observed_at = None
+        self._publish_route_ready(True)
+        self._set_state(
+            STATE_HOME,
+            "Đã về WP1 qua các waypoint đã đi. Run hiện tại kết thúc.",
         )
 
     def _finalize_route_from_status(self, _event):
@@ -1064,7 +1087,6 @@ class Scenario4WaypointManager:
     def _abort_route(self):
         self._publish_zero_velocity()
         sender_was_running = self._process_is_running(self.sender_process)
-        home_was_running = self._process_is_running(self.home_process)
         calibration_was_running = self._process_is_running(self.calibration_process)
         if self.state == STATE_STARTING and not sender_was_running:
             self.start_cancel_requested = True
@@ -1077,9 +1099,6 @@ class Scenario4WaypointManager:
         if self._process_is_running(self.sender_process):
             self._terminate_process(self.sender_process, "gps_waypoint")
             self.sender_process = None
-        if self._process_is_running(self.home_process):
-            self._terminate_process(self.home_process, "home return")
-            self.home_process = None
         if self._process_is_running(self.calibration_process):
             self._terminate_process(self.calibration_process, "heading calibration")
             self.calibration_process = None
@@ -1088,12 +1107,6 @@ class Scenario4WaypointManager:
             self._set_state(
                 STATE_ABORTED if self.route_points else STATE_IDLE,
                 "Đã dừng khẩn cấp. Dừng rồi khởi động lại Terminal 2 trước run tiếp theo.",
-            )
-        elif home_was_running:
-            self._publish_route_ready(bool(self.route_points))
-            self._set_state(
-                STATE_ABORTED,
-                "Đã dừng khẩn cấp khi đang về WP1. Đã gửi vận tốc 0; kiểm tra xe trước khi chạy lại.",
             )
         elif calibration_was_running:
             self._set_state(
@@ -1179,9 +1192,6 @@ class Scenario4WaypointManager:
         if self._process_is_running(self.sender_process):
             self._publish_zero_velocity()
             self._terminate_process(self.sender_process, "gps_waypoint")
-        if self._process_is_running(self.home_process):
-            self._publish_zero_velocity()
-            self._terminate_process(self.home_process, "home return")
         if self._process_is_running(self.calibration_process):
             self._terminate_process(self.calibration_process, "heading calibration")
 

@@ -1,0 +1,18 @@
+{
+  "actual": [
+    -5.602313799745449,
+    -3.611485244938785
+  ],
+  "duration_sec": 83.30000000000018,
+  "final_error_m": 0.5524073935198707,
+  "goal": [
+    -5.997378380270675,
+    -3.9975913257376305
+  ],
+  "line_width_scale": 1.0,
+  "stop_reason": "waypoint completion signal",
+  "target_description": "final waypoint",
+  "target_index": 6,
+  "target_name": "WP7",
+  "trajectory_length_m": 45.55707297689155
+}

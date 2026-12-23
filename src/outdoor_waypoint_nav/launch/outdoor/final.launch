@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="launch_rviz" default="true" />
+  <arg name="rviz_config"
+       default="$(dirname)/../../rviz_config/real_lidar_obstacle.rviz" />
+  <arg name="translation_jump_distance_m" default="0.0" />
+  <arg name="translation_jump_linear_rate_mps" default="0.0" />
+
+
+  <!-- Rolling costmap geometry. Units: metres and metres/cell. -->
+  <arg name="global_costmap_width_m" default="500.0" />
+  <arg name="global_costmap_height_m" default="500.0" />
+  <arg name="global_costmap_resolution_m" default="0.20" />
+  <arg name="local_costmap_width_m" default="10.0" />
+  <arg name="local_costmap_height_m" default="10.0" />
+  <arg name="local_costmap_resolution_m" default="0.10" />
+
+  <!-- Obstacle cost expansion. Larger radius keeps a wider clearance;
+       larger scaling factor makes the inflated cost decay faster. -->
+  <arg name="inflation_radius_m" default="1.00" />
+  <arg name="inflation_cost_scaling_factor" default="4.0" />
+
+
+  <arg name="robot_footprint_length_m" default="1.52" />
+  <arg name="robot_footprint_width_m" default="1.38" />
+  <arg name="robot_footprint_padding_m" default="0.03" />
+  <arg name="robot_footprint_half_length_m"
+       default="$(eval 0.5 * float(arg('robot_footprint_length_m')))" />
+  <arg name="robot_footprint_half_width_m"
+       default="$(eval 0.5 * float(arg('robot_footprint_width_m')))" />
+
+  <!-- Global planning rate. Units: Hz. -->
+  <arg name="planner_frequency_hz" default="1.0" />
+
+  <!-- TrajectoryPlannerROS velocity range. Units: m/s and rad/s.
+       min_vel_theta is derived as the negative of max_vel_theta. -->
+  <arg name="planner_min_linear_velocity_mps" default="0.3" />
+  <arg name="planner_max_linear_velocity_mps" default="0.8" />
+  <arg name="planner_max_angular_velocity_radps" default="0.6" />
+  <arg name="planner_min_angular_velocity_radps"
+       default="$(eval -float(arg('planner_max_angular_velocity_radps')))" />
+  <arg name="planner_min_in_place_angular_velocity_radps" default="0.4" />
+
+  <!-- Absolute output caps after smoothing. Keep these >= the planner
+       limits unless an intentional final speed clamp is required. -->
+  <arg name="command_max_linear_velocity_mps" default="0.8" />
+  <arg name="command_max_angular_velocity_radps" default="0.60" />
+
+  <arg name="path_align_trigger_angle_deg" default="70.0" />
+  <arg name="path_align_release_angle_deg" default="10.0" />
+
+  <include file="$(find outdoor_waypoint_nav)/launch/outdoor/outdoor_waypoint_obstacle.launch">
+    <arg name="launch_rviz" value="$(arg launch_rviz)" />
+    <arg name="rviz_config" value="$(arg rviz_config)" />
+    <arg name="localization_jump_distance_m"
+         value="$(arg translation_jump_distance_m)" />
+    <arg name="localization_jump_linear_rate_mps"
+         value="$(arg translation_jump_linear_rate_mps)" />
+  </include>
+
+  <!-- Apply the user-facing tuning block after the included stack so these
+       values take precedence over the lower-level YAML/launch defaults. -->
+  <param name="/move_base/global_costmap/width"
+         value="$(arg global_costmap_width_m)" type="double" />
+  <param name="/move_base/global_costmap/height"
+         value="$(arg global_costmap_height_m)" type="double" />
+  <param name="/move_base/global_costmap/resolution"
+         value="$(arg global_costmap_resolution_m)" type="double" />
+  <param name="/move_base/local_costmap/width"
+         value="$(arg local_costmap_width_m)" type="double" />
+  <param name="/move_base/local_costmap/height"
+         value="$(arg local_costmap_height_m)" type="double" />
+  <param name="/move_base/local_costmap/resolution"
+         value="$(arg local_costmap_resolution_m)" type="double" />
+
+  <param name="/move_base/global_costmap/inflater_layer/inflation_radius"
+         value="$(arg inflation_radius_m)" type="double" />
+  <param name="/move_base/local_costmap/inflater_layer/inflation_radius"
+         value="$(arg inflation_radius_m)" type="double" />
+  <param name="/move_base/global_costmap/inflater_layer/cost_scaling_factor"
+         value="$(arg inflation_cost_scaling_factor)" type="double" />
+  <param name="/move_base/local_costmap/inflater_layer/cost_scaling_factor"
+         value="$(arg inflation_cost_scaling_factor)" type="double" />
+
+  <rosparam subst_value="true" param="/move_base/global_costmap/footprint">
+    [[-$(arg robot_footprint_half_length_m), -$(arg robot_footprint_half_width_m)],
+     [-$(arg robot_footprint_half_length_m),  $(arg robot_footprint_half_width_m)],
+     [ $(arg robot_footprint_half_length_m),  $(arg robot_footprint_half_width_m)],
+     [ $(arg robot_footprint_half_length_m), -$(arg robot_footprint_half_width_m)]]
+  </rosparam>
+  <rosparam subst_value="true" param="/move_base/local_costmap/footprint">
+    [[-$(arg robot_footprint_half_length_m), -$(arg robot_footprint_half_width_m)],
+     [-$(arg robot_footprint_half_length_m),  $(arg robot_footprint_half_width_m)],
+     [ $(arg robot_footprint_half_length_m),  $(arg robot_footprint_half_width_m)],
+     [ $(arg robot_footprint_half_length_m), -$(arg robot_footprint_half_width_m)]]
+  </rosparam>
+  <param name="/move_base/global_costmap/footprint_padding"
+         value="$(arg robot_footprint_padding_m)" type="double" />
+  <param name="/move_base/local_costmap/footprint_padding"
+         value="$(arg robot_footprint_padding_m)" type="double" />
+
+  <param name="/move_base/planner_frequency"
+         value="$(arg planner_frequency_hz)" type="double" />
+  <param name="/move_base/TrajectoryPlannerROS/min_vel_x"
+         value="$(arg planner_min_linear_velocity_mps)" type="double" />
+  <param name="/move_base/TrajectoryPlannerROS/max_vel_x"
+         value="$(arg planner_max_linear_velocity_mps)" type="double" />
+  <param name="/move_base/TrajectoryPlannerROS/min_vel_theta"
+         value="$(arg planner_min_angular_velocity_radps)" type="double" />
+  <param name="/move_base/TrajectoryPlannerROS/max_vel_theta"
+         value="$(arg planner_max_angular_velocity_radps)" type="double" />
+  <param name="/move_base/TrajectoryPlannerROS/min_in_place_vel_theta"
+         value="$(arg planner_min_in_place_angular_velocity_radps)"
+         type="double" />
+
+  <param name="/cmd_vel_smoother_obstacle/max_linear"
+         value="$(arg command_max_linear_velocity_mps)" type="double" />
+  <param name="/cmd_vel_smoother_obstacle/max_angular"
+         value="$(arg command_max_angular_velocity_radps)" type="double" />
+  <param name="/cmd_vel_smoother_obstacle/align_enter_angle_deg"
+         value="$(arg path_align_trigger_angle_deg)" type="double" />
+  <param name="/cmd_vel_smoother_obstacle/align_exit_angle_deg"
+         value="$(arg path_align_release_angle_deg)" type="double" />
+  <!-- The Terminal-2 HOME controller raises this gate immediately on h. It
+       overrides planner output with zero until the new HOME goal is confirmed. -->
+  <param name="/cmd_vel_smoother_obstacle/external_stop_topic"
+         value="/outdoor_waypoint_nav/final/home_stop_active"
+         type="string" />
+  <param name="/cmd_vel_smoother_obstacle/external_stop_goal_topic"
+         value="/move_base/current_goal" type="string" />
+</launch>

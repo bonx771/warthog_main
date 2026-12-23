@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<launch>
+  <!--
+    Terminal 1 for the final Gazebo flow.
+
+    Empty Gazebo world, simulated Warthog sensors, dual EKF/navsat
+    localization, rolling LiDAR costmaps, move_base and safety_node. Terminal
+    2 exclusively supplies the selected GNSS stream, including miss/fix
+    behavior.
+  -->
+  <arg name="world_name"
+       default="worlds/empty.world" />
+  <arg name="gazebo_gui" default="false" />
+  <arg name="gazebo_headless" default="true" />
+  <arg name="launch_rviz" default="true" />
+  <!-- The final flow records experiment trajectories in Terminal 2. Keep the
+       legacy raw recorder off by default so startup cannot alter route files. -->
+  <arg name="record_gps_waypoints" default="false" />
+  <arg name="selected_fix_topic"
+       default="/outdoor_waypoint_nav/gps/fix_selected" />
+  <!-- final.launch uses direct centimetre-level RTK positioning.  Keep the
+       final simulation on the same localization branch instead of the
+       slow noisy-GNSS Kalman path used by other simulation scenarios. -->
+  <arg name="direct_rtk_position" default="true" />
+  <arg name="sim_nav_sensors" default="true" />
+
+  <!-- Single post-goal heading alignment stage for final simulation. The goal
+       is sent first; safety_node then holds position above 70 degrees and
+       releases forward motion below 10 degrees. -->
+  <arg name="path_align_trigger_angle_deg" default="70.0" />
+  <arg name="path_align_release_angle_deg" default="10.0" />
+  <arg name="path_align_min_angular_velocity_radps" default="0.36" />
+  <arg name="path_align_max_angular_velocity_radps" default="0.60" />
+
+  <include file="$(find outdoor_waypoint_nav)/launch/simulation/outdoor_waypoint_obstacle_sim.launch">
+    <arg name="world_name" value="$(arg world_name)" />
+    <arg name="gazebo_gui" value="$(arg gazebo_gui)" />
+    <arg name="gazebo_headless" value="$(arg gazebo_headless)" />
+    <arg name="launch_rviz" value="$(arg launch_rviz)" />
+    <arg name="record_gps_waypoints" value="$(arg record_gps_waypoints)" />
+    <arg name="gps_fix_topic" value="$(arg selected_fix_topic)" />
+    <arg name="direct_rtk_position" value="$(arg direct_rtk_position)" />
+    <arg name="sim_nav_sensors" value="$(arg sim_nav_sensors)" />
+  </include>
+
+  <!-- Keep the existing safety relay behavior, but enable its independent
+       post-goal alignment stage and event-driven HOME zero-velocity gate. -->
+  <param name="/outdoor_waypoint_nav/waypoint_align_enabled"
+         value="true" type="bool" />
+  <param name="/outdoor_waypoint_nav/waypoint_align_angle_threshold"
+         value="$(eval float(arg('path_align_trigger_angle_deg')) * 3.141592653589793 / 180.0)"
+         type="double" />
+  <param name="/outdoor_waypoint_nav/waypoint_align_release_angle"
+         value="$(eval float(arg('path_align_release_angle_deg')) * 3.141592653589793 / 180.0)"
+         type="double" />
+  <param name="/outdoor_waypoint_nav/waypoint_align_min_angular_speed"
+         value="$(arg path_align_min_angular_velocity_radps)" type="double" />
+  <param name="/outdoor_waypoint_nav/waypoint_align_max_angular_speed"
+         value="$(arg path_align_max_angular_velocity_radps)" type="double" />
+  <param name="/outdoor_waypoint_nav/waypoint_align_timeout"
+         value="20.0" type="double" />
+  <param name="/outdoor_waypoint_nav/safety_external_stop_topic"
+         value="/outdoor_waypoint_nav/final/home_stop_active" type="string" />
+</launch>

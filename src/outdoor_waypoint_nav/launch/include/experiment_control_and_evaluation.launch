@@ -16,6 +16,9 @@
   <arg name="evaluation_output_dir" default="/results" />
   <arg name="evaluation_show_plot" default="false" />
   <arg name="evaluation_finish_delay_sec" default="0.5" />
+  <!-- Optional separate completion signal for a HOME route. An empty value
+       preserves the behavior of scenarios that do not implement HOME. -->
+  <arg name="evaluation_home_finish_topic" default="" />
   <arg name="evaluation_waypoint_file" default="" />
   <arg name="evaluation_gps_topic"
        default="/outdoor_waypoint_nav/gps/fix_selected" />
@@ -50,6 +53,7 @@
   <arg name="trajectory_waypoint_file" default="" />
   <arg name="trajectory_start_topic" default="" />
   <arg name="trajectory_allow_multiple_runs" default="false" />
+  <arg name="trajectory_home_finish_topic" default="" />
   <arg name="trajectory_outage_active_topic"
        default="/outdoor_waypoint_nav/gnss_outage/active" />
   <!-- The logger publishes its newly-created run directory here so the PNG
@@ -68,7 +72,7 @@
         required="$(arg evaluation_required)">
     <param name="odom_topic" value="/outdoor_waypoint_nav/odometry/filtered_map" />
     <param name="finish_topic" value="/outdoor_waypoint_nav/waypoint_following_status" />
-    <param name="home_finish_topic" value="/outdoor_waypoint_nav/home_navigation_status" />
+    <param name="home_finish_topic" value="$(arg evaluation_home_finish_topic)" />
     <param name="output_dir" value="$(arg evaluation_output_dir)" />
     <param name="show_plot" value="$(arg evaluation_show_plot)" type="bool" />
     <param name="auto_finish_on_status" value="true" type="bool" />
@@ -112,7 +116,7 @@
 
   <!-- Starts recording only after RB/r creates gps_waypoint and it publishes
        waypoint_reached_index=0.  It closes the CSV files on waypoint
-       completion, home completion, or when this Terminal-2 launch is stopped. -->
+       completion or when this Terminal-2 launch is stopped. -->
   <node if="$(arg trajectory_logging_enabled)"
         pkg="outdoor_waypoint_nav"
         type="experiment_trajectory_csv_logger.py"
@@ -124,10 +128,10 @@
     <param name="output_dir" value="$(arg trajectory_output_dir)" />
     <param name="waypoint_file" value="$(arg trajectory_waypoint_file)" type="string" />
     <param name="start_topic" value="$(arg trajectory_start_topic)" type="string" />
+    <param name="home_finish_topic" value="$(arg trajectory_home_finish_topic)" />
     <param name="allow_multiple_runs" value="$(arg trajectory_allow_multiple_runs)" type="bool" />
     <param name="outage_active_topic" value="$(arg trajectory_outage_active_topic)" />
     <param name="run_directory_topic" value="$(arg experiment_run_directory_topic)" type="string" />
     <param name="finish_delay_sec" value="$(arg evaluation_finish_delay_sec)" type="double" />
-    <param name="home_finish_topic" value="/outdoor_waypoint_nav/home_navigation_status" />
   </node>
 </launch>

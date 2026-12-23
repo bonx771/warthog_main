@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<launch>
+  <!--
+    Preserve every Scenario-1 obstacle-navigation parameter.  The only changed
+    input is the arrival-fix topic: it carries raw RTK in normal operation and
+    a GPS-independent dead-reckoning position while the final GNSS gate is off.
+    It is never connected to navsat_transform or either EKF.
+  -->
+  <arg name="coordinates_file"
+       default="/waypoint_files/points_obstacle.txt" />
+  <arg name="reverse_waypoint_order" default="false" />
+  <arg name="start_waypoint_index" default="1" />
+  <arg name="waypoint_following_status_topic"
+       default="/outdoor_waypoint_nav/waypoint_following_status" />
+  <arg name="return_to_start_enabled" default="false" />
+  <arg name="arrival_fix_topic"
+       default="/outdoor_waypoint_nav/gps/fix_arrival_final" />
+  <!-- The user-facing default lives in scenario_final.launch. This matching
+       default also keeps this include safe when launched directly. -->
+  <arg name="virtual_subgoal_max_distance" default="60.0" />
+  <arg name="waypoint_arrival_radius" default="1.50" />
+  <arg name="final_waypoint_arrival_radius" default="0.70" />
+
+  <include file="$(find outdoor_waypoint_nav)/launch/include/send_goals_obstacle.launch">
+    <arg name="coordinates_file" value="$(arg coordinates_file)" />
+    <arg name="reverse_waypoint_order" value="$(arg reverse_waypoint_order)" />
+    <arg name="start_waypoint_index" value="$(arg start_waypoint_index)" />
+    <arg name="waypoint_following_status_topic"
+         value="$(arg waypoint_following_status_topic)" />
+    <arg name="return_to_start_enabled" value="$(arg return_to_start_enabled)" />
+    <arg name="rtk_fix_topic" value="$(arg arrival_fix_topic)" />
+    <arg name="waypoint_arrival_radius"
+         value="$(arg waypoint_arrival_radius)" />
+    <arg name="final_waypoint_arrival_radius"
+         value="$(arg final_waypoint_arrival_radius)" />
+  </include>
+
+  <!-- Keep these after the include: send_goals.launch defaults the feature to
+       false, and this final-only wrapper deliberately overrides that default.
+       final_navigation_manager publishes the event only after RTK recovery;
+       gps_waypoint then resends the current goal from the corrected pose. -->
+  <param name="/outdoor_waypoint_nav/safety_replan_enabled"
+         value="true" type="bool" />
+  <param name="/outdoor_waypoint_nav/safety_replan_topic"
+         value="/outdoor_waypoint_nav/replan_requested" type="string" />
+  <param name="/outdoor_waypoint_nav/safety_replan_cooldown"
+         value="0.0" type="double" />
+  <param name="/outdoor_waypoint_nav/virtual_subgoal_max_distance"
+         value="$(arg virtual_subgoal_max_distance)" type="double" />
+  <!-- final.launch owns the sole alignment stage after move_base has received
+       the goal. Disable gps_waypoint's older turn-before-goal stage here. -->
+  <param name="/outdoor_waypoint_nav/waypoint_pre_align_enabled"
+         value="false" type="bool" />
+</launch>

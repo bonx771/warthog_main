@@ -4,8 +4,18 @@
        direct-pursuit settings as the real K4 sender; Gazebo receives /cmd_vel
        through its existing simulation control chain. -->
   <arg name="coordinates_file" default="/waypoint_files/points_scenario_4_sim.txt" />
+  <arg name="reverse_waypoint_order" default="false" />
+  <arg name="start_waypoint_index" default="1" />
+  <arg name="waypoint_following_status_topic"
+       default="/outdoor_waypoint_nav/waypoint_following_status" />
+  <arg name="return_to_start_enabled" default="false" />
 
   <include file="$(find outdoor_waypoint_nav)/launch/include/send_goals.launch">
     <arg name="coordinates_file" value="$(arg coordinates_file)" />
+    <arg name="reverse_waypoint_order" value="$(arg reverse_waypoint_order)" />
+    <arg name="start_waypoint_index" value="$(arg start_waypoint_index)" />
+    <arg name="waypoint_following_status_topic"
+         value="$(arg waypoint_following_status_topic)" />
+    <arg name="return_to_start_enabled" value="$(arg return_to_start_enabled)" />
   </include>
 </launch>

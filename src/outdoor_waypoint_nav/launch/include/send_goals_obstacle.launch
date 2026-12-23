@@ -11,6 +11,12 @@
 
   <arg name="coordinates_file" default="/waypoint_files/points_obstacle.txt" />
   <arg name="reverse_waypoint_order" default="false" />
+  <arg name="start_waypoint_index" default="1" />
+  <arg name="waypoint_following_status_topic"
+       default="/outdoor_waypoint_nav/waypoint_following_status" />
+  <arg name="return_to_start_enabled" default="false" />
+  <arg name="waypoint_arrival_radius" default="1.50" />
+  <arg name="final_waypoint_arrival_radius" default="0.70" />
   <!-- Keep this configurable so GNSS-degradation scenarios can feed noisy
        fixes to localization while waypoint arrival still uses raw RTK. -->
   <arg name="rtk_fix_topic"
@@ -19,6 +25,10 @@
   <include file="$(find outdoor_waypoint_nav)/launch/include/send_goals.launch">
     <arg name="coordinates_file" value="$(arg coordinates_file)" />
     <arg name="reverse_waypoint_order" value="$(arg reverse_waypoint_order)" />
+    <arg name="start_waypoint_index" value="$(arg start_waypoint_index)" />
+    <arg name="waypoint_following_status_topic"
+         value="$(arg waypoint_following_status_topic)" />
+    <arg name="return_to_start_enabled" value="$(arg return_to_start_enabled)" />
   </include>
 
   <!-- roslaunch loads these parameters before it starts gps_waypoint. -->
@@ -147,10 +157,10 @@
          value="0.20"
          type="double" />
   <param name="/outdoor_waypoint_nav/rtk_arrival_radius"
-         value="1.50"
+         value="$(arg waypoint_arrival_radius)"
          type="double" />
   <param name="/outdoor_waypoint_nav/rtk_final_arrival_radius"
-         value="0.70"
+         value="$(arg final_waypoint_arrival_radius)"
          type="double" />
   <param name="/outdoor_waypoint_nav/rtk_arrival_hold_time"
          value="0.0"

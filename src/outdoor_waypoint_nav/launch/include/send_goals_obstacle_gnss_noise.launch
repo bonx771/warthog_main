@@ -10,10 +10,18 @@
   -->
   <arg name="coordinates_file" default="/waypoint_files/points_obstacle.txt" />
   <arg name="reverse_waypoint_order" default="false" />
+  <arg name="start_waypoint_index" default="1" />
+  <arg name="waypoint_following_status_topic"
+       default="/outdoor_waypoint_nav/waypoint_following_status" />
+  <arg name="return_to_start_enabled" default="false" />
 
   <include file="$(find outdoor_waypoint_nav)/launch/include/send_goals_obstacle.launch">
     <arg name="coordinates_file" value="$(arg coordinates_file)" />
     <arg name="reverse_waypoint_order" value="$(arg reverse_waypoint_order)" />
+    <arg name="start_waypoint_index" value="$(arg start_waypoint_index)" />
+    <arg name="waypoint_following_status_topic"
+         value="$(arg waypoint_following_status_topic)" />
+    <arg name="return_to_start_enabled" value="$(arg return_to_start_enabled)" />
     <arg name="rtk_fix_topic" value="/gps/fix" />
   </include>
 </launch>

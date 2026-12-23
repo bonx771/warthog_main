@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import sys
 import termios
 import tty
@@ -34,7 +35,7 @@ class KeyboardToJoy:
             "r": 5,  # RB
             "s": 7,  # START
             "b": 1,  # B
-            "h": 0,  # A / Home
+            "h": 0,  # A / return through traversed waypoints
             "c": 2,  # X (reserved for Scenario 4 route calculation)
             "y": 3,  # Y
             "k": 6,  # BACK
@@ -150,15 +151,21 @@ class KeyboardToJoy:
         fd = sys.stdin.fileno()
         old_settings = termios.tcgetattr(fd)
         try:
-            tty.setraw(fd)
-            char = sys.stdin.read(1)
+            # Read the terminal file descriptor directly. sys.stdin.read(1)
+            # can still be delayed by the text-buffering layer used by some
+            # IDE terminals even after ICANON is disabled.
+            tty.setraw(fd, termios.TCSANOW)
+            raw_character = os.read(fd, 1)
+            if not raw_character:
+                return None
+            char = raw_character.decode("utf-8", errors="ignore")
             # In raw mode Ctrl-C arrives as '\x03' instead of raising KeyboardInterrupt.
             if char == "\x03":
                 self._handle_sigint(None, None)
                 return None
             return char
         finally:
-            termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+            termios.tcsetattr(fd, termios.TCSANOW, old_settings)
 
     def run(self):
         banner_lines = [
@@ -188,7 +195,7 @@ class KeyboardToJoy:
                 if self.reverse_waypoint_key_enabled
                 else "stop robot motion"
             ),
-            "h": "return to initial waypoint",
+            "h": "stop and return to WP1 through traversed waypoints",
             "c": "reserved command",
             "y": "continue or collect waypoint",
             "k": "end waypoint collection",

@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- TEB sender: preserve every final sender setting and harden arrival. -->
+  <arg name="coordinates_file"
+       default="/waypoint_files/points_obstacle.txt" />
+  <arg name="reverse_waypoint_order" default="false" />
+  <arg name="start_waypoint_index" default="1" />
+  <arg name="waypoint_following_status_topic"
+       default="/outdoor_waypoint_nav/waypoint_following_status" />
+  <arg name="return_to_start_enabled" default="false" />
+  <arg name="arrival_fix_topic"
+       default="/outdoor_waypoint_nav/gps/fix_arrival_final_teb" />
+  <arg name="virtual_subgoal_max_distance" default="60.0" />
+  <arg name="waypoint_arrival_radius" default="1.50" />
+  <arg name="final_waypoint_arrival_radius" default="0.70" />
+  <arg name="arrival_hold_time_sec" default="0.0" />
+
+  <include file="$(find outdoor_waypoint_nav)/launch/include/send_goals_obstacle_final.launch">
+    <arg name="coordinates_file" value="$(arg coordinates_file)" />
+    <arg name="reverse_waypoint_order" value="$(arg reverse_waypoint_order)" />
+    <arg name="start_waypoint_index" value="$(arg start_waypoint_index)" />
+    <arg name="waypoint_following_status_topic"
+         value="$(arg waypoint_following_status_topic)" />
+    <arg name="return_to_start_enabled" value="$(arg return_to_start_enabled)" />
+    <arg name="arrival_fix_topic" value="$(arg arrival_fix_topic)" />
+    <arg name="virtual_subgoal_max_distance"
+         value="$(arg virtual_subgoal_max_distance)" />
+    <arg name="waypoint_arrival_radius"
+         value="$(arg waypoint_arrival_radius)" />
+    <arg name="final_waypoint_arrival_radius"
+         value="$(arg final_waypoint_arrival_radius)" />
+  </include>
+
+  <!-- Keep the validated continuous handoff: arrival quality/radius is handled
+       by final_arrival_fix_teb, so no fixed pause is inserted here. -->
+  <param name="/outdoor_waypoint_nav/rtk_arrival_hold_time"
+         value="$(arg arrival_hold_time_sec)" type="double" />
+</launch>

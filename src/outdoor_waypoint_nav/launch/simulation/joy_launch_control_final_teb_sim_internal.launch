@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Existing simulation controls with only the TEB sender selected. -->
+  <include file="$(dirname)/joy_launch_control_final_sim.launch">
+    <arg name="send_goals_launch_file"
+         value="$(find outdoor_waypoint_nav)/launch/include/send_goals_obstacle_final_teb_sim.launch" />
+  </include>
+</launch>

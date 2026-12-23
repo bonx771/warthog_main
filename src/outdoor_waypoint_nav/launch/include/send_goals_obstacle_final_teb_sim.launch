@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="coordinates_file"
+       default="/waypoint_files/points_teb_sim.txt" />
+  <arg name="reverse_waypoint_order" default="false" />
+  <arg name="start_waypoint_index" default="1" />
+  <arg name="waypoint_following_status_topic"
+       default="/outdoor_waypoint_nav/waypoint_following_status" />
+  <arg name="return_to_start_enabled" default="false" />
+  <arg name="arrival_fix_topic"
+       default="/outdoor_waypoint_nav/gps/fix_arrival_final_teb_sim" />
+  <arg name="waypoint_arrival_radius" default="1.50" />
+  <arg name="final_waypoint_arrival_radius" default="0.70" />
+
+  <include file="$(find outdoor_waypoint_nav)/launch/include/send_goals_obstacle_final_sim.launch">
+    <arg name="coordinates_file" value="$(arg coordinates_file)" />
+    <arg name="reverse_waypoint_order" value="$(arg reverse_waypoint_order)" />
+    <arg name="start_waypoint_index" value="$(arg start_waypoint_index)" />
+    <arg name="waypoint_following_status_topic"
+         value="$(arg waypoint_following_status_topic)" />
+    <arg name="return_to_start_enabled" value="$(arg return_to_start_enabled)" />
+    <arg name="arrival_fix_topic" value="$(arg arrival_fix_topic)" />
+    <arg name="waypoint_arrival_radius"
+         value="$(arg waypoint_arrival_radius)" />
+    <arg name="final_waypoint_arrival_radius"
+         value="$(arg final_waypoint_arrival_radius)" />
+  </include>
+
+  <!-- Zero hold preserves the already-validated continuous waypoint handoff. -->
+  <param name="/outdoor_waypoint_nav/rtk_arrival_hold_time"
+         value="0.0" type="double" />
+</launch>

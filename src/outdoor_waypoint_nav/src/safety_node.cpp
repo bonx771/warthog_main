@@ -38,6 +38,9 @@ bool safety_require_fresh_scan = true;
 bool safety_command_timeout_stop_enabled = true;
 bool obstacle_block_active = false;
 bool safety_replan_enabled = true;
+bool external_stop_active = false;
+bool external_stop_goal_seen = false;
+bool external_stop_release_requested = false;
 
 double stop_distance = 0.35;
 double slowdown_distance = 0.80;
@@ -64,6 +67,7 @@ std::string scan_topic = "/front/scan";
 std::string goal_topic = "/move_base/current_goal";
 std::string goal_base_frame = "base_link";
 std::string safety_replan_topic = "/outdoor_waypoint_nav/replan_requested";
+std::string external_stop_topic;
 
 double normalizeAngle(double angle)
 {
@@ -87,6 +91,11 @@ bool scanReadingIsUsable(const sensor_msgs::LaserScan& scan, float range)
 
 void cmdCB(const geometry_msgs::Twist::ConstPtr& cmd_msg)
 {
+    if(external_stop_active)
+    {
+        have_cmd = false;
+        return;
+    }
     latest_cmd = *cmd_msg;
     have_cmd = true;
     last_cmd_time = ros::Time::now();
@@ -115,6 +124,15 @@ void goalCB(const geometry_msgs::PoseStamped::ConstPtr& goal_msg)
     latest_goal = *goal_msg;
     have_goal = true;
 
+    // Any current_goal received while HOME owns the external stop is the
+    // post-cancel HOME action goal. Force alignment to be evaluated even if
+    // its coordinates happen to match the previous goal.
+    if(external_stop_active)
+    {
+        external_stop_goal_seen = true;
+        new_goal = true;
+    }
+
     if(new_goal)
     {
         previous_goal = latest_goal;
@@ -129,11 +147,62 @@ void goalCB(const geometry_msgs::PoseStamped::ConstPtr& goal_msg)
                 "before allowing forward motion.");
         }
     }
+
+    if(external_stop_active && external_stop_release_requested)
+    {
+        external_stop_active = false;
+        external_stop_release_requested = false;
+        ROS_INFO(
+            "safety_node: new HOME goal arrived; external stop released for "
+            "in-place alignment.");
+    }
 }
 
 void publishStop()
 {
     cmd_pub.publish(geometry_msgs::Twist());
+}
+
+void externalStopCB(const std_msgs::Bool::ConstPtr& stop_msg)
+{
+    if(stop_msg->data)
+    {
+        const bool changed = !external_stop_active;
+        external_stop_active = true;
+        external_stop_goal_seen = false;
+        external_stop_release_requested = false;
+        latest_cmd = geometry_msgs::Twist();
+        have_cmd = false;
+        publishStop();
+        if(changed)
+        {
+            ROS_WARN(
+                "safety_node: external stop ACTIVE; output forced to zero.");
+        }
+        return;
+    }
+
+    if(!external_stop_active)
+    {
+        return;
+    }
+
+    external_stop_release_requested = true;
+    if(external_stop_goal_seen)
+    {
+        external_stop_active = false;
+        external_stop_release_requested = false;
+        ROS_INFO(
+            "safety_node: HOME goal confirmed; external stop released for "
+            "in-place alignment.");
+    }
+    else
+    {
+        publishStop();
+        ROS_WARN(
+            "safety_node: stop release requested before the HOME goal arrived; "
+            "output remains zero.");
+    }
 }
 
 bool scanIsFresh()
@@ -452,6 +521,13 @@ bool forceRotateTowardWaypoint(
 
 void controlTimerCB(const ros::TimerEvent&)
 {
+    if(external_stop_active)
+    {
+        publishStop();
+        resetObstacleBlockTracking();
+        return;
+    }
+
     const bool command_is_fresh =
         have_cmd &&
         (ros::Time::now() - last_cmd_time).toSec() <= command_timeout;
@@ -466,7 +542,7 @@ void controlTimerCB(const ros::TimerEvent&)
         return;
     }
 
-    if(!safety_enabled)
+    if(!safety_enabled && !waypoint_align_enabled)
     {
         cmd_pub.publish(latest_cmd);
         return;
@@ -482,6 +558,21 @@ void controlTimerCB(const ros::TimerEvent&)
         goal_heading_error);
 
     geometry_msgs::Twist output = latest_cmd;
+
+    // final_sim uses alignment as a standalone post-goal stage while keeping
+    // the additional safety-node obstacle intervention disabled. The normal
+    // safety-enabled path below still checks scan freshness before rotating.
+    if(!safety_enabled)
+    {
+        forceRotateTowardWaypoint(
+            output,
+            have_goal_geometry,
+            goal_distance,
+            goal_heading_error);
+        cmd_pub.publish(output);
+        resetObstacleBlockTracking();
+        return;
+    }
 
     const bool fresh_scan = safety_scan_enabled && scanIsFresh();
     if(safety_scan_enabled && safety_require_fresh_scan && !fresh_scan)
@@ -666,6 +757,10 @@ int main(int argc, char** argv)
         "/outdoor_waypoint_nav/safety_replan_topic",
         safety_replan_topic,
         "/outdoor_waypoint_nav/replan_requested");
+    ros::param::param<std::string>(
+        "/outdoor_waypoint_nav/safety_external_stop_topic",
+        external_stop_topic,
+        "");
     ros::param::param<double>(
         "/outdoor_waypoint_nav/safety_replan_blocked_duration",
         safety_replan_blocked_duration,
@@ -745,6 +840,12 @@ int main(int argc, char** argv)
         scan_sub = nh.subscribe(scan_topic, 10, scanCB);
     }
     ros::Subscriber goal_sub = nh.subscribe(goal_topic, 10, goalCB);
+    ros::Subscriber external_stop_sub;
+    if(!external_stop_topic.empty())
+    {
+        external_stop_sub =
+            nh.subscribe(external_stop_topic, 10, externalStopCB);
+    }
     ros::Timer control_timer =
         nh.createTimer(ros::Duration(0.05), controlTimerCB);
 
@@ -752,7 +853,7 @@ int main(int argc, char** argv)
         "safety_node: active. input=%s output=%s safety=%s timeout_stop=%s "
         "scan_safety=%s scan=%s slowdown=%.2fm stop=%.2fm "
         "sector=+/-%.1fdeg scan_timeout=%.2fs goal_slowdown=%s "
-        "waypoint_align=%s replan=%s",
+        "waypoint_align=%s replan=%s external_stop=%s",
         input_cmd_topic.c_str(),
         output_cmd_topic.c_str(),
         safety_enabled ? "on" : "off",
@@ -765,7 +866,8 @@ int main(int argc, char** argv)
         (safety_scan_enabled && safety_require_fresh_scan) ? scan_timeout : 0.0,
         goal_slowdown_enabled ? "on" : "off",
         waypoint_align_enabled ? "on" : "off",
-        safety_replan_enabled ? "on" : "off");
+        safety_replan_enabled ? "on" : "off",
+        external_stop_topic.empty() ? "off" : external_stop_topic.c_str());
 
     ros::spin();
     delete tf_listener;

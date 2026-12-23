@@ -11,7 +11,7 @@ import textwrap
 import time
 from geometry_msgs.msg import Twist
 from sensor_msgs.msg import Joy
-from std_msgs.msg import Bool
+from std_msgs.msg import Bool, Int32
 
 # Initialize variables
 
@@ -29,21 +29,22 @@ abort_btn_sym = ""
 continue_btn_num = 0
 continue_btn_sym = ""
 home_btn_num = 0
-home_btn_sym = ""
 sim_enabled = False
 keyboard_waypoint_control_enabled = False
 keyboard_joy_topic = "/outdoor_waypoint_nav/keyboard_joy"
 reverse_waypoint_control_enabled = False
+abort_button_enabled = True
 
 location_collect = ""
 location_send = ""
 location_calibrate = ""
 location_safety_node = ""
-location_home = ""
 
 calibrate_complete = False
 collect_complete = False
 send_complete = False
+home_complete = False
+home_status_received = False
 velocity_paused = False
 launch_process = None
 launch_label = ""
@@ -53,6 +54,7 @@ cmd_vel_intermediate_pub = None
 warthog_cmd_vel_pub = None
 active_waypoint_direction = ""
 last_completed_waypoint_direction = ""
+last_reached_waypoint_index = 0
 
 def getParameter():
     global collect_btn_num
@@ -66,7 +68,6 @@ def getParameter():
     global continue_btn_num
     global continue_btn_sym
     global home_btn_num
-    global home_btn_sym
     global sim_enabled
     global keyboard_waypoint_control_enabled
     global keyboard_joy_topic
@@ -83,21 +84,17 @@ def getParameter():
     continue_btn_num = rospy.get_param("/outdoor_waypoint_nav/continue_button_num")
     continue_btn_sym = rospy.get_param("/outdoor_waypoint_nav/continue_button_sym")
     home_btn_num = rospy.get_param("/outdoor_waypoint_nav/home_button_num", 0)
-    home_btn_sym = rospy.get_param("/outdoor_waypoint_nav/home_button_sym", "h")
-    
     sim_enabled = rospy.get_param("/outdoor_waypoint_nav/sim_enabled")
     keyboard_waypoint_control_enabled = rospy.get_param("/outdoor_waypoint_nav/keyboard_waypoint_control_enabled", False)
     keyboard_joy_topic = rospy.get_param("/outdoor_waypoint_nav/keyboard_joy_topic", "/outdoor_waypoint_nav/keyboard_joy")
     reverse_waypoint_control_enabled = rospy.get_param(
         "/outdoor_waypoint_nav/reverse_waypoint_control_enabled", False
     )
-
 def getPaths():
     global location_collect
     global location_send
     global location_calibrate
     global location_safety_node
-    global location_home
     rospack = rospkg.RosPack()
     package_path = rospack.get_path('outdoor_waypoint_nav')
     
@@ -116,8 +113,6 @@ def getPaths():
 
     else:
         print("ERROR: PLEASE SPECIFY SIM_ENABLED PARAMETER.")
-
-    location_home = package_path + "/launch/include/home_to_initial_waypoint.launch"
 
     # Scenario launchers can select a controller launch with the same direct
     # pursuit settings as the outdoor experiments. The legacy simulation
@@ -169,6 +164,20 @@ def waypoint_following_status_CB(waypoint_following_status_msg):
     global send_complete
     send_complete = waypoint_following_status_msg.data
 
+def home_navigation_status_CB(home_navigation_status_msg):
+    global home_complete
+    global home_status_received
+    home_complete = home_navigation_status_msg.data
+    home_status_received = True
+
+def waypoint_reached_index_CB(waypoint_reached_index_msg):
+    global last_reached_waypoint_index
+    if active_waypoint_direction != "forward":
+        return
+    last_reached_waypoint_index = max(
+        last_reached_waypoint_index, int(waypoint_reached_index_msg.data)
+    )
+
 def launch_subscribers():
     global cmd_vel_pub, cmd_vel_intermediate_pub, warthog_cmd_vel_pub
     rospy.init_node('joy_launch_control')
@@ -178,6 +187,8 @@ def launch_subscribers():
     rospy.Subscriber("/outdoor_waypoint_nav/calibrate_status",Bool, calibrate_status_CB )
     rospy.Subscriber("/outdoor_waypoint_nav/collection_status",Bool, collection_status_CB )
     rospy.Subscriber("/outdoor_waypoint_nav/waypoint_following_status",Bool, waypoint_following_status_CB )
+    rospy.Subscriber("/outdoor_waypoint_nav/home_navigation_status", Bool, home_navigation_status_CB)
+    rospy.Subscriber("/outdoor_waypoint_nav/waypoint_reached_index", Int32, waypoint_reached_index_CB)
     cmd_vel_pub = rospy.Publisher('/cmd_vel', Twist, queue_size=1)
     cmd_vel_intermediate_pub = rospy.Publisher('/cmd_vel_intermediate', Twist, queue_size=1)
     warthog_cmd_vel_pub = rospy.Publisher('/warthog_velocity_controller/cmd_vel', Twist, queue_size=1)
@@ -319,6 +330,7 @@ def has_move_base_server():
 def start_waypoint_following(reverse_order=False):
     global active_waypoint_direction
     global last_completed_waypoint_direction
+    global last_reached_waypoint_index
 
     if not has_move_base_server():
         launch_name = "outdoor_waypoint_nav_sim.launch" if sim_enabled else "outdoor_waypoint_nav.launch"
@@ -344,6 +356,8 @@ def start_waypoint_following(reverse_order=False):
         launch_args.append("reverse_waypoint_order:=true")
         launch_label = "send_goals_reverse.launch"
         active_waypoint_direction = "reverse"
+    else:
+        last_reached_waypoint_index = 0
 
     previous_completed_direction = last_completed_waypoint_direction
     last_completed_waypoint_direction = ""
@@ -359,6 +373,64 @@ def start_waypoint_following(reverse_order=False):
         return False
     return True
 
+def start_home_return():
+    """Stop the active route and follow only its traversed waypoints back to WP1."""
+    global active_waypoint_direction
+    global last_completed_waypoint_direction
+    global home_complete
+    global home_status_received
+
+    if not has_move_base_server():
+        rospy.logerr("Cannot return home because move_base is not running.")
+        return False
+
+    waypoint_path = get_coordinates_file_path()
+    waypoint_count = count_waypoint_tokens(waypoint_path) // 2
+    if waypoint_count <= 0:
+        rospy.logerr("No waypoint available in %s. Cannot return home.", waypoint_path)
+        return False
+
+    # waypoint_reached_index is one-based. If the robot is between WP3 and
+    # WP4, the last verified waypoint is WP3, so the reverse route begins at
+    # WP3 and then visits WP2, WP1. Before WP1 is reached, WP1 itself is used.
+    return_anchor = max(1, min(last_reached_waypoint_index, waypoint_count))
+    reverse_start_index = waypoint_count - return_anchor + 1
+    coordinates_file = rospy.get_param(
+        "/outdoor_waypoint_nav/coordinates_file",
+        "/waypoint_files/points_sim.txt"
+        if sim_enabled
+        else "/waypoint_files/points_outdoor.txt",
+    )
+
+    rospy.logwarn(
+        "HOME selected: stopping now and returning through WP%d..WP1 "
+        "(reverse route starts at index %d/%d).",
+        return_anchor,
+        reverse_start_index,
+        waypoint_count,
+    )
+    publish_zero_velocity()
+    shutdown_launch_process()
+    publish_zero_velocity()
+
+    active_waypoint_direction = "home"
+    last_completed_waypoint_direction = ""
+    home_complete = False
+    home_status_received = False
+    launch_args = [
+        "coordinates_file:={}".format(coordinates_file),
+        "reverse_waypoint_order:=true",
+        "start_waypoint_index:={}".format(reverse_start_index),
+        "waypoint_following_status_topic:=/outdoor_waypoint_nav/home_navigation_status",
+        "return_to_start_enabled:=false",
+    ]
+    if start_launch_process(
+        location_send, "send_goals_home.launch", launch_args
+    ) is False:
+        active_waypoint_direction = ""
+        return False
+    return True
+
 def check_buttons():
 
     global button_events
@@ -366,6 +438,8 @@ def check_buttons():
     global calibrate_complete
     global collect_complete
     global send_complete
+    global home_complete
+    global home_status_received
     global velocity_paused
     global active_waypoint_direction
     global last_completed_waypoint_direction
@@ -373,9 +447,15 @@ def check_buttons():
     current_events = button_events[:]
     button_events = [False, False, False, False, False, False]
     check_launch_process_exit()
+
+    # HOME has priority over the other route buttons. It cancels the current
+    # goal before starting the already-traversed part of the route in reverse.
+    if current_events[5]:
+        start_home_return()
+        return
     
     # Once the normal r/RB trip has completed, b/B starts the same route in
-    # reverse order. During an active trip b/B remains the existing stop key.
+    # reverse order. Scenarios may disable its legacy active-route stop branch.
     if (
         current_events[3]
         and reverse_waypoint_control_enabled
@@ -391,11 +471,11 @@ def check_buttons():
 
     # Check abort button
     if current_events[3]:
-        if launch_label == "home_to_initial_waypoint.launch":
-            rospy.logerr("STOP BUTTON SELECTED during home return, stopping home process...")
-            shutdown_launch_process()
-            publish_zero_velocity()
-            velocity_paused = False
+        if not abort_button_enabled:
+            rospy.logwarn(
+                "B is reverse-only in this scenario. It is ignored until the "
+                "forward route has completed; use the physical stop to halt the UGV."
+            )
             return
 
         rospy.logerr("STOP BUTTON SELECTED, blocking velocity commands...")
@@ -415,33 +495,6 @@ def check_buttons():
         launch.start()
         velocity_paused = False
 
-    # Return to the first waypoint in the active route.
-    if current_events[5]:
-        last_completed_waypoint_direction = ""
-        waypoint_path = get_coordinates_file_path()
-        waypoint_token_count = count_waypoint_tokens(waypoint_path)
-        if waypoint_token_count < 2:
-            rospy.logerr("No initial waypoint available in %s. Cannot run home.", waypoint_path)
-            return
-
-        rospy.logwarn(
-            "HOME selected: stopping active waypoint process and returning to the initial waypoint."
-        )
-        publish_zero_velocity()
-        start_launch_process(
-            location_home,
-            "home_to_initial_waypoint.launch",
-            ["coordinates_file:={}".format(
-                rospy.get_param(
-                    "/outdoor_waypoint_nav/coordinates_file",
-                    "/waypoint_files/points_sim.txt"
-                    if sim_enabled
-                    else "/waypoint_files/points_outdoor.txt",
-                )
-            )],
-        )
-        return
-
     # Start collecting goals
     if current_events[0]:
         last_completed_waypoint_direction = ""
@@ -459,10 +512,19 @@ def check_buttons():
         start_launch_process(location_calibrate, "heading_calibration.launch")
 
     # Check if end notice has been published by other nodes
-    if (calibrate_complete or collect_complete or send_complete):
+    if (calibrate_complete or collect_complete or send_complete or home_status_received):
         rospy.sleep(2) # Sleep for 2 seconds to allow time for other nodes to shutdown
         shutdown_launch_process()
-        if send_complete and active_waypoint_direction:
+        if home_status_received and active_waypoint_direction == "home":
+            active_waypoint_direction = ""
+            if home_complete:
+                last_completed_waypoint_direction = "home"
+                rospy.loginfo(
+                    "HOME route complete: returned to WP1 through traversed waypoints."
+                )
+            else:
+                rospy.logerr("HOME route failed before reaching WP1.")
+        elif send_complete and active_waypoint_direction:
             last_completed_waypoint_direction = active_waypoint_direction
             if active_waypoint_direction == "forward" and reverse_waypoint_control_enabled:
                 rospy.loginfo(
@@ -476,6 +538,8 @@ def check_buttons():
         calibrate_complete = False
         collect_complete = False
         send_complete = False
+        home_complete = False
+        home_status_received = False
 
 def main():
 

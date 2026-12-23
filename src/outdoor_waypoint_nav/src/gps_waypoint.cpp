@@ -1910,8 +1910,10 @@ int main(int argc, char** argv)
     ros::init(argc, argv, "gps_waypoint"); //initiate node called gps_waypoint
     ros::NodeHandle n;
     int currentWaypointIndex = 0;
+    int startWaypointIndex = 1;
     int totalWaypoints = 0;
     int reachedWaypoints = 0;
+    std::string waypointFollowingStatusTopic;
     ROS_INFO("Initiated gps_waypoint node");
     MoveBaseClient ac("/move_base", true);
     tf::TransformListener tf_listener;
@@ -1919,12 +1921,16 @@ int main(int argc, char** argv)
     //Setting true is telling the constructor to start ros::spin()
 
     // Initiate publisher to send end of node message
-    ros::Publisher pubWaypointNodeEnded = n.advertise<std_msgs::Bool>("/outdoor_waypoint_nav/waypoint_following_status", 100);
+    ros::param::param<std::string>(
+        "/outdoor_waypoint_nav/waypoint_following_status_topic",
+        waypointFollowingStatusTopic,
+        "/outdoor_waypoint_nav/waypoint_following_status");
+    ros::Publisher pubWaypointNodeEnded =
+        n.advertise<std_msgs::Bool>(waypointFollowingStatusTopic, 100);
     ros::Publisher pubWaypointReachedIndex = n.advertise<std_msgs::Int32>(
         "/outdoor_waypoint_nav/waypoint_reached_index",
         1,
         true);
-    publishReachedWaypointIndex(pubWaypointReachedIndex, 0);
     ros::Publisher pubWaypointMarkers = n.advertise<visualization_msgs::Marker>(
         "/outdoor_waypoint_nav/collected_waypoints",
         100,
@@ -1995,6 +2001,7 @@ int main(int argc, char** argv)
     ros::param::param<double>("/outdoor_waypoint_nav/waypoint_pre_align_scan_timeout", waypoint_pre_align_scan_timeout, 0.5);
     ros::param::param<bool>("/outdoor_waypoint_nav/return_to_start_enabled", return_to_start_enabled, true);
     ros::param::param<bool>("/outdoor_waypoint_nav/reverse_waypoint_order", reverse_waypoint_order, false);
+    ros::param::param<int>("/outdoor_waypoint_nav/start_waypoint_index", startWaypointIndex, 1);
     ros::param::param<bool>("/outdoor_waypoint_nav/return_heading_pid_enabled", return_heading_pid_enabled, true);
     ros::param::param<double>("/outdoor_waypoint_nav/return_heading_pid_kp", return_heading_pid_kp, 1.4);
     ros::param::param<double>("/outdoor_waypoint_nav/return_heading_pid_ki", return_heading_pid_ki, 0.02);
@@ -2211,12 +2218,45 @@ int main(int argc, char** argv)
 
     //Reading waypoints from text file and output results
     waypointVect = getWaypoints(path_local);
+    if(totalWaypoints <= 0 || waypointVect.empty())
+    {
+        ROS_ERROR("No valid waypoint is available. Waypoint following will not start.");
+        std_msgs::Bool node_ended;
+        node_ended.data = false;
+        pubWaypointNodeEnded.publish(node_ended);
+        ros::shutdown();
+        return 0;
+    }
     if(reverse_waypoint_order)
     {
         std::reverse(waypointVect.begin(), waypointVect.end());
         ROS_INFO(
             "Reverse waypoint order enabled: following waypoint %d back through waypoint 1.",
             totalWaypoints);
+    }
+
+    const int requestedStartWaypointIndex = startWaypointIndex;
+    startWaypointIndex = std::max(1, std::min(startWaypointIndex, totalWaypoints));
+    if(startWaypointIndex != requestedStartWaypointIndex)
+    {
+        ROS_WARN(
+            "Requested start waypoint WP%d is outside 1..%d; clamped to WP%d.",
+            requestedStartWaypointIndex,
+            totalWaypoints,
+            startWaypointIndex);
+    }
+    currentWaypointIndex = startWaypointIndex - 1;
+    reachedWaypoints = startWaypointIndex - 1;
+    publishReachedWaypointIndex(
+        pubWaypointReachedIndex,
+        startWaypointIndex - 1);
+    if(startWaypointIndex > 1)
+    {
+        ROS_WARN(
+            "Resuming route at waypoint %d/%d; waypoints 1..%d are treated as already completed.",
+            startWaypointIndex,
+            totalWaypoints,
+            startWaypointIndex - 1);
     }
 
     double initial_robot_yaw = 0.0;
@@ -2231,7 +2271,9 @@ int main(int argc, char** argv)
     }
 
     // Iterate through vector of waypoints for setting goals
-    for(iter = waypointVect.begin(); iter < waypointVect.end(); iter++)
+    for(iter = waypointVect.begin() + (startWaypointIndex - 1);
+        iter < waypointVect.end();
+        iter++)
     {
         currentWaypointIndex++;
 

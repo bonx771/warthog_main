@@ -43,7 +43,7 @@ inflater_layer:
   # The exact 1.52 x 1.38 m footprint still performs hard collision checks.
   # A wider, gradual cost field encourages the global and local planners to
   # start bending around an obstacle before the footprint reaches it.
-  inflation_radius: 1.50
+  inflation_radius: 1.00
   cost_scaling_factor: 4.0
 
 lethal_cost_threshold: 100

@@ -3,6 +3,11 @@
   <!-- Scenario 5 keeps the obstacle-free direct-pursuit controller used by
        Scenarios 1-4 and finishes at the final waypoint. -->
   <arg name="coordinates_file" default="/waypoint_files/points_sim.txt" />
+  <arg name="reverse_waypoint_order" default="false" />
+  <arg name="start_waypoint_index" default="1" />
+  <arg name="waypoint_following_status_topic"
+       default="/outdoor_waypoint_nav/waypoint_following_status" />
+  <arg name="return_to_start_enabled" default="false" />
 
   <!-- Scenario-5-only tuning. The shared 0.95 m/s and 0.35 rad/s defaults
        produce a wide ~2.7 m nominal turn. These values reduce it to about
@@ -17,13 +22,18 @@
 
   <include file="$(find outdoor_waypoint_nav)/launch/include/send_goals.launch">
     <arg name="coordinates_file" value="$(arg coordinates_file)" />
+    <arg name="reverse_waypoint_order" value="$(arg reverse_waypoint_order)" />
+    <arg name="start_waypoint_index" value="$(arg start_waypoint_index)" />
+    <arg name="waypoint_following_status_topic"
+         value="$(arg waypoint_following_status_topic)" />
+    <arg name="return_to_start_enabled" value="$(arg return_to_start_enabled)" />
   </include>
 
   <param name="/outdoor_waypoint_nav/direct_waypoint_drive_enabled"
          value="true"
          type="bool" />
   <param name="/outdoor_waypoint_nav/return_to_start_enabled"
-         value="false"
+         value="$(arg return_to_start_enabled)"
          type="bool" />
   <!-- Direct-pursuit arrival radius used to advance to the next waypoint. -->
   <param name="/outdoor_waypoint_nav/direct_waypoint_goal_tolerance"

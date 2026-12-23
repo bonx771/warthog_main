@@ -10,8 +10,6 @@
   <arg name="abort_button_sym" default="B" />
   <arg name="continue_button_num" default="3" />
   <arg name="continue_button_sym" default="Y" />
-  <arg name="home_button_num" default="0" />
-  <arg name="home_button_sym" default="h" />
   <arg name="keyboard_joy_topic"
        default="/outdoor_waypoint_nav/keyboard_joy" />
 
@@ -41,10 +39,6 @@
          value="$(arg continue_button_num)" type="int" />
   <param name="/outdoor_waypoint_nav/continue_button_sym"
          value="$(arg continue_button_sym)" type="string" />
-  <param name="/outdoor_waypoint_nav/home_button_num"
-         value="$(arg home_button_num)" type="int" />
-  <param name="/outdoor_waypoint_nav/home_button_sym"
-         value="$(arg home_button_sym)" type="string" />
   <param name="/outdoor_waypoint_nav/sim_enabled" value="false" type="bool" />
   <param name="/outdoor_waypoint_nav/keyboard_waypoint_control_enabled"
          value="true" type="bool" />

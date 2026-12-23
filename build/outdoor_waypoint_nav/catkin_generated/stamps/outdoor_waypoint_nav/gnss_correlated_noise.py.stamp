@@ -104,11 +104,6 @@ class CorrelatedGnssNoise:
                 "~finish_topic", "/outdoor_waypoint_nav/waypoint_following_status"
             )
         ).strip()
-        self.home_finish_topic = str(
-            rospy.get_param(
-                "~home_finish_topic", "/outdoor_waypoint_nav/home_navigation_status"
-            )
-        ).strip()
         self.noise_start_after_waypoint_index = int(
             rospy.get_param("~noise_start_after_waypoint_index", 2)
         )
@@ -230,16 +225,6 @@ class CorrelatedGnssNoise:
                 queue_size=5,
                 tcp_nodelay=True,
             )
-        if self.home_finish_topic:
-            rospy.Subscriber(
-                self.home_finish_topic,
-                Bool,
-                self._completion_callback,
-                callback_args="home completion",
-                queue_size=5,
-                tcp_nodelay=True,
-            )
-
         if self.activation_mode == "waypoint_interval":
             rospy.loginfo(
                 "GNSS correlated noise: %s -> %s, alpha=%.3f, "

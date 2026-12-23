@@ -108,10 +108,7 @@ class ExperimentTrajectoryCsvLogger:
             "~finish_topic", "/outdoor_waypoint_nav/waypoint_following_status"
         )
         self.home_finish_topic = str(
-            rospy.get_param(
-                "~home_finish_topic",
-                "/outdoor_waypoint_nav/home_navigation_status",
-            )
+            rospy.get_param("~home_finish_topic", "")
         ).strip()
         self.finish_delay_sec = max(0.0, float(rospy.get_param("~finish_delay_sec", 0.5)))
         self.rmse_topic = rospy.get_param(
@@ -129,6 +126,7 @@ class ExperimentTrajectoryCsvLogger:
         self._run_active = False
         self._finalized = False
         self._finish_timer = None
+        self._pending_finish_status = "finish_signal"
         self._run_start_time = None
         self._run_start_wall = None
         self._run_id = ""
@@ -184,7 +182,7 @@ class ExperimentTrajectoryCsvLogger:
             rospy.Subscriber(
                 self.home_finish_topic,
                 Bool,
-                self._finish_cb,
+                self._home_finish_cb,
                 queue_size=10,
                 tcp_nodelay=True,
             )
@@ -787,16 +785,25 @@ class ExperimentTrajectoryCsvLogger:
     def _finish_cb(self, msg):
         if not msg.data:
             return
+        self._schedule_finish("finish_signal")
+
+    def _home_finish_cb(self, msg):
+        if not msg.data:
+            return
+        self._schedule_finish("home_finish_signal")
+
+    def _schedule_finish(self, status):
         with self._lock:
             if not self._run_active or self._finalized or self._finish_timer is not None:
                 return
+            self._pending_finish_status = status
             self._finish_timer = rospy.Timer(
                 rospy.Duration(self.finish_delay_sec), self._finish_timer_cb, oneshot=True
             )
 
     def _finish_timer_cb(self, _event):
         with self._lock:
-            self._finalize("finish_signal")
+            self._finalize(self._pending_finish_status)
 
     def _finalize(self, status):
         if not self._run_active or self._finalized:
@@ -818,8 +825,9 @@ class ExperimentTrajectoryCsvLogger:
         self._run_active = False
         self.rmse_publisher.publish(Float64(data=rmse if rmse != "" else float("nan")))
         rospy.loginfo(
-            "[experiment_csv] Saved run to %s | CTE RMSE: %s m",
+            "[experiment_csv] Saved run to %s (%s) | CTE RMSE: %s m",
             self._run_dir,
+            status,
             "{:.3f}".format(rmse) if rmse != "" else "N/A",
         )
 
