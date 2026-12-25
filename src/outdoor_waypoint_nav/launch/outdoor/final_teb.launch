@@ -14,8 +14,11 @@
   <arg name="translation_jump_distance_m" default="0.0" />
   <arg name="translation_jump_linear_rate_mps" default="0.0" />
 
-  <arg name="global_costmap_width_m" default="500.0" />
-  <arg name="global_costmap_height_m" default="500.0" />
+  <!-- A 160 m rolling window covers each 60 m virtual subgoal plus a 20 m
+       detour margin on every side, while using about 10x fewer cells than the
+       previous 500 m window at the same 0.20 m resolution. -->
+  <arg name="global_costmap_width_m" default="160.0" />
+  <arg name="global_costmap_height_m" default="160.0" />
   <arg name="global_costmap_resolution_m" default="0.20" />
   <arg name="local_costmap_width_m" default="10.0" />
   <arg name="local_costmap_height_m" default="10.0" />
@@ -34,17 +37,18 @@
   <arg name="teb_footprint_half_width_m"
        default="$(eval 0.5 * float(arg('robot_footprint_width_m')) + float(arg('robot_footprint_padding_m')))" />
 
-  <arg name="planner_frequency_hz" default="1.0" />
+  <arg name="planner_frequency_hz" default="2.0" />
+  <arg name="controller_replan_delay_sec" default="0.50" />
+  <arg name="move_base_respawn" default="true" />
+  <arg name="move_base_respawn_delay_sec" default="1.0" />
 
-  <!-- Keep final.launch's public tuning interface and proven real-robot caps. -->
-  <arg name="planner_min_linear_velocity_mps" default="0.3" />
-  <arg name="planner_max_linear_velocity_mps" default="0.8" />
+  <!-- Forward speed is owned only by max_vel_x in the TEB YAML. Keep angular
+       limits here because they are independent physical constraints. -->
   <arg name="planner_max_angular_velocity_radps" default="0.6" />
   <arg name="planner_min_angular_velocity_radps"
        default="$(eval -float(arg('planner_max_angular_velocity_radps')))" />
   <arg name="planner_min_in_place_angular_velocity_radps" default="0.4" />
 
-  <arg name="command_max_linear_velocity_mps" default="0.8" />
   <arg name="command_max_angular_velocity_radps" default="0.60" />
   <arg name="command_linear_deceleration_mps2" default="0.50" />
   <arg name="path_align_trigger_angle_deg" default="70.0" />
@@ -102,18 +106,15 @@
     <arg name="robot_footprint_padding_m"
          value="$(arg robot_footprint_padding_m)" />
     <arg name="planner_frequency_hz" value="$(arg planner_frequency_hz)" />
-    <arg name="planner_min_linear_velocity_mps"
-         value="$(arg planner_min_linear_velocity_mps)" />
-    <arg name="planner_max_linear_velocity_mps"
-         value="$(arg planner_max_linear_velocity_mps)" />
+    <arg name="move_base_respawn" value="$(arg move_base_respawn)" />
+    <arg name="move_base_respawn_delay_sec"
+         value="$(arg move_base_respawn_delay_sec)" />
     <arg name="planner_max_angular_velocity_radps"
          value="$(arg planner_max_angular_velocity_radps)" />
     <arg name="planner_min_angular_velocity_radps"
          value="$(arg planner_min_angular_velocity_radps)" />
     <arg name="planner_min_in_place_angular_velocity_radps"
          value="$(arg planner_min_in_place_angular_velocity_radps)" />
-    <arg name="command_max_linear_velocity_mps"
-         value="$(arg command_max_linear_velocity_mps)" />
     <arg name="command_max_angular_velocity_radps"
          value="$(arg command_max_angular_velocity_radps)" />
     <arg name="path_align_trigger_angle_deg"
@@ -136,12 +137,14 @@
             command="load" ns="/move_base" />
   <param name="/move_base/base_local_planner"
          value="teb_local_planner/TebLocalPlannerROS" />
+  <!-- Stop immediately on an invalid TEB command, then request a new global
+       route after a short grace period instead of retrying one blocked local
+       corridor for two seconds. -->
+  <param name="/move_base/controller_replan_delay"
+         value="$(arg controller_replan_delay_sec)" type="double" />
 
-  <!-- Bind TEB to the same user-facing real-robot limits used by final.launch. -->
-  <param name="/move_base/TebLocalPlannerROS/max_vel_x"
-         value="$(arg planner_max_linear_velocity_mps)" type="double" />
-  <param name="/move_base/TebLocalPlannerROS/max_vel_trans"
-         value="$(arg planner_max_linear_velocity_mps)" type="double" />
+  <!-- max_vel_x is loaded only from teb_local_planner_params_obstacle.yaml.
+       The downstream smoother mirrors it while this TEB plugin is active. -->
   <param name="/move_base/TebLocalPlannerROS/max_vel_x_backwards"
          value="$(arg teb_max_backward_velocity_mps)" type="double" />
   <param name="/move_base/TebLocalPlannerROS/max_vel_theta"

@@ -56,6 +56,8 @@
          stops navigation and rebuilds both costmaps. -->
     <arg name="localization_jump_distance_m" default="0.0" />
     <arg name="localization_jump_linear_rate_mps" default="0.0" />
+    <arg name="move_base_respawn" default="false" />
+    <arg name="move_base_respawn_delay_sec" default="1.0" />
 
     <include if="$(arg use_gps)" file="$(find gps_pkg)/launch/navsat_transform_gps.launch">
       <arg name="serial_port" value="$(arg gps_serial_port)" />
@@ -175,6 +177,9 @@
     <!-- Dedicated obstacle stack: Helios 2-D LaserScan -> VoxelLayer. -->
     <include file="$(find outdoor_waypoint_nav)/launch/include/move_base_nav_obstacle.launch">
       <arg name="cmd_vel_topic" value="/cmd_vel_raw_obstacle" />
+      <arg name="move_base_respawn" value="$(arg move_base_respawn)" />
+      <arg name="move_base_respawn_delay_sec"
+           value="$(arg move_base_respawn_delay_sec)" />
     </include>
 
     <!-- Smooth normal move_base commands before forwarding them to the UGV.

@@ -35,4 +35,25 @@
        by final_arrival_fix_teb, so no fixed pause is inserted here. -->
   <param name="/outdoor_waypoint_nav/rtk_arrival_hold_time"
          value="$(arg arrival_hold_time_sec)" type="double" />
+
+  <!-- Validate every intermediate goal against the live global costmap before
+       sending it to move_base. If the recorded point is occupied, gps_waypoint
+       selects the nearest low-cost cell inside the RTK arrival radius. The
+       final waypoint is deliberately never shifted. -->
+  <param name="/outdoor_waypoint_nav/proactive_waypoint_proxy_enabled"
+         value="true" type="bool" />
+  <param name="/outdoor_waypoint_nav/global_costmap_topic"
+         value="/move_base/global_costmap/costmap" type="string" />
+  <param name="/outdoor_waypoint_nav/global_costmap_timeout"
+         value="1.5" type="double" />
+  <param name="/outdoor_waypoint_nav/proactive_proxy_max_cost"
+         value="10" type="int" />
+  <!-- move_base is respawned by final_teb.launch. Keep the active route and
+       hold zero velocity until the replacement action server is ready, then
+       resend the same waypoint. A zero timeout means wait safely rather than
+       terminating the waypoint process during a slow restart. -->
+  <param name="/outdoor_waypoint_nav/move_base_reconnect_timeout"
+         value="0.0" type="double" />
+  <param name="/outdoor_waypoint_nav/move_base_reconnect_poll_interval"
+         value="0.25" type="double" />
 </launch>

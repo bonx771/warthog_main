@@ -7,11 +7,16 @@
        -->
   <arg name="odom_topic" default="/outdoor_waypoint_nav/odometry/filtered" />
   <arg name="cmd_vel_topic" default="/cmd_vel" />
+  <!-- Keep legacy flows unchanged by default. final_teb.launch enables
+       respawn so a native planner crash cannot permanently kill navigation. -->
+  <arg name="move_base_respawn" default="false" />
+  <arg name="move_base_respawn_delay_sec" default="1.0" />
 
   <!-- Completely separate move_base configuration for the 3-D obstacle flow. -->
   <node pkg="move_base"
         type="move_base"
-        respawn="false"
+        respawn="$(arg move_base_respawn)"
+        respawn_delay="$(arg move_base_respawn_delay_sec)"
         name="move_base"
         output="screen">
     <rosparam file="$(find outdoor_waypoint_nav)/params/costmap_common_params_obstacle.yaml"

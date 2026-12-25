@@ -54,7 +54,7 @@ CMAKE_BINARY_DIR = /home/cuong/warthog/build
 include costmap_converter/CMakeFiles/_costmap_converter_generate_messages_check_deps_ObstacleMsg.dir/progress.make
 
 costmap_converter/CMakeFiles/_costmap_converter_generate_messages_check_deps_ObstacleMsg:
-	cd /home/cuong/warthog/build/costmap_converter && ../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py costmap_converter /home/cuong/warthog/src/costmap_converter/msg/ObstacleMsg.msg geometry_msgs/Twist:geometry_msgs/Quaternion:geometry_msgs/Vector3:std_msgs/Header:geometry_msgs/TwistWithCovariance:geometry_msgs/Point32:geometry_msgs/Polygon
+	cd /home/cuong/warthog/build/costmap_converter && ../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py costmap_converter /home/cuong/warthog/src/costmap_converter/msg/ObstacleMsg.msg std_msgs/Header:geometry_msgs/Polygon:geometry_msgs/TwistWithCovariance:geometry_msgs/Quaternion:geometry_msgs/Twist:geometry_msgs/Point32:geometry_msgs/Vector3
 
 _costmap_converter_generate_messages_check_deps_ObstacleMsg: costmap_converter/CMakeFiles/_costmap_converter_generate_messages_check_deps_ObstacleMsg
 _costmap_converter_generate_messages_check_deps_ObstacleMsg: costmap_converter/CMakeFiles/_costmap_converter_generate_messages_check_deps_ObstacleMsg.dir/build.make

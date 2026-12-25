@@ -51,6 +51,7 @@
 
   <arg name="no_path_timeout_sec" default="60.0" />
   <arg name="plan_stale_timeout_sec" default="2.5" />
+  <arg name="move_base_status_timeout_sec" default="2.0" />
   <arg name="replan_jump_distance_m" default="0.50" />
   <arg name="replan_jump_linear_rate_mps" default="2.50" />
   <arg name="recovery_settle_sec" default="0.50" />
@@ -188,6 +189,8 @@
            value="$(arg no_path_timeout_sec)" type="double" />
     <param name="plan_stale_timeout_sec"
            value="$(arg plan_stale_timeout_sec)" type="double" />
+    <param name="move_base_status_timeout_sec"
+           value="$(arg move_base_status_timeout_sec)" type="double" />
     <param name="translation_jump_distance_m"
            value="$(arg replan_jump_distance_m)" type="double" />
     <param name="translation_jump_linear_rate_mps"

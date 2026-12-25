@@ -54,7 +54,7 @@ CMAKE_BINARY_DIR = /home/cuong/warthog/build
 include teb_local_planner/CMakeFiles/_teb_local_planner_generate_messages_check_deps_TrajectoryPointMsg.dir/progress.make
 
 teb_local_planner/CMakeFiles/_teb_local_planner_generate_messages_check_deps_TrajectoryPointMsg:
-	cd /home/cuong/warthog/build/teb_local_planner && ../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py teb_local_planner /home/cuong/warthog/src/teb_local_planner/msg/TrajectoryPointMsg.msg geometry_msgs/Quaternion:geometry_msgs/Twist:geometry_msgs/Vector3:geometry_msgs/Pose:geometry_msgs/Point
+	cd /home/cuong/warthog/build/teb_local_planner && ../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py teb_local_planner /home/cuong/warthog/src/teb_local_planner/msg/TrajectoryPointMsg.msg geometry_msgs/Point:geometry_msgs/Quaternion:geometry_msgs/Twist:geometry_msgs/Vector3:geometry_msgs/Pose
 
 _teb_local_planner_generate_messages_check_deps_TrajectoryPointMsg: teb_local_planner/CMakeFiles/_teb_local_planner_generate_messages_check_deps_TrajectoryPointMsg
 _teb_local_planner_generate_messages_check_deps_TrajectoryPointMsg: teb_local_planner/CMakeFiles/_teb_local_planner_generate_messages_check_deps_TrajectoryPointMsg.dir/build.make

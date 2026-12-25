@@ -59,6 +59,9 @@ class ObstacleCmdVelSmoother:
         self.angular_accel = float(rospy.get_param("~angular_accel", 0.55))
         self.angular_decel = float(rospy.get_param("~angular_decel", 0.90))
         self.max_linear = float(rospy.get_param("~max_linear", 0.70))
+        self.configured_max_linear = self.max_linear
+        self.last_speed_limit_refresh = float("-inf")
+        self.speed_limit_refresh_interval = 1.0
         self.max_angular = float(rospy.get_param("~max_angular", 0.35))
         self.angular_startup_floor = float(
             rospy.get_param("~angular_startup_floor", 0.0)
@@ -101,7 +104,7 @@ class ObstacleCmdVelSmoother:
         self.in_place_linear_threshold = float(
             rospy.get_param("~in_place_linear_threshold", 0.02)
         )
-        self.command_timeout = float(rospy.get_param("~command_timeout", 0.50))
+        self.command_timeout = float(rospy.get_param("~command_timeout", 1.20))
         self.pre_align_command_timeout = float(
             rospy.get_param("~pre_align_command_timeout", 0.20)
         )
@@ -201,8 +204,11 @@ class ObstacleCmdVelSmoother:
         self.angular_startup_floor = min(
             self.max_angular, max(0.0, self.angular_startup_floor)
         )
+        self.configured_linear_startup_floor = max(
+            0.0, self.linear_startup_floor
+        )
         self.linear_startup_floor = min(
-            self.max_linear, max(0.0, self.linear_startup_floor)
+            self.max_linear, self.configured_linear_startup_floor
         )
         self.linear_startup_min_command = max(
             0.0, self.linear_startup_min_command
@@ -371,6 +377,56 @@ class ObstacleCmdVelSmoother:
     @staticmethod
     def normalized_frame(frame_id):
         return frame_id.lstrip("/")
+
+    def refresh_linear_speed_limit(self, now):
+        """Mirror TEB's sole forward-speed limit into the output safety cap."""
+        if (
+            now - self.last_speed_limit_refresh
+            < self.speed_limit_refresh_interval
+        ):
+            return
+        self.last_speed_limit_refresh = now
+
+        limit = self.configured_max_linear
+        planner = str(
+            rospy.get_param("/move_base/base_local_planner", "")
+        )
+        if planner == "teb_local_planner/TebLocalPlannerROS":
+            candidate = float(
+                rospy.get_param(
+                    "/move_base/TebLocalPlannerROS/max_vel_x", limit
+                )
+            )
+            if math.isfinite(candidate) and candidate > 0.0:
+                limit = candidate
+            else:
+                rospy.logerr_throttle(
+                    2.0,
+                    "[cmd_vel_smoother_obstacle] Invalid TEB max_vel_x; "
+                    "keeping the configured %.3f m/s safety cap.",
+                    limit,
+                )
+
+        with self.lock:
+            if abs(limit - self.max_linear) > 1e-9:
+                self.max_linear = limit
+                self.linear_startup_floor = min(
+                    limit, self.configured_linear_startup_floor
+                )
+                self.raw_linear = self.clamp(self.raw_linear, limit)
+                self.target_linear = self.clamp(self.target_linear, limit)
+                self.output_linear = self.clamp(self.output_linear, limit)
+                rospy.loginfo(
+                    "[cmd_vel_smoother_obstacle] Forward speed cap synced "
+                    "to %.3f m/s from %s.",
+                    limit,
+                    (
+                        "/move_base/TebLocalPlannerROS/max_vel_x"
+                        if planner
+                        == "teb_local_planner/TebLocalPlannerROS"
+                        else "~max_linear"
+                    ),
+                )
 
     def odom_callback(self, msg):
         with self.lock:
@@ -991,6 +1047,7 @@ class ObstacleCmdVelSmoother:
 
     def update(self, _event):
         now = time.monotonic()
+        self.refresh_linear_speed_limit(now)
         with self.lock:
             dt = min(max(now - self.last_update_time, 0.0), 0.20)
             self.last_update_time = now
@@ -1185,6 +1242,9 @@ class ObstacleCmdVelSmoother:
                     self.linear_accel,
                     self.linear_decel,
                     dt,
+                )
+                self.output_linear = self.clamp(
+                    self.output_linear, self.max_linear
                 )
                 starting_in_place_turn = (
                     self.angular_startup_floor > 0.0

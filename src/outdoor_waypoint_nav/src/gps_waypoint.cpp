@@ -11,6 +11,7 @@
 #include <geometry_msgs/Twist.h>
 #include <geometry_msgs/Vector3Stamped.h>
 #include <nav_msgs/GetPlan.h>
+#include <nav_msgs/OccupancyGrid.h>
 #include <sensor_msgs/LaserScan.h>
 #include <sensor_msgs/NavSatFix.h>
 #include <sensor_msgs/NavSatStatus.h>
@@ -119,10 +120,13 @@ double rtk_goal_retry_delay = 1.0;
 bool navigation_failure_retry_enabled = false;
 double navigation_failure_retry_delay = 1.0;
 int navigation_failure_max_retries = 0;
+double move_base_reconnect_timeout = 30.0;
+double move_base_reconnect_poll_interval = 0.25;
 bool virtual_subgoal_enabled = false;
 double virtual_subgoal_max_distance = 100.0;
 double virtual_subgoal_costmap_margin = 15.0;
 bool blocked_waypoint_proxy_enabled = false;
+bool proactive_waypoint_proxy_enabled = false;
 int blocked_waypoint_proxy_after_retries = 1;
 double blocked_waypoint_proxy_min_radius = 1.15;
 double blocked_waypoint_proxy_max_radius = 1.40;
@@ -131,10 +135,31 @@ int blocked_waypoint_proxy_angular_samples = 12;
 int blocked_waypoint_proxy_max_candidates_per_retry = 6;
 std::string make_plan_service = "/move_base/make_plan";
 double make_plan_service_wait_timeout = 1.0;
+std::string global_costmap_topic = "/move_base/global_costmap/costmap";
+double global_costmap_timeout = 1.5;
+int proactive_proxy_max_cost = 10;
+nav_msgs::OccupancyGrid latest_global_costmap;
+bool have_latest_global_costmap = false;
+ros::Time latest_global_costmap_received_at(0);
 sensor_msgs::NavSatFix latest_rtk_fix;
 bool have_latest_rtk_fix = false;
 ros::Time latest_rtk_fix_received_at(0);
 ros::Time rtk_arrival_started_at(0);
+
+enum ProactiveProxyResult
+{
+    PROACTIVE_MAP_UNAVAILABLE,
+    PROACTIVE_ORIGINAL_FREE,
+    PROACTIVE_PROXY_FOUND,
+    PROACTIVE_BLOCKED_NO_PROXY
+};
+
+void globalCostmapCB(const nav_msgs::OccupancyGrid::ConstPtr& msg)
+{
+    latest_global_costmap = *msg;
+    have_latest_global_costmap = true;
+    latest_global_costmap_received_at = ros::Time::now();
+}
 
 
 int countWaypointsInFile(std::string path_local)
@@ -1053,6 +1078,14 @@ bool isRetryableMoveBaseFailure(
     const actionlib::SimpleClientGoalState& state,
     const std::string& state_text)
 {
+    // A respawned move_base cannot return ABORTED for the old action: the
+    // action client reports LOST because the original server disappeared.
+    // Treat that state as retryable so the current waypoint is sent again to
+    // the replacement server instead of terminating the route.
+    if(state == actionlib::SimpleClientGoalState::LOST)
+    {
+        return true;
+    }
     if(state != actionlib::SimpleClientGoalState::ABORTED)
     {
         return false;
@@ -1086,6 +1119,48 @@ bool waitForNavigationRetry(ros::Publisher& cmd_pub)
         rate.sleep();
     }
     return ros::ok();
+}
+
+bool waitForMoveBaseReconnect(
+    MoveBaseClient& action_client,
+    ros::Publisher& cmd_pub)
+{
+    const ros::WallTime started_at = ros::WallTime::now();
+    const double poll_interval = std::max(
+        0.05, move_base_reconnect_poll_interval);
+    geometry_msgs::Twist stop_cmd;
+
+    while(ros::ok())
+    {
+        // Never retain the last drive command while the navigation server is
+        // restarting. The downstream smoother also times out independently.
+        cmd_pub.publish(stop_cmd);
+        if(action_client.waitForServer(ros::Duration(poll_interval)))
+        {
+            ROS_WARN(
+                "move_base action server is available again after %.2f s. "
+                "Resending the current waypoint.",
+                (ros::WallTime::now() - started_at).toSec());
+            return true;
+        }
+
+        const double elapsed =
+            (ros::WallTime::now() - started_at).toSec();
+        if(move_base_reconnect_timeout > 0.0 &&
+           elapsed >= move_base_reconnect_timeout)
+        {
+            ROS_ERROR(
+                "move_base did not return within %.1f s; keeping the robot "
+                "stopped and returning to normal retry handling.",
+                move_base_reconnect_timeout);
+            return false;
+        }
+        ROS_WARN_THROTTLE(
+            2.0,
+            "move_base action server is unavailable; holding zero velocity "
+            "while waiting for respawn.");
+    }
+    return false;
 }
 
 bool buildVirtualSubgoal(
@@ -1123,6 +1198,212 @@ bool buildVirtualSubgoal(
     virtual_goal.point.y = robot_point.point.y + (scale * dy);
     virtual_goal.point.z = 0.0;
     return true;
+}
+
+ProactiveProxyResult findNearestFreeCostmapProxy(
+    tf::TransformListener& listener,
+    const geometry_msgs::PointStamped& requested_goal,
+    geometry_msgs::PointStamped& proxy_goal,
+    double& proxy_distance,
+    int& requested_cost)
+{
+    proxy_distance = 0.0;
+    requested_cost = -1;
+    if(!proactive_waypoint_proxy_enabled ||
+       !blocked_waypoint_proxy_enabled ||
+       !have_latest_global_costmap ||
+       latest_global_costmap.info.resolution <= 0.0 ||
+       latest_global_costmap.info.width == 0 ||
+       latest_global_costmap.info.height == 0 ||
+       latest_global_costmap.data.empty())
+    {
+        return PROACTIVE_MAP_UNAVAILABLE;
+    }
+
+    if(global_costmap_timeout > 0.0 &&
+       (ros::Time::now() - latest_global_costmap_received_at).toSec() >
+           global_costmap_timeout)
+    {
+        return PROACTIVE_MAP_UNAVAILABLE;
+    }
+
+    const std::string costmap_frame = latest_global_costmap.header.frame_id;
+    if(costmap_frame.empty())
+    {
+        return PROACTIVE_MAP_UNAVAILABLE;
+    }
+
+    geometry_msgs::PointStamped goal_in_costmap = requested_goal;
+    try
+    {
+        if(requested_goal.header.frame_id != costmap_frame)
+        {
+            listener.transformPoint(
+                costmap_frame, requested_goal, goal_in_costmap);
+        }
+    }
+    catch(tf::TransformException& ex)
+    {
+        ROS_WARN_THROTTLE(
+            2.0,
+            "Cannot transform waypoint into global costmap frame %s: %s",
+            costmap_frame.c_str(),
+            ex.what());
+        return PROACTIVE_MAP_UNAVAILABLE;
+    }
+
+    const double resolution = latest_global_costmap.info.resolution;
+    const double origin_yaw =
+        tf::getYaw(latest_global_costmap.info.origin.orientation);
+    const double cos_yaw = std::cos(origin_yaw);
+    const double sin_yaw = std::sin(origin_yaw);
+    const double origin_x = latest_global_costmap.info.origin.position.x;
+    const double origin_y = latest_global_costmap.info.origin.position.y;
+
+    const auto worldToCell = [&](double wx, double wy, int& mx, int& my)
+    {
+        const double dx = wx - origin_x;
+        const double dy = wy - origin_y;
+        const double local_x = (cos_yaw * dx) + (sin_yaw * dy);
+        const double local_y = (-sin_yaw * dx) + (cos_yaw * dy);
+        mx = static_cast<int>(std::floor(local_x / resolution));
+        my = static_cast<int>(std::floor(local_y / resolution));
+        return mx >= 0 && my >= 0 &&
+            mx < static_cast<int>(latest_global_costmap.info.width) &&
+            my < static_cast<int>(latest_global_costmap.info.height);
+    };
+
+    const auto cellToWorld = [&](int mx, int my, double& wx, double& wy)
+    {
+        const double local_x = (static_cast<double>(mx) + 0.5) * resolution;
+        const double local_y = (static_cast<double>(my) + 0.5) * resolution;
+        wx = origin_x + (cos_yaw * local_x) - (sin_yaw * local_y);
+        wy = origin_y + (sin_yaw * local_x) + (cos_yaw * local_y);
+    };
+
+    const auto cellCost = [&](int mx, int my)
+    {
+        const std::size_t index =
+            static_cast<std::size_t>(my) * latest_global_costmap.info.width +
+            static_cast<std::size_t>(mx);
+        return static_cast<int>(latest_global_costmap.data[index]);
+    };
+
+    int goal_mx = 0;
+    int goal_my = 0;
+    if(!worldToCell(
+           goal_in_costmap.point.x,
+           goal_in_costmap.point.y,
+           goal_mx,
+           goal_my))
+    {
+        return PROACTIVE_MAP_UNAVAILABLE;
+    }
+
+    requested_cost = cellCost(goal_mx, goal_my);
+    if(requested_cost >= 0 && requested_cost <= proactive_proxy_max_cost)
+    {
+        return PROACTIVE_ORIGINAL_FREE;
+    }
+
+    geometry_msgs::PointStamped robot_in_costmap;
+    const bool have_robot = tryGetRobotPointInFrame(
+        listener, costmap_frame, robot_in_costmap);
+    const int cell_radius = static_cast<int>(std::ceil(
+        blocked_waypoint_proxy_max_radius / resolution));
+    bool found = false;
+    double best_distance = std::numeric_limits<double>::infinity();
+    double best_robot_distance = std::numeric_limits<double>::infinity();
+    int best_cost = std::numeric_limits<int>::max();
+    double best_x = 0.0;
+    double best_y = 0.0;
+
+    for(int dy = -cell_radius; dy <= cell_radius; ++dy)
+    {
+        for(int dx = -cell_radius; dx <= cell_radius; ++dx)
+        {
+            const int mx = goal_mx + dx;
+            const int my = goal_my + dy;
+            if(mx < 0 || my < 0 ||
+               mx >= static_cast<int>(latest_global_costmap.info.width) ||
+               my >= static_cast<int>(latest_global_costmap.info.height))
+            {
+                continue;
+            }
+
+            double candidate_x = 0.0;
+            double candidate_y = 0.0;
+            cellToWorld(mx, my, candidate_x, candidate_y);
+            const double distance = std::hypot(
+                candidate_x - goal_in_costmap.point.x,
+                candidate_y - goal_in_costmap.point.y);
+            if(distance > blocked_waypoint_proxy_max_radius + 1e-9)
+            {
+                continue;
+            }
+
+            const int cost = cellCost(mx, my);
+            if(cost < 0 || cost > proactive_proxy_max_cost)
+            {
+                continue;
+            }
+
+            const double robot_distance = have_robot ? std::hypot(
+                candidate_x - robot_in_costmap.point.x,
+                candidate_y - robot_in_costmap.point.y) : 0.0;
+            if(!found ||
+               distance < best_distance - 1e-6 ||
+               (std::fabs(distance - best_distance) <= 1e-6 &&
+                (cost < best_cost ||
+                 (cost == best_cost && robot_distance < best_robot_distance))))
+            {
+                found = true;
+                best_distance = distance;
+                best_robot_distance = robot_distance;
+                best_cost = cost;
+                best_x = candidate_x;
+                best_y = candidate_y;
+            }
+        }
+    }
+
+    if(!found)
+    {
+        return PROACTIVE_BLOCKED_NO_PROXY;
+    }
+
+    geometry_msgs::PointStamped proxy_in_costmap = goal_in_costmap;
+    proxy_in_costmap.header.frame_id = costmap_frame;
+    proxy_in_costmap.header.stamp = ros::Time(0);
+    proxy_in_costmap.point.x = best_x;
+    proxy_in_costmap.point.y = best_y;
+    proxy_in_costmap.point.z = 0.0;
+    try
+    {
+        if(costmap_frame == goal_frame)
+        {
+            proxy_goal = proxy_in_costmap;
+        }
+        else
+        {
+            listener.transformPoint(goal_frame, proxy_in_costmap, proxy_goal);
+        }
+    }
+    catch(tf::TransformException& ex)
+    {
+        ROS_WARN_THROTTLE(
+            2.0,
+            "Cannot transform waypoint proxy from %s into %s: %s",
+            costmap_frame.c_str(),
+            goal_frame.c_str(),
+            ex.what());
+        return PROACTIVE_MAP_UNAVAILABLE;
+    }
+
+    proxy_goal.header.frame_id = goal_frame;
+    proxy_goal.header.stamp = ros::Time(0);
+    proxy_distance = best_distance;
+    return PROACTIVE_PROXY_FOUND;
 }
 
 bool makePlanToPoint(
@@ -2041,10 +2322,13 @@ int main(int argc, char** argv)
     ros::param::param<bool>("/outdoor_waypoint_nav/navigation_failure_retry_enabled", navigation_failure_retry_enabled, false);
     ros::param::param<double>("/outdoor_waypoint_nav/navigation_failure_retry_delay", navigation_failure_retry_delay, 1.0);
     ros::param::param<int>("/outdoor_waypoint_nav/navigation_failure_max_retries", navigation_failure_max_retries, 0);
+    ros::param::param<double>("/outdoor_waypoint_nav/move_base_reconnect_timeout", move_base_reconnect_timeout, 30.0);
+    ros::param::param<double>("/outdoor_waypoint_nav/move_base_reconnect_poll_interval", move_base_reconnect_poll_interval, 0.25);
     ros::param::param<bool>("/outdoor_waypoint_nav/virtual_subgoal_enabled", virtual_subgoal_enabled, false);
     ros::param::param<double>("/outdoor_waypoint_nav/virtual_subgoal_max_distance", virtual_subgoal_max_distance, 100.0);
     ros::param::param<double>("/outdoor_waypoint_nav/virtual_subgoal_costmap_margin", virtual_subgoal_costmap_margin, 15.0);
     ros::param::param<bool>("/outdoor_waypoint_nav/blocked_waypoint_proxy_enabled", blocked_waypoint_proxy_enabled, false);
+    ros::param::param<bool>("/outdoor_waypoint_nav/proactive_waypoint_proxy_enabled", proactive_waypoint_proxy_enabled, false);
     ros::param::param<int>("/outdoor_waypoint_nav/blocked_waypoint_proxy_after_retries", blocked_waypoint_proxy_after_retries, 1);
     ros::param::param<double>("/outdoor_waypoint_nav/blocked_waypoint_proxy_min_radius", blocked_waypoint_proxy_min_radius, 1.15);
     ros::param::param<double>("/outdoor_waypoint_nav/blocked_waypoint_proxy_max_radius", blocked_waypoint_proxy_max_radius, 1.40);
@@ -2053,6 +2337,9 @@ int main(int argc, char** argv)
     ros::param::param<int>("/outdoor_waypoint_nav/blocked_waypoint_proxy_max_candidates_per_retry", blocked_waypoint_proxy_max_candidates_per_retry, 6);
     ros::param::param<std::string>("/outdoor_waypoint_nav/make_plan_service", make_plan_service, "/move_base/make_plan");
     ros::param::param<double>("/outdoor_waypoint_nav/make_plan_service_wait_timeout", make_plan_service_wait_timeout, 1.0);
+    ros::param::param<std::string>("/outdoor_waypoint_nav/global_costmap_topic", global_costmap_topic, "/move_base/global_costmap/costmap");
+    ros::param::param<double>("/outdoor_waypoint_nav/global_costmap_timeout", global_costmap_timeout, 1.5);
+    ros::param::param<int>("/outdoor_waypoint_nav/proactive_proxy_max_cost", proactive_proxy_max_cost, 10);
     rtk_arrival_radius = std::max(0.0, rtk_arrival_radius);
     rtk_final_arrival_radius = std::max(0.0, rtk_final_arrival_radius);
     rtk_arrival_hold_time = std::max(0.0, rtk_arrival_hold_time);
@@ -2062,6 +2349,8 @@ int main(int argc, char** argv)
     rtk_goal_retry_delay = std::max(0.1, rtk_goal_retry_delay);
     navigation_failure_retry_delay = std::max(0.1, navigation_failure_retry_delay);
     navigation_failure_max_retries = std::max(0, navigation_failure_max_retries);
+    move_base_reconnect_timeout = std::max(0.0, move_base_reconnect_timeout);
+    move_base_reconnect_poll_interval = std::max(0.05, move_base_reconnect_poll_interval);
     virtual_subgoal_max_distance = std::max(1.0, virtual_subgoal_max_distance);
     virtual_subgoal_costmap_margin = std::max(0.0, virtual_subgoal_costmap_margin);
     blocked_waypoint_proxy_after_retries = std::max(1, blocked_waypoint_proxy_after_retries);
@@ -2073,6 +2362,8 @@ int main(int argc, char** argv)
     blocked_waypoint_proxy_angular_samples = std::max(4, blocked_waypoint_proxy_angular_samples);
     blocked_waypoint_proxy_max_candidates_per_retry = std::max(1, blocked_waypoint_proxy_max_candidates_per_retry);
     make_plan_service_wait_timeout = std::max(0.0, make_plan_service_wait_timeout);
+    global_costmap_timeout = std::max(0.0, global_costmap_timeout);
+    proactive_proxy_max_cost = std::max(0, std::min(100, proactive_proxy_max_cost));
 
     if(virtual_subgoal_enabled)
     {
@@ -2143,16 +2434,24 @@ int main(int argc, char** argv)
         n.advertise<std_msgs::Float64>(preferred_avoidance_turn_topic, 10);
     ros::ServiceClient makePlanClient =
         n.serviceClient<nav_msgs::GetPlan>(make_plan_service);
+    ros::Subscriber subGlobalCostmap =
+        n.subscribe(global_costmap_topic, 1, globalCostmapCB);
     ros::Subscriber subScan = n.subscribe("/front/scan", 20, scanCB);
     ros::Subscriber subSafetyReplan = n.subscribe(safety_replan_topic, 10, safetyReplanCB);
     ROS_INFO(
-        "Obstacle navigation resilience: retry=%s delay=%.1fs max_retries=%d (0=unlimited), virtual_subgoal=%s max_distance=%.1fm, waypoint_proxy=%s radius=%.2f..%.2fm after_retry=%d candidates_per_retry=%d.",
+        "Obstacle navigation resilience: retry=%s delay=%.1fs max_retries=%d "
+        "(0=unlimited), move_base_reconnect=%.1fs (0=unlimited), "
+        "virtual_subgoal=%s max_distance=%.1fm, waypoint_proxy=%s "
+        "proactive=%s radius=%.2f..%.2fm after_retry=%d "
+        "candidates_per_retry=%d.",
         navigation_failure_retry_enabled ? "enabled" : "disabled",
         navigation_failure_retry_delay,
         navigation_failure_max_retries,
+        move_base_reconnect_timeout,
         virtual_subgoal_enabled ? "enabled" : "disabled",
         virtual_subgoal_max_distance,
         blocked_waypoint_proxy_enabled ? "enabled" : "disabled",
+        proactive_waypoint_proxy_enabled ? "enabled" : "disabled",
         blocked_waypoint_proxy_min_radius,
         blocked_waypoint_proxy_max_radius,
         blocked_waypoint_proxy_after_retries,
@@ -2456,6 +2755,76 @@ int main(int argc, char** argv)
                     virtual_subgoal_max_distance,
                     navigation_map_point.point.x,
                     navigation_map_point.point.y);
+            }
+
+            const bool proactive_proxy_allowed_for_stage =
+                proactive_waypoint_proxy_enabled &&
+                blocked_waypoint_proxy_enabled &&
+                !navigation_goal_is_proxy &&
+                (navigation_goal_is_virtual || !final_point);
+            if(proactive_proxy_allowed_for_stage)
+            {
+                geometry_msgs::PointStamped proactive_proxy;
+                double proactive_proxy_distance = 0.0;
+                int requested_goal_cost = -1;
+                const ProactiveProxyResult proactive_result =
+                    findNearestFreeCostmapProxy(
+                        tf_listener,
+                        navigation_map_point,
+                        proactive_proxy,
+                        proactive_proxy_distance,
+                        requested_goal_cost);
+
+                if(proactive_result == PROACTIVE_PROXY_FOUND)
+                {
+                    navigation_proxy_anchor_point = navigation_map_point;
+                    navigation_map_point = proactive_proxy;
+                    navigation_goal_is_proxy = true;
+                    ROS_WARN(
+                        "Waypoint %d/%d goal is occupied in the global costmap "
+                        "(cost=%d). Using nearest free proxy %.2f m away at "
+                        "x=%.3f y=%.3f; the route will continue to the next "
+                        "waypoint after arrival.",
+                        currentWaypointIndex,
+                        totalWaypoints,
+                        requested_goal_cost,
+                        proactive_proxy_distance,
+                        navigation_map_point.point.x,
+                        navigation_map_point.point.y);
+                }
+                else if(proactive_result == PROACTIVE_MAP_UNAVAILABLE)
+                {
+                    ROS_WARN_THROTTLE(
+                        2.0,
+                        "Waiting for a fresh global costmap before validating "
+                        "waypoint %d/%d.",
+                        currentWaypointIndex,
+                        totalWaypoints);
+                    publishStop(pubRecoveryCmd);
+                    if(waitForNavigationRetry(pubRecoveryCmd))
+                    {
+                        continue;
+                    }
+                    break;
+                }
+                else if(proactive_result == PROACTIVE_BLOCKED_NO_PROXY)
+                {
+                    ROS_WARN_THROTTLE(
+                        2.0,
+                        "Waypoint %d/%d is occupied (cost=%d), but no free "
+                        "proxy exists within %.2f m. Holding safely and "
+                        "checking the updated costmap again.",
+                        currentWaypointIndex,
+                        totalWaypoints,
+                        requested_goal_cost,
+                        blocked_waypoint_proxy_max_radius);
+                    publishStop(pubRecoveryCmd);
+                    if(waitForNavigationRetry(pubRecoveryCmd))
+                    {
+                        continue;
+                    }
+                    break;
+                }
             }
 
             move_base_msgs::MoveBaseGoal goal = buildGoal(
@@ -2762,6 +3131,8 @@ int main(int argc, char** argv)
             }
 
             const std::string move_base_text = ac.getState().getText();
+            const bool move_base_connection_lost =
+                ac.getState() == actionlib::SimpleClientGoalState::LOST;
             const bool oscillation_abort =
                 (ac.getState() == actionlib::SimpleClientGoalState::ABORTED) &&
                 (move_base_text.find("oscillat") != std::string::npos);
@@ -2796,6 +3167,16 @@ int main(int argc, char** argv)
                 navigation_failure_retry_count++;
                 publishStop(pubRecoveryCmd);
                 have_navigation_override = false;
+
+                if(move_base_connection_lost &&
+                   !waitForMoveBaseReconnect(ac, pubRecoveryCmd))
+                {
+                    if(waitForNavigationRetry(pubRecoveryCmd))
+                    {
+                        continue;
+                    }
+                    break;
+                }
 
                 const bool proxy_allowed_for_stage =
                     navigation_goal_is_virtual || !final_point;
@@ -3034,6 +3415,8 @@ int main(int argc, char** argv)
                 }
 
                 const std::string move_base_text = ac.getState().getText();
+                const bool move_base_connection_lost =
+                    ac.getState() == actionlib::SimpleClientGoalState::LOST;
                 const bool oscillation_abort =
                     (ac.getState() == actionlib::SimpleClientGoalState::ABORTED) &&
                     (move_base_text.find("oscillat") != std::string::npos);
@@ -3067,6 +3450,15 @@ int main(int argc, char** argv)
                 {
                     return_navigation_failure_retry_count++;
                     publishStop(pubRecoveryCmd);
+                    if(move_base_connection_lost &&
+                       !waitForMoveBaseReconnect(ac, pubRecoveryCmd))
+                    {
+                        if(waitForNavigationRetry(pubRecoveryCmd))
+                        {
+                            continue;
+                        }
+                        break;
+                    }
                     ROS_WARN(
                         "Return to waypoint 1/%d temporarily blocked (move_base: %s). Holding zero velocity for %.1f s, then retrying. Retry %d%s.",
                         totalWaypoints,

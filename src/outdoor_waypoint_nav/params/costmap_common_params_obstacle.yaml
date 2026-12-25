@@ -36,7 +36,7 @@ obstacles_voxel_layer:
     max_obstacle_height: 1.10
     obstacle_range: 12.0
     raytrace_range: 15.0
-    observation_persistence: 0.0
+    observation_persistence: 0.0   # thời gian xóa vật cản đi qua
     inf_is_valid: true
 
 inflater_layer:

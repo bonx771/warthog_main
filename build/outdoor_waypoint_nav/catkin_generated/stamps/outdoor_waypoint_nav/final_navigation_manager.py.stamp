@@ -76,6 +76,9 @@ class FinalNavigationManager:
         self.plan_stale_timeout = float(
             rospy.get_param("~plan_stale_timeout_sec", 2.5)
         )
+        self.move_base_status_timeout = float(
+            rospy.get_param("~move_base_status_timeout_sec", 0.0)
+        )
         self.retry_gap_timeout = float(
             rospy.get_param("~retry_gap_timeout_sec", 10.0)
         )
@@ -113,6 +116,13 @@ class FinalNavigationManager:
         ):
             if not math.isfinite(value) or value <= 0.0:
                 raise rospy.ROSException("~{} must be finite and > 0".format(name))
+        if (
+            not math.isfinite(self.move_base_status_timeout)
+            or self.move_base_status_timeout < 0.0
+        ):
+            raise rospy.ROSException(
+                "~move_base_status_timeout_sec must be finite and >= 0"
+            )
 
         self.lock = threading.RLock()
         self.current_goal_id = None
@@ -126,6 +136,8 @@ class FinalNavigationManager:
         self.timeout_latched = False
         self.timeout_time = None
         self.last_cancel_time = None
+        self.last_status_message_time = None
+        self.move_base_unavailable = False
 
         self.rtk_seen = False
         self.recovery_pending = False
@@ -239,22 +251,37 @@ class FinalNavigationManager:
 
     def _status_callback(self, msg):
         now = time.monotonic()
+        request_replan = False
         with self.lock:
+            self.last_status_message_time = now
+            if self.move_base_unavailable:
+                self.move_base_unavailable = False
+                self.last_valid_plan_time = None
+                self.no_path_since = now if self.route_attempt_active else None
+                request_replan = self.route_attempt_active
+                rospy.logwarn(
+                    "move_base status stream recovered; requesting the active "
+                    "waypoint again instead of continuing the old no-path timer."
+                )
             if self.timeout_latched or self.current_goal_id is None:
-                return
-            current = None
-            for status in msg.status_list:
-                if status.goal_id.id == self.current_goal_id:
-                    current = status.status
-                    break
+                current_goal_unavailable = True
+            else:
+                current_goal_unavailable = False
+            if current_goal_unavailable:
+                current = None
+            else:
+                current = None
+                for status in msg.status_list:
+                    if status.goal_id.id == self.current_goal_id:
+                        current = status.status
+                        break
             if current is None:
-                return
-            if current in self.ACTIVE_STATUSES:
+                pass
+            elif current in self.ACTIVE_STATUSES:
                 self.current_goal_status = current
                 self.goal_active = True
                 self.route_attempt_active = True
-                return
-            if current == GoalStatus.ABORTED:
+            elif current == GoalStatus.ABORTED:
                 # gps_waypoint keeps the process alive, holds zero velocity,
                 # optionally searches a proxy, then sends another goal.
                 self.goal_active = False
@@ -262,14 +289,16 @@ class FinalNavigationManager:
                 if self.current_goal_status != GoalStatus.ABORTED:
                     self.retry_gap_until = now + self.retry_gap_timeout
                 self.current_goal_status = current
-                return
-            if current in self.TERMINAL_STATUSES:
+            elif current in self.TERMINAL_STATUSES:
                 self.current_goal_status = current
                 self.goal_active = False
                 self.route_attempt_active = False
                 self.retry_gap_until = None
                 self.last_valid_plan_time = None
                 self.no_path_since = None
+
+        if request_replan:
+            self.replan_pub.publish(Bool(data=True))
 
     def _plan_callback(self, msg):
         now = time.monotonic()
@@ -412,6 +441,9 @@ class FinalNavigationManager:
 
     def _publish_cancel_and_stop(self):
         self.cancel_pub.publish(GoalID())
+        self._publish_stop_only()
+
+    def _publish_stop_only(self):
         zero = Twist()
         self.normal_stop_pub.publish(zero)
         self.pre_align_stop_pub.publish(zero)
@@ -419,6 +451,7 @@ class FinalNavigationManager:
     def _timer_callback(self, _event):
         now = time.monotonic()
         publish_stop = False
+        stop_without_cancel = False
         with self.lock:
             if self.timeout_latched:
                 if now - self.timeout_time <= self.stop_hold_duration:
@@ -449,20 +482,48 @@ class FinalNavigationManager:
                         self.no_path_since = None
                     return
 
-                plan_fresh = (
+                status_reference = self.last_status_message_time
+                if status_reference is None:
+                    status_reference = self.last_goal_time
+                status_missing = (
+                    self.move_base_status_timeout > 0.0
+                    and status_reference is not None
+                    and now - status_reference > self.move_base_status_timeout
+                )
+                if status_missing:
+                    if not self.move_base_unavailable:
+                        self.move_base_unavailable = True
+                        rospy.logerr(
+                            "move_base status stream disappeared for %.1f s; "
+                            "holding zero velocity while roslaunch respawns it. "
+                            "The 60-second no-path timer is paused.",
+                            now - status_reference,
+                        )
+                    self.last_valid_plan_time = None
+                    self.no_path_since = None
+                    publish_stop = True
+                    stop_without_cancel = True
+                    return_after_stop = True
+
+                plan_fresh = not return_after_stop and (
                     self.last_valid_plan_time is not None
                     and now - self.last_valid_plan_time <= self.plan_stale_timeout
                 )
                 if plan_fresh:
                     self.no_path_since = None
                     return
-                if self.no_path_since is None:
+                if return_after_stop:
+                    pass
+                elif self.no_path_since is None:
                     self.no_path_since = now
-                elapsed = now - self.no_path_since
-                if elapsed >= self.no_path_timeout:
+                elapsed = (
+                    0.0 if self.no_path_since is None
+                    else now - self.no_path_since
+                )
+                if not return_after_stop and elapsed >= self.no_path_timeout:
                     self._trigger_timeout_locked(now)
                     publish_stop = True
-                else:
+                elif not return_after_stop:
                     rospy.logwarn_throttle(
                         5.0,
                         "No fresh global path for %.1fs/%.1fs; keeping "
@@ -471,7 +532,9 @@ class FinalNavigationManager:
                         self.no_path_timeout,
                     )
 
-        if publish_stop:
+        if stop_without_cancel:
+            self._publish_stop_only()
+        elif publish_stop:
             self._publish_cancel_and_stop()
 
 

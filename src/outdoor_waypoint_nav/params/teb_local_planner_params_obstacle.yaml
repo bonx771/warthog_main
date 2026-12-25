@@ -4,9 +4,11 @@ TebLocalPlannerROS:
   # Khoảng TEB nhìn trước trên global plan. Tăng: nhìn xa, quỹ đạo thường mượt hơn
   # nhưng tối ưu nặng hơn; giảm: phản ứng cục bộ nhanh hơn nhưng dễ ngoặt gắt.
 
-  max_vel_x: 0.80
-  max_vel_trans: 0.80
-  # Vận tốc tiến tối đa (m/s). Nên giữ hai giá trị trên bằng nhau.
+  max_vel_x: 1.00
+  # VẬN TỐC TIẾN TỐI ĐA (m/s): chỉ cần sửa duy nhất dòng này.
+  # Bộ cmd_vel_smoother của luồng TEB tự lấy cùng giá trị để làm giới hạn an toàn.
+  max_vel_trans: 0.0
+  # Giữ bằng 0: TEB tự động đặt max_vel_trans bằng max_vel_x khi khởi động.
   max_vel_theta: 0.60
   # Vận tốc quay tối đa (rad/s). Giảm nếu xe quay giật hoặc trượt bánh.
   acc_lim_x: 0.50
@@ -27,8 +29,8 @@ TebLocalPlannerROS:
   weight_optimaltime: 10.0
   # Tăng để ưu tiên thời gian ngắn/đi nhanh; quá cao có thể làm xe cua gắt hơn.
 
-  # LƯU Ý: final_teb.launch ghi đè lại lookahead, vận tốc, gia tốc và khoảng
-  # vật cản bằng các arg cùng tên. Các weight ở trên được dùng trực tiếp từ đây.
+  # LƯU Ý: max_vel_x không bị launch ghi đè. Lookahead, vận tốc quay, gia tốc và
+  # khoảng vật cản vẫn được final_teb.launch ràng buộc theo phần cứng xe thật.
   # --------------------------------------------------------------------------
 
   # move_base remaps this relative topic to the same filtered odometry used by
