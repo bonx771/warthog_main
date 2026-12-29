@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<launch>
+  <arg name="collect_button_num" default="3" />
+  <arg name="collect_button_sym" default="Y" />
+  <arg name="end_button_num" default="6" />
+  <arg name="end_button_sym" default="BACK" />
+  <arg name="coordinates_file" default="/waypoint_files/points_3D.txt" />
+  <arg name="allow_non_rtk" default="true" />
+  <arg name="normal_max_horizontal_stddev_m" default="5.0" />
+  <arg name="normal_projection_distance_m" default="3.0" />
+  <arg name="gps_fix_timeout_sec" default="1.5" />
+  <arg name="sample_duration_sec" default="5.0" />
+  <node ns="/outdoor_waypoint_nav" pkg="warthog_campus_navigation" type="collect_gps_waypoints_3d.py" name="filtered_collect_gps_waypoints" output="screen" />
+  <param name="/outdoor_waypoint_nav/waypoint_allow_non_rtk" value="$(arg allow_non_rtk)" type="bool" />
+  <param name="/outdoor_waypoint_nav/waypoint_normal_max_horizontal_stddev" value="$(arg normal_max_horizontal_stddev_m)" type="double" />
+  <param name="/outdoor_waypoint_nav/waypoint_normal_projection_distance_m" value="$(arg normal_projection_distance_m)" type="double" />
+  <param name="/outdoor_waypoint_nav/coordinates_file" value="$(arg coordinates_file)" type="string" />
+  <param name="/outdoor_waypoint_nav/collect_button_num" value="$(arg collect_button_num)" type="int" />
+  <param name="/outdoor_waypoint_nav/end_button_num" value="$(arg end_button_num)" type="int" />
+  <param name="/outdoor_waypoint_nav/collect_button_sym" value="$(arg collect_button_sym)" type="string" />
+  <param name="/outdoor_waypoint_nav/end_button_sym" value="$(arg end_button_sym)" type="string" />
+  <param name="/outdoor_waypoint_nav/gps_topic" value="/outdoor_waypoint_nav/gps/fix_selected" type="string" />
+  <param name="/outdoor_waypoint_nav/waypoint_marker_frame" value="map" type="string" />
+  <param name="/outdoor_waypoint_nav/waypoint_marker_topic" value="/outdoor_waypoint_nav/collected_waypoints" type="string" />
+  <param name="/outdoor_waypoint_nav/waypoint_marker_scale" value="0.7" type="double" />
+  <param name="/outdoor_waypoint_nav/waypoint_robot_frame" value="base_link" type="string" />
+  <param name="/outdoor_waypoint_nav/waypoint_projection_warn_distance_m" value="0.10" type="double" />
+  <param name="/outdoor_waypoint_nav/waypoint_rtk_max_horizontal_stddev" value="0.20" type="double" />
+  <param name="/outdoor_waypoint_nav/waypoint_rtk_fix_timeout" value="$(arg gps_fix_timeout_sec)" type="double" />
+  <param name="/outdoor_waypoint_nav/waypoint_collection_require_navigation_ready" value="true" type="bool" />
+  <param name="/outdoor_waypoint_nav/navigation_ready_topic" value="/outdoor_waypoint_nav/navigation_ready_obstacle" type="string" />
+  <param name="/outdoor_waypoint_nav/waypoint_sample_duration" value="$(arg sample_duration_sec)" type="double" />
+  <param name="/outdoor_waypoint_nav/waypoint_min_samples" value="5" type="int" />
+  <param name="/outdoor_waypoint_nav/waypoint_min_distance_m" value="1.0" type="double" />
+</launch>

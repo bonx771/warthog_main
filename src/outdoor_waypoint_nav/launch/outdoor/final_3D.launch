@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- NEW flow. Existing final/TEB/campus launches and sources are untouched. -->
+  <arg name="use_sim_time" default="false"/>
+  <arg name="run_lidar" default="true"/>
+  <arg name="run_imu" default="true"/>
+  <arg name="run_gps" default="true"/>
+  <arg name="run_localization" default="true"/>
+  <arg name="run_startup_guard" default="true"/>
+  <arg name="launch_rviz" default="true"/>
+  <arg name="command_output_enabled" default="true"/>
+  <arg name="command_output_topic" default="/cmd_vel"/>
+  <arg name="cloud_topic" default="/rslidar_points"/>
+  <arg name="lidar_x" default="0.0"/>
+  <arg name="lidar_y" default="0.0"/>
+  <arg name="lidar_z" default="0.93"/>
+  <arg name="max_speed" default="0.50"/>
+  <arg name="max_yaw_rate" default="0.50"/>
+  <arg name="two_way_drive" default="true"/>
+  <arg name="require_observed_ground" default="false"/>
+  <arg name="max_slope_deg" default="25.0"/>
+  <arg name="max_cross_slope_deg" default="20.0"/>
+  <arg name="enable_lidar_deskew" default="true"/>
+  <arg name="imu_serial_port" default="/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_AQ00TCCT-if00-port0"/>
+  <arg name="gps_serial_port" default="/dev/serial/by-id/usb-1a86_USB2.0-Ser_-if00-port0"/>
+  <arg name="publish_sensor_extrinsics" default="true"/>
+  <param name="/use_sim_time" value="$(arg use_sim_time)"/>
+
+  <include if="$(arg run_lidar)" file="$(find rslidar_sdk)/launch/start.launch">
+    <arg name="rviz" value="false"/>
+  </include>
+  <include if="$(arg run_imu)" file="$(find imu_pkg)/launch/imu_ins.launch">
+    <arg name="serial_port" value="$(arg imu_serial_port)"/>
+  </include>
+  <include if="$(arg run_gps)" file="$(find gps_pkg)/launch/navsat_transform_gps.launch">
+    <arg name="serial_port" value="$(arg gps_serial_port)"/>
+  </include>
+  <include if="$(arg run_localization)" file="$(find outdoor_waypoint_nav)/launch/include/localization_run.launch">
+    <arg name="gps_fix_topic" value="/outdoor_waypoint_nav/gps/fix_selected"/>
+    <arg name="direct_rtk_position" value="true"/>
+  </include>
+  <group if="$(arg publish_sensor_extrinsics)">
+    <node pkg="tf2_ros" type="static_transform_publisher" name="campus_3d_base_to_lidar"
+          args="$(arg lidar_x) $(arg lidar_y) $(arg lidar_z) 0 0 0 base_link rslidar"/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="campus_3d_base_to_gps"
+          args="0 0 0 0 0 0 base_link gps_link"/>
+  </group>
+
+  <!-- Local terrain is in continuous odom. The GNSS EKF alone owns map->odom. -->
+  <include file="$(find warthog_campus_navigation)/launch/perception_3D.launch">
+    <arg name="cloud_topic" value="$(arg cloud_topic)"/>
+    <arg name="enable_lidar_deskew" value="$(arg enable_lidar_deskew)"/>
+  </include>
+  <include file="$(find warthog_campus_navigation)/launch/move_base_3D.launch">
+    <arg name="max_speed" value="$(arg max_speed)"/>
+    <arg name="max_yaw_rate" value="$(arg max_yaw_rate)"/>
+    <arg name="two_way_drive" value="$(arg two_way_drive)"/>
+    <arg name="require_navigation_ready" value="$(arg run_startup_guard)"/>
+    <arg name="require_observed_ground" value="$(arg require_observed_ground)"/>
+    <arg name="max_slope_deg" value="$(arg max_slope_deg)"/>
+    <arg name="max_cross_slope_deg" value="$(arg max_cross_slope_deg)"/>
+  </include>
+  <node if="$(arg run_startup_guard)" pkg="outdoor_waypoint_nav" type="localization_guard_obstacle.py"
+        name="localization_guard_3d" output="screen" required="true">
+    <param name="minimum_startup_duration" value="12.0"/>
+    <param name="stability_duration" value="4.0"/>
+    <param name="sensor_timeout" value="0.5"/>
+    <param name="max_linear_speed" value="0.05"/>
+    <param name="max_angular_speed" value="0.3"/>
+    <param name="jump_distance_m" value="0.50"/>
+    <param name="jump_linear_rate_mps" value="2.50"/>
+  </node>
+  <node pkg="warthog_campus_navigation" type="command_guard_3d.py" name="command_guard_3d" output="screen" required="true">
+    <param name="enabled_on_start" value="$(arg command_output_enabled)"/>
+    <param name="require_navigation_ready" value="$(arg run_startup_guard)"/>
+    <param name="max_speed" value="$(arg max_speed)"/>
+    <param name="max_yaw_rate" value="$(arg max_yaw_rate)"/>
+    <param name="two_way_drive" value="$(arg two_way_drive)"/>
+    <param name="output_topic" value="$(arg command_output_topic)"/>
+    <param name="cloud_topic" value="$(arg cloud_topic)"/>
+  </node>
+  <node if="$(arg launch_rviz)" pkg="rviz" type="rviz" name="rviz_3d"
+        args="-d $(find warthog_campus_navigation)/config/navigation_3d.rviz"/>
+</launch>

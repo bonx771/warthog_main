@@ -1,0 +1,30 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/campus_core.h
+algorithm
+-
+cmath
+-
+limits
+-
+string
+-
+vector
+-
+
+/home/cuong/warthog/src/warthog_campus_navigation/src/campus_core.cpp
+warthog_campus_navigation/campus_core.h
+-
+fstream
+-
+sstream
+-
+stdexcept
+-
+

@@ -1,0 +1,8 @@
+<library path="lib/libwarthog_campus_plugins">
+  <class name="warthog_campus_navigation/CampusLocalPlanner" type="warthog_campus_navigation::CampusLocalPlanner" base_class_type="nav_core::BaseLocalPlanner">
+    <description>Campus 343-path primitive selection and lookahead following with fixed Warthog footprint.</description>
+  </class>
+  <class name="warthog_campus_navigation/TerrainLayer" type="warthog_campus_navigation::TerrainLayer" base_class_type="costmap_2d::Layer">
+    <description>Ground-relative obstacle and terrain cost layer for global and local planning.</description>
+  </class>
+</library>

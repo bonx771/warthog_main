@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Calibrate robot_localization's navsat yaw_offset from a straight RTK run.
+"""Calibrate robot_localization's navsat yaw_offset from a straight GNSS run.
 
 The yaw source is an IMU topic.  GNSS heading is intentionally not used.  A
 NavSatFix topic is used only to estimate the true ENU direction of travel.
-After a valid 10--15 m straight run, exactly the yaw_offset scalar in the
-configured YAML file is replaced atomically.
+Precise RTK uses the original short-run limits. Valid GPS/SBAS/RTK FLOAT
+positions can use a longer run with separate noise limits. Quality changes
+restart the measurement rather than mixing incompatible position solutions.
+Only the yaw_offset scalar in the configured YAML file is replaced atomically.
 """
 
 import json
@@ -18,12 +20,18 @@ import threading
 from collections import deque
 
 import rospy
+from nav_msgs.msg import Odometry
 from sensor_msgs.msg import Imu, NavSatFix, NavSatStatus
 from std_msgs.msg import Float64, String
 
 
 EARTH_RADIUS_M = 6378137.0
 IMU_TOPIC = "/imu/data_new"
+PROFILE_FIELDS = (
+    "max_baseline_radius", "start_distance", "min_distance", "max_distance",
+    "stop_duration", "stop_radius", "min_samples", "outlier_threshold",
+    "max_line_rms", "max_line_error", "max_course_difference",
+)
 
 
 def normalize_angle(angle):
@@ -220,6 +228,36 @@ class YawOffsetCalibrator:
         self.output_decimals = int(rospy.get_param("~output_decimals", 3))
         self.max_wait = float(rospy.get_param("~max_wait_sec", 300.0))
         self.dry_run = bool(rospy.get_param("~dry_run", False))
+        self.allow_non_rtk = bool(rospy.get_param("~allow_non_rtk", True))
+        self.normal_max_gps_variance = float(
+            rospy.get_param("~normal_max_gps_variance_m2", 25.0)
+        )
+        self.quality_switch_samples = int(rospy.get_param("~quality_switch_samples", 3))
+        self.gps_timeout = float(rospy.get_param("~gps_timeout_sec", 1.5))
+        self.max_gps_gap = float(rospy.get_param("~max_gps_gap_sec", 2.0))
+        self.max_course_noise = math.radians(
+            float(rospy.get_param("~normal_max_course_noise_deg", 10.0))
+        )
+        self.odom_topic = str(rospy.get_param("~odom_topic", "/warthog_velocity_controller/odom"))
+        self.odom_timeout = float(rospy.get_param("~odom_timeout_sec", 0.5))
+        self.stationary_speed = float(rospy.get_param("~stationary_speed_mps", 0.05))
+        self.stationary_yaw_rate = float(rospy.get_param("~stationary_yaw_rate_radps", 0.10))
+        self.profiles = {"RTK_PRECISE": {name: getattr(self, name) for name in PROFILE_FIELDS}}
+        self.profiles["GNSS_NORMAL"] = {
+            "max_baseline_radius": float(rospy.get_param("~normal_max_baseline_radius_m", 3.0)),
+            "start_distance": float(rospy.get_param("~normal_start_distance_m", 3.0)),
+            "min_distance": float(rospy.get_param("~normal_min_distance_m", 30.0)),
+            "max_distance": float(rospy.get_param("~normal_max_distance_m", 50.0)),
+            "stop_duration": float(rospy.get_param("~normal_stop_duration_sec", 5.0)),
+            "stop_radius": float(rospy.get_param("~normal_stop_radius_m", 2.5)),
+            "min_samples": int(rospy.get_param("~normal_min_samples", 30)),
+            "outlier_threshold": float(rospy.get_param("~normal_outlier_threshold_m", 3.0)),
+            "max_line_rms": float(rospy.get_param("~normal_max_line_rms_m", 2.5)),
+            "max_line_error": float(rospy.get_param("~normal_max_line_error_m", 6.0)),
+            "max_course_difference": math.radians(
+                float(rospy.get_param("~normal_max_course_difference_deg", 8.0))
+            ),
+        }
 
         if not os.path.isfile(self.config_file):
             raise ValueError("config file does not exist: %s" % self.config_file)
@@ -231,10 +269,33 @@ class YawOffsetCalibrator:
             raise ValueError("require 0 < min_distance_m < max_distance_m")
         if self.output_decimals < 0 or self.output_decimals > 9:
             raise ValueError("output_decimals must be in the range 0..9")
+        for mode, limits in self.profiles.items():
+            if not all(math.isfinite(value) and value > 0 for value in limits.values()):
+                raise ValueError("%s calibration limits must be finite and positive" % mode)
+            if limits["min_distance"] >= limits["max_distance"]:
+                raise ValueError("%s requires min_distance_m < max_distance_m" % mode)
+            if limits["min_samples"] < 4:
+                raise ValueError("%s requires at least four GPS samples" % mode)
+        if (not all(math.isfinite(value) and value > 0 for value in (
+                self.max_gps_variance, self.normal_max_gps_variance, self.gps_timeout,
+                self.max_gps_gap, self.sync_slop, self.odom_timeout,
+                self.stationary_speed, self.stationary_yaw_rate)) or
+                self.quality_switch_samples < 1 or not 0 < self.max_course_noise < math.pi / 2):
+            raise ValueError("invalid GNSS quality, timestamp or motion limits")
 
         self.magnetic_declination = self._resolve_magnetic_declination()
         self.origin = None
         self.latest_imu = None
+        self.latest_odom = None
+        self.odom_stationary_since = None
+        self.profile = None
+        self.quality_candidate = None
+        self.quality_candidate_count = 0
+        self.last_gps_stamp = None
+        self.last_seen_gps_stamp = None
+        self.stationary_endpoint = None
+        self.accepted_statuses = set()
+        self.normal_max_distance_warned = False
         self.baseline = deque(maxlen=self.baseline_samples_required)
         self.baseline_xy = None
         self.armed = False
@@ -254,13 +315,19 @@ class YawOffsetCalibrator:
         )
         rospy.Subscriber(self.imu_topic, Imu, self._imu_callback, queue_size=200)
         rospy.Subscriber(self.gps_topic, NavSatFix, self._gps_callback, queue_size=50)
+        if self.odom_topic:
+            rospy.Subscriber(self.odom_topic, Odometry, self._odom_callback, queue_size=20)
         rospy.Timer(rospy.Duration(1.0), self._timer_callback)
 
         self._publish_status("WAITING_FOR_STATIONARY_BASELINE")
         rospy.logwarn(
-            "[yaw_cal] Keep the robot stationary until ARMED, then drive straight %.1f--%.1f m and stop.",
-            self.min_distance,
-            self.max_distance,
+            "[yaw_cal] Keep stationary until ARMED, then drive FORWARD and straight. "
+            "RTK: %.1f--%.1f m; GPS/SBAS/FLOAT fallback: %s. Follow the selected profile's ARMED log.",
+            self.profiles["RTK_PRECISE"]["min_distance"],
+            self.profiles["RTK_PRECISE"]["max_distance"],
+            ("%.1f--%.1f m" % (self.profiles["GNSS_NORMAL"]["min_distance"],
+                                   self.profiles["GNSS_NORMAL"]["max_distance"]))
+            if self.allow_non_rtk else "disabled",
         )
         rospy.loginfo(
             "[yaw_cal] heading_source=%s gps_position=%s gps_heading=UNUSED config=%s declination=%.7f rad",
@@ -294,6 +361,9 @@ class YawOffsetCalibrator:
         return tuple(round(float(value), 10) for value in values)
 
     def _imu_callback(self, msg):
+        if msg.orientation_covariance[0] < 0:
+            rospy.logwarn_throttle(5.0, "[yaw_cal] IMU reports unavailable orientation")
+            return
         try:
             yaw = quaternion_yaw(msg.orientation)
         except ValueError as exc:
@@ -310,6 +380,91 @@ class YawOffsetCalibrator:
                         self._imu_orientation_fingerprint(msg)
                     )
 
+    def _odom_callback(self, msg):
+        """Wheel twist is used only for start/stop detection, never for heading."""
+        stamp = self._stamp(msg.header)
+        age = (rospy.Time.now() - stamp).to_sec()
+        velocity = msg.twist.twist
+        values = (velocity.linear.x, velocity.linear.y, velocity.angular.z)
+        if not all(math.isfinite(value) for value in values) or not -0.05 <= age <= self.odom_timeout:
+            return
+        moving = (math.hypot(velocity.linear.x, velocity.linear.y) > self.stationary_speed or
+                  abs(velocity.angular.z) > self.stationary_yaw_rate)
+        with self.lock:
+            if self.latest_odom is not None and stamp <= self.latest_odom[0]:
+                return
+            gap = self.latest_odom is None or (stamp - self.latest_odom[0]).to_sec() > self.odom_timeout
+            if moving:
+                self.odom_stationary_since = None
+            elif gap or self.odom_stationary_since is None:
+                self.odom_stationary_since = stamp
+            self.latest_odom = (stamp, moving)
+
+    def _wheel_motion(self, gps_time):
+        if self.latest_odom is None or abs(gps_time - self.latest_odom[0].to_sec()) > self.odom_timeout:
+            return None
+        duration = 0.0 if self.odom_stationary_since is None else max(
+            0.0, gps_time - self.odom_stationary_since.to_sec()
+        )
+        return self.latest_odom[1], duration
+
+    def _reset_measurement(self, reason):
+        self.origin = None
+        self.baseline.clear()
+        self.baseline_xy = None
+        self.armed = False
+        self.moving = False
+        self.start_xy = None
+        self.samples.clear()
+        self.recent.clear()
+        self.stationary_endpoint = None
+        self.imu_message_count = 0
+        self.imu_orientation_fingerprints.clear()
+        self.accepted_statuses.clear()
+        self.last_gps_stamp = None
+        self.next_progress = 1.0
+        self.normal_max_distance_warned = False
+        self._publish_status("WAITING_FOR_STATIONARY_BASELINE")
+        rospy.logwarn("[yaw_cal] %s. Keep the robot stationary and wait for a new ARMED message.", reason)
+
+    def _select_profile(self, mode):
+        if mode == self.profile:
+            self.quality_candidate = None
+            self.quality_candidate_count = 0
+            return True
+        if self.profile is not None:
+            if mode != self.quality_candidate:
+                self.quality_candidate = mode
+                self.quality_candidate_count = 0
+            self.quality_candidate_count += 1
+            if self.quality_candidate_count < self.quality_switch_samples:
+                return False
+        previous = self.profile or "UNSELECTED"
+        self.profile = mode
+        self.quality_candidate = None
+        self.quality_candidate_count = 0
+        for name, value in self.profiles[mode].items():
+            setattr(self, name, value)
+        self._reset_measurement("GNSS profile %s -> %s" % (previous, mode))
+        rospy.loginfo(
+            "[yaw_cal] profile=%s run=%.1f--%.1f m stop=%.1f s; heading remains %s",
+            mode, self.min_distance, self.max_distance, self.stop_duration, self.imu_topic,
+        )
+        return True
+
+    def _quality_mode(self, msg, variance):
+        if msg.status.status == NavSatStatus.STATUS_GBAS_FIX and variance <= self.max_gps_variance:
+            return "RTK_PRECISE"
+        if self.allow_non_rtk and variance <= self.normal_max_gps_variance:
+            return "GNSS_NORMAL"
+        return None
+
+    def _position_radius_limit(self, configured, samples):
+        if self.profile != "GNSS_NORMAL":
+            return configured
+        sigma = math.sqrt(max(item[4] for item in samples))
+        return max(configured, 2.5 * sigma)
+
     def _local_xy(self, latitude, longitude):
         latitude_rad = math.radians(latitude)
         longitude_rad = math.radians(longitude)
@@ -325,6 +480,8 @@ class YawOffsetCalibrator:
         return east, north
 
     def _gps_variance(self, msg):
+        if msg.position_covariance_type == NavSatFix.COVARIANCE_TYPE_UNKNOWN:
+            return float("inf")
         covariance = msg.position_covariance
         if len(covariance) < 5:
             return float("inf")
@@ -336,22 +493,36 @@ class YawOffsetCalibrator:
     def _gps_callback(self, msg):
         if self.done:
             return
-        if msg.status.status == NavSatStatus.STATUS_NO_FIX:
+        if msg.status.status not in (NavSatStatus.STATUS_FIX, NavSatStatus.STATUS_SBAS_FIX,
+                                     NavSatStatus.STATUS_GBAS_FIX):
             rospy.logwarn_throttle(5.0, "[yaw_cal] Waiting for a valid GNSS fix")
+            with self.lock:
+                self.quality_candidate = None
+                self.quality_candidate_count = 0
             return
-        if not math.isfinite(msg.latitude) or not math.isfinite(msg.longitude):
+        if (not math.isfinite(msg.latitude) or not math.isfinite(msg.longitude) or
+                not -90 <= msg.latitude <= 90 or not -180 <= msg.longitude <= 180):
             return
         gps_variance = self._gps_variance(msg)
-        if gps_variance > self.max_gps_variance:
+        mode = self._quality_mode(msg, gps_variance)
+        if mode is None:
             rospy.logwarn_throttle(
                 5.0,
-                "[yaw_cal] RTK quality rejected: variance %.4f > %.4f m^2",
-                gps_variance,
-                self.max_gps_variance,
+                "[yaw_cal] GNSS quality rejected: status=%d variance=%.4f m^2 "
+                "(precise RTK limit %.4f; normal fallback %s; covariance must be known)",
+                msg.status.status, gps_variance, self.max_gps_variance,
+                "<= %.4f m^2" % self.normal_max_gps_variance if self.allow_non_rtk else "disabled",
             )
+            with self.lock:
+                self.quality_candidate = None
+                self.quality_candidate_count = 0
             return
 
         gps_stamp = self._stamp(msg.header)
+        gps_age = (rospy.Time.now() - gps_stamp).to_sec()
+        if not -0.05 <= gps_age <= self.gps_timeout:
+            rospy.logwarn_throttle(5.0, "[yaw_cal] Stale/future GPS timestamp: age %.3f s", gps_age)
+            return
         with self.lock:
             imu_item = self.latest_imu
         if imu_item is None:
@@ -368,13 +539,26 @@ class YawOffsetCalibrator:
             )
             return
 
-        x, y = self._local_xy(msg.latitude, msg.longitude)
-        sample = (x, y, gps_stamp.to_sec(), imu_yaw, gps_variance)
-
         with self.lock:
             if self.done:
                 return
+            if self.last_seen_gps_stamp is not None and gps_stamp <= self.last_seen_gps_stamp:
+                return
+            self.last_seen_gps_stamp = gps_stamp
+            if not self._select_profile(mode):
+                return
+            if self.last_gps_stamp is not None and (gps_stamp - self.last_gps_stamp).to_sec() > self.max_gps_gap:
+                self._reset_measurement("GNSS data gap exceeded %.1f s" % self.max_gps_gap)
+            self.last_gps_stamp = gps_stamp
+            self.accepted_statuses.add(int(msg.status.status))
+            x, y = self._local_xy(msg.latitude, msg.longitude)
+            sample = (x, y, gps_stamp.to_sec(), imu_yaw, gps_variance)
+            wheel = self._wheel_motion(sample[2])
             if not self.armed:
+                if wheel is not None and wheel[0]:
+                    self.baseline.clear()
+                    rospy.logwarn_throttle(2.0, "[yaw_cal] Wheel odometry reports motion; stop before ARMED")
+                    return
                 self.baseline.append(sample)
                 if len(self.baseline) < self.baseline_samples_required:
                     return
@@ -384,29 +568,43 @@ class YawOffsetCalibrator:
                     math.hypot(item[0] - mean_x, item[1] - mean_y)
                     for item in self.baseline
                 )
-                if radius > self.max_baseline_radius:
+                limit = self._position_radius_limit(self.max_baseline_radius, self.baseline)
+                if radius > limit:
                     rospy.logwarn_throttle(
                         2.0,
-                        "[yaw_cal] Robot/GPS is not stationary: baseline radius %.3f m",
-                        radius,
+                        "[yaw_cal] Robot/GPS is not stationary: baseline radius %.3f m > %.3f m (%s)",
+                        radius, limit, self.profile,
                     )
                     return
                 self.baseline_xy = (mean_x, mean_y)
+                if self.profile == "GNSS_NORMAL":
+                    # A longer geometric baseline is needed when position sigma
+                    # is metres rather than centimetres. This is a conservative
+                    # noise proxy, not a statistical accuracy guarantee.
+                    variance = max(item[4] for item in self.baseline)
+                    noise_distance = 1.1 * math.sqrt(2 * variance) / math.tan(self.max_course_noise)
+                    self.min_distance = max(self.min_distance, noise_distance)
+                    self.max_distance = max(self.max_distance, self.min_distance + 5.0)
                 self.armed = True
                 self._publish_status("ARMED")
                 rospy.logwarn(
-                    "[yaw_cal] ARMED. Drive STRAIGHT %.1f--%.1f m, then stop for %.1f s.",
-                    self.min_distance,
-                    self.max_distance,
-                    self.stop_duration,
+                    "[yaw_cal] ARMED (%s). Drive FORWARD and STRAIGHT %.1f--%.1f m, "
+                    "then stop for %.1f s. Start/stop source: %s.",
+                    self.profile, self.min_distance, self.max_distance, self.stop_duration,
+                    "wheel odometry + GPS" if wheel is not None else "GPS positions",
                 )
                 return
 
             if not self.moving:
+                if wheel is not None and not wheel[0]:
+                    return
                 distance_from_start = math.hypot(
                     x - self.baseline_xy[0], y - self.baseline_xy[1]
                 )
-                if distance_from_start < self.start_distance:
+                start_distance = self.start_distance
+                if self.profile == "GNSS_NORMAL" and wheel is None:
+                    start_distance = max(start_distance, 3.0 * math.sqrt(gps_variance))
+                if distance_from_start < start_distance:
                     return
                 baseline_yaw = circular_mean(item[3] for item in self.baseline)
                 baseline_variance = statistics.fmean(item[4] for item in self.baseline)
@@ -449,7 +647,7 @@ class YawOffsetCalibrator:
                 )
                 self.next_progress += 1.0
 
-            if distance >= self.max_distance:
+            if distance >= self.max_distance and self.profile == "RTK_PRECISE":
                 rospy.logwarn(
                     "[yaw_cal] Reached %.2f m. STOP NOW; calculating from the first %.1f m.",
                     distance,
@@ -457,11 +655,27 @@ class YawOffsetCalibrator:
                 )
                 samples = list(self.samples)
             elif distance >= self.min_distance and self._is_stationary(sample[2]):
+                if self.profile == "GNSS_NORMAL":
+                    self.stationary_endpoint = (
+                        statistics.fmean(item[0] for item in self.recent),
+                        statistics.fmean(item[1] for item in self.recent),
+                    )
+                    distance = math.hypot(self.stationary_endpoint[0] - self.start_xy[0],
+                                          self.stationary_endpoint[1] - self.start_xy[1])
+                    if distance < self.min_distance:
+                        rospy.logwarn_throttle(3.0,
+                            "[yaw_cal] Averaged GPS displacement %.1f m < %.1f m; drive farther and stop again.",
+                            distance, self.min_distance)
+                        return
                 rospy.logwarn(
                     "[yaw_cal] Stop detected at %.2f m; validating calibration.", distance
                 )
                 samples = list(self.samples)
             else:
+                if distance >= self.max_distance and not self.normal_max_distance_warned:
+                    self.normal_max_distance_warned = True
+                    rospy.logwarn("[yaw_cal] Reached %.1f m (%s). STOP NOW; waiting for a stationary endpoint.",
+                                  distance, self.profile)
                 return
 
             self.done = True
@@ -473,12 +687,28 @@ class YawOffsetCalibrator:
             return False
         if current_time - self.recent[0][2] < self.stop_duration:
             return False
+        wheel = self._wheel_motion(current_time)
+        if wheel is not None:
+            return not wheel[0] and wheel[1] >= self.stop_duration
         mean_x = statistics.fmean(item[0] for item in self.recent)
         mean_y = statistics.fmean(item[1] for item in self.recent)
         radius = max(
             math.hypot(item[0] - mean_x, item[1] - mean_y) for item in self.recent
         )
-        return radius <= self.stop_radius
+        limit = self._position_radius_limit(self.stop_radius, self.recent)
+        if radius > limit:
+            return False
+        if self.profile == "GNSS_NORMAL":
+            # Prevent the relaxed noise radius from declaring a slow straight
+            # drive stopped merely because it spans only a few metres.
+            recent = list(self.recent)
+            half = len(recent) // 2
+            first, last = recent[:half], recent[-half:]
+            dx = statistics.fmean(s[0] for s in last) - statistics.fmean(s[0] for s in first)
+            dy = statistics.fmean(s[1] for s in last) - statistics.fmean(s[1] for s in first)
+            dt = statistics.fmean(s[2] for s in last) - statistics.fmean(s[2] for s in first)
+            return dt > 0 and math.hypot(dx, dy) / dt <= self.stationary_speed
+        return True
 
     def _calculate_and_write(self, samples):
         try:
@@ -526,10 +756,11 @@ class YawOffsetCalibrator:
                 "only %d GPS samples were collected; need at least %d"
                 % (len(samples), self.min_samples)
             )
-        distance = math.hypot(
-            samples[-1][0] - samples[0][0],
-            samples[-1][1] - samples[0][1],
-        )
+        endpoint = self.stationary_endpoint if self.profile == "GNSS_NORMAL" else None
+        if endpoint is None:
+            endpoint = samples[-1][:2]
+        delta_x, delta_y = endpoint[0] - samples[0][0], endpoint[1] - samples[0][1]
+        distance = math.hypot(delta_x, delta_y)
         if distance < self.min_distance:
             raise ValueError(
                 "straight-line displacement %.2f m is below %.2f m"
@@ -553,10 +784,7 @@ class YawOffsetCalibrator:
                 % (fit["max_m"], self.max_line_error)
             )
 
-        endpoint_course = math.atan2(
-            samples[-1][1] - samples[0][1],
-            samples[-1][0] - samples[0][0],
-        )
+        endpoint_course = math.atan2(delta_y, delta_x)
         course_difference = abs(normalize_angle(fit["course"] - endpoint_course))
         if course_difference > self.max_course_difference:
             raise ValueError(
@@ -565,6 +793,19 @@ class YawOffsetCalibrator:
                     math.degrees(course_difference),
                     math.degrees(self.max_course_difference),
                 )
+            )
+
+        # Do not equate a noisy GPS result rounded to 0.001 rad with that
+        # accuracy. Do not divide sigma by sqrt(N): consecutive GNSS errors
+        # may be strongly correlated, especially while stationary.
+        start_variance = max((item[4] for item in self.baseline), default=samples[0][4])
+        end_variance = max((item[4] for item in self.recent), default=samples[-1][4])
+        course_noise = math.atan2(math.sqrt(start_variance + end_variance), distance)
+        if self.profile == "GNSS_NORMAL" and course_noise > self.max_course_noise:
+            required = math.sqrt(start_variance + end_variance) / math.tan(self.max_course_noise)
+            raise ValueError(
+                "GNSS course noise proxy %.1f deg exceeds %.1f deg; use a baseline longer than %.1f m or better GNSS"
+                % (math.degrees(course_noise), math.degrees(self.max_course_noise), required)
             )
 
         mean_imu_yaw = circular_mean(sample[3] for sample in inliers)
@@ -605,6 +846,11 @@ class YawOffsetCalibrator:
             "gps_topic": self.gps_topic,
             "imu_topic": self.imu_topic,
             "gps_heading_used": False,
+            "gnss_profile": self.profile,
+            "gnss_statuses": sorted(self.accepted_statuses),
+            "gps_max_variance_m2": max(sample[4] for sample in samples),
+            "course_noise_proxy_deg": math.degrees(course_noise),
+            "odom_motion_topic": self.odom_topic,
             "sample_count": len(samples),
             "inlier_count": len(inliers),
             "distance_m": distance,

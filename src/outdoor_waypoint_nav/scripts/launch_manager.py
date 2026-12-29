@@ -24,32 +24,17 @@ LAUNCH_MAP = {
             WORKSPACE_SETUP_EKF
         ),
     ],
-    # Navigation và scenario vật cản nằm trong workspace warthog.
-    # "outdoor_waypoint_obstacle": [
-    #     "bash",
-    #     "-lc",
-    #     "source {} && roslaunch outdoor_waypoint_nav outdoor_waypoint_obstacle.launch".format(
-    #         WORKSPACE_SETUP_EKF
-    #     ),
-    # ],
-    # "scenario_obstacle": [
-    #     "bash",
-    #     "-lc",
-    #     "source {} && roslaunch outdoor_waypoint_nav scenario_obstacle.launch".format(
-    #         WORKSPACE_SETUP_EKF
-    #     ),
-    # ],
-    "outdoor_waypoint_obstacle": [
+    "final_teb_sim": [
         "bash",
         "-lc",
-        "source {} && roslaunch outdoor_waypoint_nav final.launch".format(
+        "source {} && roslaunch outdoor_waypoint_nav final_teb_sim.launch".format(
             WORKSPACE_SETUP_EKF
         ),
     ],
-    "scenario_obstacle": [
+    "scenario_final_teb_sim": [
         "bash",
         "-lc",
-        "source {} && roslaunch outdoor_waypoint_nav scenario_final.launch".format(
+        "source {} && roslaunch outdoor_waypoint_nav scenario_final_teb_sim.launch".format(
             WORKSPACE_SETUP_EKF
         ),
     ],
@@ -78,11 +63,11 @@ LAUNCH_MAP = {
         ),
     ],
 
-    # Chạy trajectory với map RTK mặc định của launch.
-    "helios32_rtk_map_navigation_trajectory": [
+    # Chạy Navfn + TEB với map RTK mặc định của launch.
+    "helios32_rtk_map_navigation_teb": [
         "bash",
         "-lc",
-        "source {} && roslaunch aloam_gps_localization helios32_rtk_map_navigation_trajectory.launch".format(WORKSPACE_SETUP),
+        "source {} && roslaunch aloam_gps_localization helios32_rtk_map_navigation_teb.launch".format(WORKSPACE_SETUP),
     ],
 
     "imu_start_calib": [
@@ -93,6 +78,13 @@ LAUNCH_MAP = {
         ),
     ],
 
+    # Khởi động RealSense và phát video JPEG tại /ai/vis/compressed (không AI)
+    "camera_only_tung": [
+        "/home/cuong/ai_ws/ai_run.sh",
+        "roslaunch",
+        "camera_only_tung",
+        "camera_only_tung.launch",
+    ],
 }
 
 

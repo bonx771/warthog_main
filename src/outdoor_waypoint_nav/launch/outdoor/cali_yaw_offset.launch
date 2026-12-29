@@ -4,7 +4,9 @@
   One-shot yaw_offset calibration for the real UGV.
 
   Start the normal two launch files first. Then start this launch, keep the
-  robot still until "ARMED", drive straight for 10 to 15 m, and stop for 2 s.
+  robot still until "ARMED" and follow the selected GNSS profile:
+  precise RTK: 10 to 15 m / stop 2 s; normal GPS/SBAS/FLOAT: 30 to 50 m / stop 5 s.
+  Profiles switch only after consecutive valid fixes and restart the baseline.
 
   Heading comes only from /imu/data_new. /gps/fix supplies position/course; the
   GNSS heading topics are deliberately not subscribed. On a successful and
@@ -22,6 +24,22 @@
   <arg name="max_line_error_m" default="0.60" />
   <arg name="max_course_difference_deg" default="2.0" />
   <arg name="max_imu_yaw_rms_deg" default="5.0" />
+  <arg name="allow_non_rtk" default="true" />
+  <arg name="normal_max_gps_variance_m2" default="25.0" />
+  <arg name="normal_min_distance_m" default="30.0" />
+  <arg name="normal_max_distance_m" default="50.0" />
+  <arg name="normal_max_baseline_radius_m" default="3.0" />
+  <arg name="normal_start_distance_m" default="3.0" />
+  <arg name="normal_stop_duration_sec" default="5.0" />
+  <arg name="normal_stop_radius_m" default="2.5" />
+  <arg name="normal_min_samples" default="30" />
+  <arg name="normal_outlier_threshold_m" default="3.0" />
+  <arg name="normal_max_line_rms_m" default="2.5" />
+  <arg name="normal_max_line_error_m" default="6.0" />
+  <arg name="normal_max_course_difference_deg" default="8.0" />
+  <arg name="normal_max_course_noise_deg" default="10.0" />
+  <arg name="quality_switch_samples" default="3" />
+  <arg name="odom_topic" default="/warthog_velocity_controller/odom" />
   <arg name="output_decimals" default="3" />
   <arg name="dry_run" default="false" />
 
@@ -41,6 +59,27 @@
     <param name="max_course_difference_deg"
            value="$(arg max_course_difference_deg)" />
     <param name="max_imu_yaw_rms_deg" value="$(arg max_imu_yaw_rms_deg)" />
+    <param name="allow_non_rtk" value="$(arg allow_non_rtk)" />
+    <param name="normal_max_gps_variance_m2" value="$(arg normal_max_gps_variance_m2)" />
+    <param name="normal_min_distance_m" value="$(arg normal_min_distance_m)" />
+    <param name="normal_max_distance_m" value="$(arg normal_max_distance_m)" />
+    <param name="normal_max_baseline_radius_m" value="$(arg normal_max_baseline_radius_m)" />
+    <param name="normal_start_distance_m" value="$(arg normal_start_distance_m)" />
+    <param name="normal_stop_duration_sec" value="$(arg normal_stop_duration_sec)" />
+    <param name="normal_stop_radius_m" value="$(arg normal_stop_radius_m)" />
+    <param name="normal_min_samples" value="$(arg normal_min_samples)" />
+    <param name="normal_outlier_threshold_m" value="$(arg normal_outlier_threshold_m)" />
+    <param name="normal_max_line_rms_m" value="$(arg normal_max_line_rms_m)" />
+    <param name="normal_max_line_error_m" value="$(arg normal_max_line_error_m)" />
+    <param name="normal_max_course_difference_deg" value="$(arg normal_max_course_difference_deg)" />
+    <param name="normal_max_course_noise_deg" value="$(arg normal_max_course_noise_deg)" />
+    <param name="quality_switch_samples" value="$(arg quality_switch_samples)" />
+    <param name="odom_topic" value="$(arg odom_topic)" />
+    <param name="odom_timeout_sec" value="0.5" />
+    <param name="stationary_speed_mps" value="0.05" />
+    <param name="stationary_yaw_rate_radps" value="0.10" />
+    <param name="gps_timeout_sec" value="1.5" />
+    <param name="max_gps_gap_sec" value="2.0" />
     <param name="output_decimals" value="$(arg output_decimals)" />
     <param name="dry_run" value="$(arg dry_run)" />
 

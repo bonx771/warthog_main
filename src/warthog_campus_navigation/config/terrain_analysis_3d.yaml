@@ -1,0 +1,46 @@
+# Campus parameters; dynamic returns retained, extended-map decay bounded.
+terrain_analysis:
+  scanVoxelSize: 0.05
+  decayTime: 0.3
+  noDecayDis: 0.0
+  clearingDis: 8.0
+  useSorting: false
+  quantileZ: 0.25
+  considerDrop: true
+  limitGroundLift: false
+  maxGroundLift: 0.15
+  clearDyObs: false
+  minDyObsDis: 0.3
+  minDyObsAngle: 0.0
+  minDyObsRelZ: -0.5
+  absDyObsRelZThre: 0.2
+  minDyObsVFOV: -16.0
+  maxDyObsVFOV: 16.0
+  minDyObsPointNum: 1
+  noDataObstacle: false
+  noDataBlockSkipNum: 0
+  minBlockPointNum: 10
+  vehicleHeight: 1.5
+  voxelPointUpdateThre: 10
+  voxelTimeUpdateThre: 0.1
+  minRelZ: -2.5
+  maxRelZ: 1.0
+  disRatioZ: 0.2
+terrain_analysis_ext:
+  scanVoxelSize: 0.1
+  decayTime: 1.0
+  noDecayDis: 0.0
+  clearingDis: 30.0
+  useSorting: false
+  quantileZ: 0.1
+  vehicleHeight: 1.5
+  voxelPointUpdateThre: 100
+  voxelTimeUpdateThre: 0.1
+  lowerBoundZ: -2.5
+  upperBoundZ: 1.0
+  disRatioZ: 0.1
+  terrainConnThre: 0.5
+  terrainUnderVehicle: -1.23
+  ceilingFilteringThre: 2.0
+  localTerrainMapRadius: 4.0
+  checkTerrainConn: false

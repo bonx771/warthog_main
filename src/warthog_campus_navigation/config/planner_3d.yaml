@@ -1,0 +1,51 @@
+CampusLocalPlanner:
+  # Motion/follower limits inherited from system_campus_outdoor.launch.
+  max_speed: 0.50
+  max_yaw_rate: 0.50
+  max_accel: 0.40
+  max_yaw_accel: 0.70
+  two_way_drive: true
+  lookahead_distance: 0.8
+  subgoal_distance: 3.0
+  yaw_rate_gain: 2.5
+  drive_angle: 0.10
+  xy_goal_tolerance: 0.30
+  slow_distance: 1.2
+  switch_hold_time: 1.0
+  inclination_stop_deg: 30.0
+  inclination_slow_deg: 15.0
+  inclination_rate_deg_s: 60.0
+  inclination_stop_hold: 5.0
+  path_scale: 1.25
+  min_path_scale: 0.75
+  path_scale_step: 0.25
+  adjacent_range: 4.25
+  min_path_range: 1.0
+  max_candidates: 2048
+  # Recheck the retained odom path every cycle; switch only for a clear gain.
+  path_switch_improvement_ratio: 0.12
+  path_switch_improvement_min: 0.04
+  terrain_resolution: 0.15
+  terrain_range: 6.0
+  vehicle_length: 1.52
+  vehicle_width: 1.38
+  footprint_padding: 0.06
+  obstacle_height: 0.15
+  ground_height: 0.10
+  max_slope_deg: 25.0
+  max_cross_slope_deg: 20.0
+  max_roughness: 0.10
+  max_step: 0.20
+  ground_fit_radius: 0.45
+  # Matches campus noDataObstacle=false. Enable only after validating ground
+  # visibility; see README for holes, occlusion and near-field LiDAR blind zones.
+  require_observed_ground: false
+  ground_check_start: 1.1
+  sensor_timeout: 0.50
+  terrain_timeout: 0.50
+  terrain_topic: /campus_3d/terrain_map
+  state_topic: /campus_3d/state_estimation
+  imu_topic: /imu/data_new
+  odom_topic: /outdoor_waypoint_nav/odometry/filtered
+  require_navigation_ready: true
+  navigation_ready_topic: /outdoor_waypoint_nav/navigation_ready_obstacle

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="9" failures="0" disabled="0" errors="0" time="1.068" timestamp="2026-12-29T10:39:56" name="AllTests">
+  <testsuite name="Campus" tests="9" failures="0" disabled="0" errors="0" time="1.068" timestamp="2026-12-29T10:39:56">
+    <testcase name="LoadsAllPrimitives" status="run" result="completed" time="0.09" timestamp="2026-12-29T10:39:56" classname="Campus" />
+    <testcase name="TraversesFlatGround" status="run" result="completed" time="0.109" timestamp="2026-12-29T10:39:57" classname="Campus" />
+    <testcase name="ChecksWideBodyNotOnlyCenterLine" status="run" result="completed" time="0.002" timestamp="2026-12-29T10:39:57" classname="Campus" />
+    <testcase name="DetectsRotationCollisionAtCorner" status="run" result="completed" time="0.002" timestamp="2026-12-29T10:39:57" classname="Campus" />
+    <testcase name="RejectsSteepSlopeAndCrossSlope" status="run" result="completed" time="0.004" timestamp="2026-12-29T10:39:57" classname="Campus" />
+    <testcase name="UnknownGroundPolicyIsExplicit" status="run" result="completed" time="0" timestamp="2026-12-29T10:39:57" classname="Campus" />
+    <testcase name="PlansAroundObstacle" status="run" result="completed" time="0.258" timestamp="2026-12-29T10:39:57" classname="Campus" />
+    <testcase name="NoMotionThroughEnclosingObstacle" status="run" result="completed" time="0.467" timestamp="2026-12-29T10:39:57" classname="Campus" />
+    <testcase name="PathScaleNeverShrinksVehicle" status="run" result="completed" time="0.136" timestamp="2026-12-29T10:39:57" classname="Campus" />
+  </testsuite>
+</testsuites>

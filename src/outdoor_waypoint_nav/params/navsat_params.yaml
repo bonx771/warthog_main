@@ -2,7 +2,7 @@ navsat_transform:
   frequency: 50
   delay: 15.0
   magnetic_declination_radians: -1.79955
-  yaw_offset: 0.204
+  yaw_offset: 0.249
   zero_altitude: true
   broadcast_utm_transform: true
   publish_filtered_gps: true
