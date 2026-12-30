@@ -23,6 +23,7 @@ import threading
 import time
 
 import psutil
+import rosgraph
 import rospkg
 import rospy
 import yaml
@@ -117,9 +118,10 @@ class Recorder:
         except Exception as error:   # never worth more than a warning
             rospy.logwarn("Recorder: %s failed: %s", job.__name__, error)
 
-    def save_params(self):
+    def save_params(self):   # not rospy.get_param("/"): that returns only what it has cached
+        values = rosgraph.Master(rospy.get_name()).getParam("/")
         with open(os.path.join(self.folder, time.strftime("params_%H%M%S.yaml")), "w") as f:
-            yaml.safe_dump(rospy.get_param("/"), f, default_flow_style=False)
+            yaml.safe_dump(values, f, default_flow_style=False)
 
     def save_code(self):
         def git(*command):

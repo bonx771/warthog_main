@@ -309,7 +309,7 @@ def main():
         for thread in threads:
             thread.start()
         launch("final", ["roslaunch", "outdoor_waypoint_nav", "final_3D.launch", "run_lidar:=false", "run_imu:=false", "run_gps:=false",
-                         "run_localization:=false", "run_startup_guard:=false", "launch_rviz:=false",
+                         "run_localization:=false", "run_startup_guard:=false", "launch_rviz:=false", "record_data:=false",
                          "command_output_topic:=/campus_3d/test_cmd"] + options.launch)
         rospy.wait_for_message("/campus_3d/terrain_map", PointCloud2, timeout=40)
         rospy.wait_for_message("/move_base/status", rospy.AnyMsg, timeout=40)

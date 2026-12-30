@@ -212,7 +212,7 @@ def main():
 
         final = launch("final", ["roslaunch", "outdoor_waypoint_nav", "final_3D.launch",
             "run_lidar:=false", "run_imu:=false", "run_gps:=false", "run_localization:=false",
-            "run_startup_guard:=false", "launch_rviz:=false", "enable_lidar_deskew:=false",
+            "run_startup_guard:=false", "launch_rviz:=false", "record_data:=false", "enable_lidar_deskew:=false",
             "command_output_topic:=/campus_3d/test_cmd"])
         legacy_path = rospkg.RosPack().get_path("outdoor_waypoint_nav")
         route_file = directory / "waypoints.txt"
