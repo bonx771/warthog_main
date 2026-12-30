@@ -12,6 +12,7 @@
   <arg name="arrival_hold_time_sec" default="0.0" />
   <arg name="skip_passed_waypoint_distance" default="4.0" />
   <arg name="skip_blocked_waypoint_timeout" default="15.0" />
+  <arg name="corner_preview_distance" default="$(eval 2.0 * float(arg('waypoint_arrival_radius')))" />
   <include file="$(find outdoor_waypoint_nav)/launch/include/send_goals_obstacle_final.launch">
     <arg name="coordinates_file" value="$(arg coordinates_file)" />
     <arg name="reverse_waypoint_order" value="$(arg reverse_waypoint_order)" />
@@ -31,6 +32,12 @@
   <param name="/outdoor_waypoint_nav/virtual_subgoal_enabled" value="false" type="bool" />
   <!-- Waypoint dày: đổi goal khi xe đang chạy, không dừng ở điểm trung gian. -->
   <param name="/outdoor_waypoint_nav/smooth_waypoint_transition" value="true" type="bool" />
+  <!-- Bo góc: còn cách waypoint dưới corner_preview_distance (m) thì điểm ngắm
+       của localPlanner trượt dần sang đoạn kế tiếp, thay vì nhảy sang waypoint
+       sau. Goal, bán kính nhận và tránh vật cản không đổi. Tỉ lệ 2 lần bán kính
+       nhận giữ xe luôn đi vào trong bán kính đó. 0 = tắt. -->
+  <param name="/outdoor_waypoint_nav/corner_aim_topic" value="/campus_3d/route_aim" type="string" />
+  <param name="/outdoor_waypoint_nav/corner_preview_distance" value="$(arg corner_preview_distance)" type="double" />
   <!-- Vật cản nằm đè lên waypoint trung gian: sang điểm kế tiếp khi xe đã vượt
        qua điểm đó (cách tối đa skip_passed_waypoint_distance m), hoặc khi đã ở
        cách điểm dưới 3.5 m mà không tới gần thêm được trong

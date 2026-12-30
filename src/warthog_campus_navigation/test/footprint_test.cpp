@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <warthog_campus_navigation/system_planner/footprint_collision.h>
+#include <warthog_campus_navigation/system_planner/footprint_planner.h>
 #include <warthog_campus_navigation/system_planner/obstacle_memory.h>
 #include <chrono>
 #include <fstream>
@@ -265,5 +266,74 @@ TEST(Obstacles, StrayReturnsAreDropped) {
   dropSparse(o, 3);
   ASSERT_EQ(3u, o.size());
   for (const auto& p : o) EXPECT_GT(p.x, 2.9);
+}
+// FootprintPlanner as localPlanner uses it in final_3D.launch.
+class Planner : public testing::Test {
+ protected:
+  void SetUp() override {
+    std::ifstream in(std::string(PATH_FOLDER) + "/pathList.ply");
+    std::string line;
+    while (std::getline(in, line) && line.find("end_header") == std::string::npos) {}
+    double x, y, z; int id, g;
+    while (in >> x >> y >> z >> id >> g) { group_[id] = g; end_[id] = 2*std::atan2(y, x)*180/M_PI; }
+    planner.library.load(library(), 1.0);
+    planner.footprint = Footprint::centered(kL, kW, 0);
+    planner.rollout_margin = 0; planner.clearance_weight = 0.9; planner.preferred_clearance = 0.6;
+    planner.follower.max_speed = 1.0; planner.follower.max_yaw_rate = 0.8; planner.follower.arc_angle = 1.0;
+    planner.direct_angle = 20*M_PI/180; planner.direct_turn = 1.5;
+  }
+  FootprintPlanner::Result plan(double goal_deg, const std::vector<Point2>& obstacles = {}, bool ok = true) {
+    planner.setObstacles(obstacles, 1.25);
+    FootprintPlanner::Query q;
+    q.scale = 1.25; q.range = 7; q.goal_distance = 10; q.v = q.w = 0;
+    q.blocked = blocked_.data(); q.blocked_limit = 2; q.group_of = group_;
+    q.direction_ok = [=](int r) { return std::fabs(wrapAngle((goal_deg - 10.0*r + 180)*M_PI/180)) <= M_PI/2; };
+    q.score = [=](int r, int id) {
+      const double d = std::fabs(wrapAngle((goal_deg - end_[id] - 10.0*r + 180)*M_PI/180))*180/M_PI;
+      const double w = r < 18 ? std::fabs(std::fabs(r - 9.0) + 1) : std::fabs(std::fabs(r - 27.0) + 1);
+      return (1 - std::sqrt(std::sqrt(0.02*d)))*w*w*w*w; };
+    q.goal_direction = goal_deg*M_PI/180; q.direct_ok = [=]() { return ok; };
+    return planner.plan(q, valid_);
+  }
+  FootprintPlanner planner;
+ private:
+  int group_[343]; double end_[343];
+  std::vector<int> blocked_ = std::vector<int>(36*343, 0);
+  std::vector<char> valid_ = std::vector<char>(36*343);
+};
+TEST_F(Planner, GoesStraightToANearlyAlignedGoalInTheOpen) {
+  for (double goal : {-19.0, -7.0, 0.0, 3.0, 12.0}) {
+    const auto r = plan(goal);
+    ASSERT_TRUE(r.direct) << goal; ASSERT_GT(r.path.size(), 90u);
+    EXPECT_NEAR(1.25, std::hypot(r.path.back().x, r.path.back().y), 0.03);
+    const double look = std::atan2(r.path[64].y, r.path[64].x)*180/M_PI;
+    EXPECT_LE(std::fabs(look), std::fabs(goal)); EXPECT_GE(look*goal, 0);  // towards it, never beyond
+    EXPECT_GE(r.group, 0); EXPECT_EQ(18 + std::lround(goal/10), r.rotation);
+  }
+}
+TEST_F(Planner, GoesStraightBackwardsAsWell) {
+  const auto r = plan(172);
+  ASSERT_TRUE(r.direct);
+  EXPECT_LT(r.path.back().x, -1.2); EXPECT_GT(r.path.back().y, 0);
+  EXPECT_LT(r.path.back().yaw, 0); EXPECT_GT(r.path.back().yaw, -8.1*M_PI/180);  // the body stays nearly aligned
+  planner.two_way = false;
+  EXPECT_FALSE(plan(172).direct);
+}
+TEST_F(Planner, LeavesTurnsAndObstaclesToTheLibrary) {
+  EXPECT_FALSE(plan(25).direct);
+  EXPECT_FALSE(plan(5, {}, false).direct);
+  // half width 0.69 + preferred clearance 0.60
+  EXPECT_TRUE(plan(0, {{2.5, 1.45}}).direct);
+  EXPECT_FALSE(plan(0, {{2.5, 1.15}}).direct);
+  EXPECT_FALSE(plan(0, {{4.2, 0}}).direct);
+  const auto around = plan(0, {{2.5, 0}, {2.5, 0.1f}, {2.5, -0.1f}});
+  ASSERT_GE(around.group, 0); EXPECT_FALSE(around.direct);
+  planner.direct_angle = 0;
+  EXPECT_FALSE(plan(0).direct);
+}
+TEST_F(Planner, StraightPathIsTheSameWithAnObstacleOutOfReach) {
+  const auto a = plan(8), b = plan(8, {{-3, 3}});
+  ASSERT_TRUE(a.direct && b.direct); ASSERT_EQ(a.path.size(), b.path.size());
+  for (size_t i = 0; i < a.path.size(); ++i) { EXPECT_EQ(a.path[i].x, b.path[i].x); EXPECT_EQ(a.path[i].y, b.path[i].y); }
 }
 int main(int argc, char** argv) { testing::InitGoogleTest(&argc, argv); return RUN_ALL_TESTS(); }

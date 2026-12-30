@@ -39,6 +39,8 @@
       <param name="self_filter_half_width" value="0.71"/>
       <param name="self_filter_min_z" value="-0.45"/>
       <param name="self_filter_max_z" value="1.30"/>
+      <!-- Bỏ điểm dội (ảo) ở những hướng thân xe che tia LiDAR. -->
+      <rosparam command="load" file="$(find warthog_campus_navigation)/config/self_occlusion.yaml"/>
       <param name="adjust_z_from_terrain" value="true"/>
       <param name="base_height_above_ground" value="0.30"/>
       <param name="terrain_radius" value="0.8"/>

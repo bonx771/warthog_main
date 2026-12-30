@@ -14,6 +14,9 @@
     <param name="SystemLocalPlanner/xy_goal_tolerance" value="0.30"/>
     <param name="SystemLocalPlanner/settled_goal_tolerance" value="0.45"/>
     <param name="SystemLocalPlanner/command_timeout" value="0.30"/>
+    <!-- Điểm ngắm bo góc do bộ gửi goal phát (send_goals_3D.launch). Không có
+         hoặc cũ hơn 0.5 s thì đi thẳng tới goal như trước. -->
+    <param name="SystemLocalPlanner/aim_topic" value="/campus_3d/route_aim"/>
     <remap from="odom" to="/outdoor_waypoint_nav/odometry/filtered"/>
     <remap from="cmd_vel" to="/cmd_vel_raw_obstacle"/>
     <remap from="/move_base/StraightLinePlanner/plan" to="/move_base/NavfnROS/plan"/>

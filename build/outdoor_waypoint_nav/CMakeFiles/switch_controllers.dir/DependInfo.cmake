@@ -17,6 +17,7 @@ set(CMAKE_TARGET_DEFINITIONS_CXX
 
 # The include file search paths:
 set(CMAKE_CXX_TARGET_INCLUDE_PATH
+  "/home/cuong/warthog/src/outdoor_waypoint_nav/include"
   "/home/cuong/warthog/devel/include"
   "/home/cuong/warthog/src/robot_localization/include"
   "/opt/ros/noetic/include"

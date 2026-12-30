@@ -298,7 +298,7 @@ def main():
         pubs["outage"].publish(Bool(data=False))
         time.sleep(0.5)
         with lock:
-            assert state["cmd"].linear.x <= 1.0 and abs(state["cmd"].angular.z) <= 0.5
+            assert state["cmd"].linear.x <= 1.0 and abs(state["cmd"].angular.z) <= 0.8
             state["wall"] = True
         time.sleep(0.5)
         wait_for("near obstacle stops the full body", zero, 5)

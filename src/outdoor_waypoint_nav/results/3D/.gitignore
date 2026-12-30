@@ -1,0 +1,3 @@
+# rosbag files are too large for GitHub (limit 100 MB)
+*.bag
+*.bag.active

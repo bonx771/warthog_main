@@ -95,6 +95,9 @@ double sensorHeight = 1.23;     // LiDAR above ground, marker display only
 bool useClearanceCost = true;
 double clearanceWeight = 0.5;
 double preferredClearance = 0.4;
+double directGoalAngle = 0;      // deg, straight to a goal this close to the driving direction, 0: off
+double directTurnDistance = 0.75; // m, over which the robot turns to it
+double directTurnDamping = 0;    // s, a turn already under way is steered back this much earlier
 double footprintRolloutMargin = 0.10;
 double terrainTimeout = 0.5;
 double odomTimeout = 0.5;
@@ -708,6 +711,9 @@ int main(int argc, char** argv)
   nhPrivate.getParam("useClearanceCost", useClearanceCost);
   nhPrivate.getParam("clearanceWeight", clearanceWeight);
   nhPrivate.getParam("preferredClearance", preferredClearance);
+  nhPrivate.getParam("directGoalAngle", directGoalAngle);
+  nhPrivate.getParam("directTurnDistance", directTurnDistance);
+  nhPrivate.getParam("directTurnDamping", directTurnDamping);
   nhPrivate.getParam("terrainTimeout", terrainTimeout);
   nhPrivate.getParam("odomTimeout", odomTimeout);
   nhPrivate.getParam("useObstacleMemory", useObstacleMemory);
@@ -723,6 +729,7 @@ int main(int argc, char** argv)
   if (useFootprintCollision) {
     if (!(vehicleLength > 0) || !(vehicleWidth > 0) || !(footprintSafetyMargin >= 0) || !(footprintRolloutMargin >= 0) ||
         !(footprintSampleStep >= 0.01 && footprintSampleStep <= 0.2) || !(preferredClearance >= 0) ||
+        !(directGoalAngle >= 0 && directGoalAngle <= 45) || !(directTurnDistance > 0) || !(directTurnDamping >= 0) ||
         !(clearanceWeight >= 0 && clearanceWeight <= 1) || !(terrainTimeout > 0) || !(odomTimeout > 0) ||
         fabs(footprintCenterX) >= vehicleLength / 2 || fabs(footprintCenterY) >= vehicleWidth / 2) {
       ROS_FATAL("Invalid footprint collision parameters.");
@@ -745,6 +752,9 @@ int main(int argc, char** argv)
     footprintPlanner.use_clearance = useClearanceCost;
     footprintPlanner.clearance_weight = clearanceWeight;
     footprintPlanner.preferred_clearance = preferredClearance;
+    footprintPlanner.direct_angle = directGoalAngle * PI / 180.0;
+    footprintPlanner.direct_turn = directTurnDistance;
+    footprintPlanner.direct_damping = directTurnDamping;
     footprintPlanner.rollout_margin = min(footprintRolloutMargin, footprintSafetyMargin);
     local_planner::FollowerModel& m = footprintPlanner.follower;
     nhPrivate.getParam("followerLookAheadDis", m.lookahead);
@@ -1131,6 +1141,16 @@ int main(int argc, char** argv)
           query.group_of = pathList;
           query.direction_ok = directionAllowed;
           query.score = pathScore;
+          query.goal_direction = joyDir * PI / 180.0;
+          // Low bumps only lower the score of a path: leave those to the scores too.
+          query.direct_ok = [&]() {
+            const float rot = (joyDir + 180.0) / 10.0;
+            for (int rotDir : {int(floor(rot)) % 36, int(ceil(rot)) % 36}) {
+              const int i = pathNum * rotDir + pathNum / 2;
+              if (clearPathList[i] >= pointPerPathThre || pathPenaltyList[i] > 0) return false;
+            }
+            return true;
+          };
           footprintResult = footprintPlanner.plan(query, footprintValid);
           if (footprintResult.group >= 0) selectedGroupID = groupNum * footprintResult.rotation + footprintResult.group;
         }

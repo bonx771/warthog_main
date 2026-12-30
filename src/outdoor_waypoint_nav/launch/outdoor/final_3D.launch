@@ -15,7 +15,13 @@
   <arg name="lidar_y" default="0.0"/>
   <arg name="lidar_z" default="0.93"/>
   <arg name="max_speed" default="1.00"/>
-  <arg name="max_yaw_rate" default="0.50"/>
+  <!-- Xe thật quay chậm hơn lệnh nhiều (bánh trượt ngang): 0.50 làm lệnh quay
+       luôn chạm trần khi vào cua. -->
+  <arg name="max_yaw_rate" default="0.80"/>
+  <!-- Tốc độ quay xe thật đạt được. Tốc độ vào cua và phép kiểm tra va chạm tính
+       theo số này; đừng tăng theo max_yaw_rate, nếu không cung cua thật sẽ rộng
+       hơn cung đã kiểm tra. -->
+  <arg name="arc_yaw_rate" default="0.50"/>
   <arg name="two_way_drive" default="true"/>
   <!-- Lệch hướng dưới mức này (rad) thì vừa tiến vừa quay; 0 = luôn xoay tại chỗ. -->
   <arg name="arc_drive_angle" default="1.0"/>
@@ -32,11 +38,16 @@
        waypoint dày làm xe lách sát hơn nên tăng lên 0.6/0.9 (tối đa 1.0). -->
   <arg name="preferred_clearance" default="0.6"/>
   <arg name="clearance_weight" default="0.9"/>
+  <!-- Đường trống và đích lệch dưới mức này (độ) thì đi thẳng tới đích, thay vì
+       chọn trong các hướng cách nhau 10 độ. Có vật cản thì vẫn chọn như cũ. 0 = tắt. -->
+  <arg name="direct_goal_angle" default="20.0"/>
   <arg name="lidar_min_range" default="1.2"/>
   <arg name="enable_lidar_deskew" default="true"/>
   <arg name="imu_serial_port" default="/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_AQ00TCCT-if00-port0"/>
   <arg name="gps_serial_port" default="/dev/serial/by-id/usb-1a86_USB2.0-Ser_-if00-port0"/>
   <arg name="publish_sensor_extrinsics" default="true"/>
+  <!-- Ghi rosbag, tham số, tải CPU của mỗi lần chạy vào results/3D/run_... -->
+  <arg name="record_data" default="true"/>
   <param name="/use_sim_time" value="$(arg use_sim_time)"/>
 
   <include if="$(arg run_lidar)" file="$(find rslidar_sdk)/launch/start.launch">
@@ -69,6 +80,7 @@
   <include file="$(find warthog_campus_navigation)/launch/local_planner_3D.launch">
     <arg name="max_speed" value="$(arg max_speed)"/>
     <arg name="max_yaw_rate" value="$(arg max_yaw_rate)"/>
+    <arg name="arc_yaw_rate" value="$(arg arc_yaw_rate)"/>
     <arg name="max_accel" value="$(arg max_accel)"/>
     <arg name="max_yaw_accel" value="$(arg max_yaw_accel)"/>
     <arg name="two_way_drive" value="$(arg two_way_drive)"/>
@@ -81,6 +93,7 @@
     <arg name="footprint_safety_margin" value="$(arg footprint_safety_margin)"/>
     <arg name="preferred_clearance" value="$(arg preferred_clearance)"/>
     <arg name="clearance_weight" value="$(arg clearance_weight)"/>
+    <arg name="direct_goal_angle" value="$(arg direct_goal_angle)"/>
     <arg name="lidar_min_range" value="$(arg lidar_min_range)"/>
   </include>
   <node if="$(arg run_startup_guard)" pkg="outdoor_waypoint_nav" type="localization_guard_obstacle.py"
@@ -92,6 +105,10 @@
     <param name="max_angular_speed" value="0.3"/>
     <param name="jump_distance_m" value="0.50"/>
     <param name="jump_linear_rate_mps" value="2.50"/>
+    <!-- Khóa khi hướng nhảy bất thường. Mặc định 5 độ và 45 độ/s dành cho xe
+         quay tối đa 0.50 rad/s; tăng cùng tỉ lệ để xe tự quay không bị khóa. -->
+    <param name="jump_angle_deg" value="$(eval 10.0 * (max_yaw_rate if max_yaw_rate > 0.5 else 0.5))"/>
+    <param name="jump_rate_deg_per_sec" value="$(eval 90.0 * (max_yaw_rate if max_yaw_rate > 0.5 else 0.5))"/>
   </node>
   <node pkg="warthog_campus_navigation" type="command_guard_3d.py" name="command_guard_3d" output="screen" required="true">
     <param name="enabled_on_start" value="$(arg command_output_enabled)"/>
@@ -105,6 +122,9 @@
     <param name="output_topic" value="$(arg command_output_topic)"/>
     <param name="cloud_topic" value="$(arg cloud_topic)"/>
   </node>
+  <include if="$(arg record_data)" file="$(find warthog_campus_navigation)/launch/record_3D.launch">
+    <arg name="cloud_topic" value="$(arg cloud_topic)"/>
+  </include>
   <node if="$(arg launch_rviz)" pkg="rviz" type="rviz" name="rviz_3d"
         args="-d $(find warthog_campus_navigation)/config/navigation_3d.rviz"/>
 </launch>

@@ -29,6 +29,8 @@ unordered_set
 -
 vector
 -
+XmlRpcValue.h
+-
 geometry_msgs/Transform.h
 -
 geometry_msgs/TransformStamped.h

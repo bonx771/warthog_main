@@ -1,0 +1,2138 @@
+campus_3d:
+  localPlanner:
+    adjacentRange: 7.0
+    autonomyMode: true
+    autonomySpeed: 1.0
+    checkObstacle: true
+    checkRotObstacle: true
+    clearanceWeight: 0.9
+    costHeightThre: 0.1
+    costScore: 0.02
+    dirThre: 90.0
+    dirToVehicle: false
+    dirWeight: 0.02
+    directGoalAngle: 20.0
+    directTurnDamping: 0.4
+    directTurnDistance: 0.75
+    followerArcAngle: 1.0
+    followerDirDiffThre: 0.25
+    followerLookAheadDis: 0.8
+    followerMaxAccel: 0.5
+    followerMaxYawAccel: 1.5
+    followerMaxYawRate: 0.5
+    followerSlowDwnDisThre: 1.2
+    followerStopDisThre: 0.3
+    followerYawRateGain: 2.5
+    footprintRolloutMargin: 0.0
+    footprintSafetyMargin: 0.0
+    footprintSampleStep: 0.05
+    goalClearRange: 0.5
+    goalX: 0.0
+    goalY: 0.0
+    groundHeightThre: 0.1
+    joyToCheckObstacleDelay: 5.0
+    joyToSpeedDelay: 2.0
+    laserVoxelSize: 0.05
+    lidarMinRange: 1.2
+    maxRelZ: 0.25
+    maxSpeed: 1.0
+    minObstaclePoints: 3
+    minPathRange: 1.0
+    minPathScale: 0.75
+    minRelZ: -0.5
+    nearObstacleDistance: 0.8
+    nearObstacleSpeed: 0.5
+    obstacleHeightThre: 0.15
+    obstacleMemoryClearTime: 2.0
+    obstacleMemoryMaxTime: 4.0
+    obstacleMemoryRange: 3.0
+    odomTimeout: 0.5
+    pathCropByGoal: true
+    pathFolder: /home/cuong/warthog/src/warthog_campus_navigation/paths
+    pathRangeBySpeed: true
+    pathRangeStep: 0.5
+    pathScale: 1.25
+    pathScaleBySpeed: true
+    pathScaleStep: 0.25
+    pointPerPathThre: 2
+    preferredClearance: 0.6
+    sensorHeight: 1.23
+    sensorOffsetX: 0.0
+    sensorOffsetY: 0.0
+    sensorOffsetZ: 0.93
+    terrainTimeout: 0.5
+    terrainVoxelSize: 0.2
+    twoWayDrive: true
+    useClearanceCost: true
+    useCost: false
+    useFootprintCollisionCheck: true
+    useObstacleMemory: true
+    useTerrainAnalysis: true
+    vehicleLength: 1.52
+    vehicleWidth: 1.38
+  pathFollower:
+    arcAngle: 1.0
+    arcYawRate: 0.5
+    autonomyMode: true
+    autonomySpeed: 1.0
+    dirDiffThre: 0.25
+    inclRateThre: 60.0
+    inclThre: 30.0
+    joyToSpeedDelay: 2.0
+    lookAheadDis: 0.8
+    maxAccel: 0.5
+    maxDecel: 1.5
+    maxSpeed: 1.0
+    maxYawRate: 45.83662361046586
+    noRotAtGoal: true
+    noRotAtStop: true
+    pathTimeout: 0.5
+    pubSkipNum: 1
+    sensorOffsetX: 0.0
+    sensorOffsetY: 0.0
+    slowDwnDisThre: 1.2
+    slowRate1: 0.25
+    slowRate2: 0.5
+    slowTime1: 2.0
+    slowTime2: 2.0
+    stopAtSwitchHold: true
+    stopDisThre: 0.3
+    stopTime: 5.0
+    stopYawRateGain: 2.5
+    switchTimeThre: 1.0
+    twoWayDrive: true
+    useInclRateToSlow: true
+    useInclToStop: true
+    yawRateGain: 2.5
+  sensor_interface:
+    adjust_z_from_terrain: true
+    base_frame: base_link
+    base_height_above_ground: 0.3
+    cloud_topic: /rslidar_points
+    deskew_time_step: 0.002
+    enable_deskew: true
+    history_duration: 2.0
+    imu_topic: /imu/data_new
+    max_imu_age: 0.15
+    max_odom_age: 0.15
+    max_scan_duration: 0.2
+    odom_topic: /outdoor_waypoint_nav/odometry/filtered
+    point_time_field: timestamp
+    publish_sensor_tf: true
+    publish_state_on_odom: true
+    registered_cloud_topic: /campus_3d/registered_scan
+    self_filter_half_length: 0.78
+    self_filter_half_width: 0.71
+    self_filter_max_z: 1.3
+    self_filter_min_z: -0.45
+    self_occlusion:
+    - - -175
+      - -149
+      - -35.2
+    - - -149
+      - -142
+      - -32.2
+    - - -142
+      - -134
+      - -29.2
+    - - -134
+      - -120
+      - -26.2
+    - - -120
+      - -102
+      - -29.2
+    - - -102
+      - -81
+      - -32.2
+    - - -81
+      - -63
+      - -29.2
+    - - -63
+      - -42
+      - -26.2
+    - - -42
+      - -34
+      - -29.2
+    - - -34
+      - -29
+      - -32.2
+    - - -29
+      - -9
+      - -35.2
+    - - 9
+      - 29
+      - -35.2
+    - - 29
+      - 34
+      - -32.2
+    - - 34
+      - 44
+      - -29.2
+    - - 44
+      - 58
+      - -26.2
+    - - 58
+      - 71
+      - -29.2
+    - - 71
+      - 109
+      - -32.2
+    - - 109
+      - 140
+      - -29.2
+    - - 140
+      - 147
+      - -32.2
+    - - 147
+      - 174
+      - -35.2
+    sensor_frame: rslidar
+    state_child_frame: campus_sensor_3d
+    state_topic: /campus_3d/state_estimation
+    target_frame: odom
+    terrain_exclusion_radius: 0.0
+    terrain_ground_intensity_threshold: 0.1
+    terrain_input_topic: /campus_3d/terrain_map_raw
+    terrain_max_z_step: 0.2
+    terrain_min_points: 20
+    terrain_radius: 0.8
+    terrain_topic: /campus_3d/terrain_map
+    terrain_z_smoothing: 0.2
+    tf_timeout: 0.1
+    use_imu_roll_pitch: true
+  terrain_analysis:
+    absDyObsRelZThre: 0.2
+    clearDyObs: true
+    clearingDis: 8.0
+    considerDrop: true
+    decayTime: 0.15
+    disNoiseRatio: 0.01
+    disNoiseStart: 2.0
+    disRatioZ: 0.2
+    limitGroundLift: false
+    maxCompSlope: 15.0
+    maxDyObsVFOV: 16.0
+    maxGroundLift: 0.15
+    maxRelZ: 1.0
+    minBlockPointNum: 10
+    minDyObsAngle: 0.0
+    minDyObsDis: 0.3
+    minDyObsPointNum: 1
+    minDyObsRelZ: -0.5
+    minDyObsVFOV: -16.0
+    minRelZ: -2.5
+    noDataBlockSkipNum: 0
+    noDataObstacle: false
+    noDecayDis: 0.0
+    quantileZ: 0.25
+    scanVoxelSize: 0.05
+    slopeCompensation: true
+    useSorting: false
+    vehicleHeight: 1.5
+    voxelPointUpdateThre: 10
+    voxelTimeUpdateThre: 0.1
+  terrain_analysis_ext:
+    ceilingFilteringThre: 2.0
+    checkTerrainConn: false
+    clearingDis: 30.0
+    decayTime: 0.3
+    disNoiseRatio: 0.02
+    disNoiseStart: 2.0
+    disRatioZ: 0.1
+    localTerrainMapRadius: 4.0
+    lowerBoundZ: -2.5
+    maxCompSlope: 15.0
+    noDecayDis: 0.0
+    quantileZ: 0.1
+    scanVoxelSize: 0.1
+    slopeCompensation: true
+    terrainConnThre: 0.5
+    terrainUnderVehicle: -1.23
+    upperBoundZ: 1.0
+    useSorting: false
+    vehicleHeight: 1.5
+    voxelPointUpdateThre: 100
+    voxelTimeUpdateThre: 0.1
+command_guard_3d:
+  cloud_topic: /rslidar_points
+  enabled_on_start: true
+  max_accel: 0.5
+  max_decel: 1.5
+  max_speed: 1.0
+  max_yaw_accel: 1.5
+  max_yaw_rate: 0.8
+  output_topic: /cmd_vel
+  require_navigation_ready: true
+  two_way_drive: true
+diagnostic_aggregator:
+  analyzers:
+    warthog:
+      analyzers:
+        estop:
+          expected:
+          - 'warthog_node: MCU Status'
+          path: E-Stop
+          remove_prefix: warthog_node
+          timeout: 5.0
+          type: diagnostic_aggregator/GenericAnalyzer
+        general:
+          path: General
+          regex: '(warthog_node: )(?!MCU Status).+$'
+          remove_prefix: warthog_node
+          timeout: 5.0
+          type: diagnostic_aggregator/GenericAnalyzer
+      path: Warthog Base
+      type: diagnostic_aggregator/AnalyzerGroup
+experiment_trajectory_csv_logger:
+  allow_multiple_runs: false
+  finish_delay_sec: 0.5
+  home_finish_topic: /outdoor_waypoint_nav/home_navigation_status
+  outage_active_topic: /outdoor_waypoint_nav/final/gnss_outage_active
+  output_dir: /results/experiment_runs_3D
+  run_directory_topic: /outdoor_waypoint_nav/experiment_logger/run_directory
+  run_naming_mode: timestamp
+  scenario_metadata: global_planner=straight_line;local_planner=system_campus_outdoor;terrain_frame=odom;rtk_final_radius_m=1.50;normal_or_lost_final_radius_m=3.00;normal_gps_localization=accepted_with_covariance_floor;gnss_loss_navigation=continuous_odom_imu;outage_arrival=continuous_map_ekf;velocity_stop_on_gnss_change=false;continuous_no_path_timeout_sec=60.0
+  scenario_name: scenario_final_3D
+  start_topic: ''
+  waypoint_file: /waypoint_files/points_3D.txt
+final_arrival_fix_3D:
+  arrival_proxy_sigma_m: 0.1
+  current_goal_topic: /move_base/current_goal
+  degraded_final_arrival_radius_m: 3.0
+  distance_odom_topic: /outdoor_waypoint_nav/odometry/filtered_odom
+  finish_topic: /outdoor_waypoint_nav/waypoint_following_status
+  home_finish_topic: /outdoor_waypoint_nav/home_navigation_status
+  initial_sigma_m: 0.5
+  map_odom_topic: /outdoor_waypoint_nav/odometry/filtered_map
+  odom_timeout_sec: 0.5
+  outage_active_topic: /outdoor_waypoint_nav/final/gnss_outage_active
+  output_topic: /outdoor_waypoint_nav/gps/fix_arrival_3D
+  precise_rtk_max_sigma_m: 0.2
+  publish_rate_hz: 10.0
+  raw_fix_topic: /outdoor_waypoint_nav/gps/fix_selected
+  reached_waypoint_topic: /outdoor_waypoint_nav/waypoint_reached_index
+  sigma_per_meter: 0.05
+  to_ll_service: /outdoor_waypoint_nav/toLL
+final_gnss_gate_3D:
+  degraded_jump_allowance_m: 2.0
+  degraded_max_speed_mps: 5.0
+  degraded_min_horizontal_sigma_m: 1.5
+  degraded_recovery_position_margin_m: 5.0
+  distance_odom_topic: /outdoor_waypoint_nav/odometry/filtered_odom
+  initialized_topic: /outdoor_waypoint_nav/final/gnss_initialized
+  input_topic: /gps/fix
+  manual_outage_topic: /outdoor_waypoint_nav/final/manual_gnss_outage
+  max_interfix_gap_sec: 2.0
+  odom_timeout_sec: 0.5
+  outage_active_topic: /outdoor_waypoint_nav/final/gnss_outage_active
+  output_topic: /outdoor_waypoint_nav/gps/fix_selected
+  precise_jump_allowance_m: 0.5
+  precise_max_speed_mps: 3.0
+  precise_recovery_position_margin_m: 1.0
+  raw_fix_timeout_sec: 1.5
+  recovery_max_horizontal_stddev_m: 0.2
+  recovery_min_consecutive_rtk_fixes: 3
+  state_topic: /outdoor_waypoint_nav/final/gnss_state
+final_navigation_manager_3D:
+  cancel_topic: /move_base/cancel
+  clear_costmaps_service: /move_base/clear_costmaps
+  global_plan_topic: /move_base/NavfnROS/plan
+  gnss_state_topic: /outdoor_waypoint_nav/final/gnss_state
+  goal_topic: /move_base/goal
+  map_odom_topic: /outdoor_waypoint_nav/odometry/filtered_map
+  move_base_status_timeout_sec: 2.0
+  no_path_timeout_sec: 60.0
+  normal_cmd_topic: /cmd_vel_raw_obstacle
+  plan_stale_timeout_sec: 2.5
+  pre_align_cmd_topic: /cmd_vel_pre_align_obstacle
+  recovery_settle_sec: 0.5
+  replan_topic: /outdoor_waypoint_nav/replan_requested
+  status_topic: /move_base/status
+  timeout_active_topic: /outdoor_waypoint_nav/final/no_path_timeout_active
+  translation_jump_distance_m: 0.5
+  translation_jump_linear_rate_mps: 2.5
+gps_UBX_node:
+  baud_rate: 115200
+  configure_receiver: false
+  heading_offset_deg: 0.0
+  port: /dev/serial/by-id/usb-1a86_USB2.0-Ser_-if00-port0
+  protocol: stm32
+imu_filter:
+  gain: 0.1
+  mag_bias_x: 0.0
+  mag_bias_y: 0.0
+  mag_bias_z: 0.0
+  orientation_stddev: 0.0
+  publish_tf: false
+  use_magnetic_field_msg: true
+  zeta: 0.001
+imu_node:
+  angular_velocity_covariance_diagonal:
+  - 0.05
+  - 0.05
+  - 0.0002
+  baud_rate: 115200
+  frame_id: imu_link
+  linear_acceleration_covariance_diagonal:
+  - 0.1
+  - 0.1
+  - 0.1
+  orientation_covariance_diagonal:
+  - 0.2
+  - 0.2
+  - 0.1
+  read_chunk_size: 256
+  serial_port: /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_AQ00TCCT-if00-port0
+  serial_timeout_sec: 0.05
+  startup_command_delay_sec: 0.05
+  startup_commands:
+  - 10 10 84 0C 31 81 00 00 00 00 00 00
+  - 10 10 84 0C CA 01 00 19 00 00 00 00
+  - 10 10 84 0C CA 00 00 19 00 00 00 01
+  state_topic: /imu/data_new
+  yaw_sign: -1.0
+localization_guard_3d:
+  jump_angle_deg: 8.0
+  jump_distance_m: 0.5
+  jump_linear_rate_mps: 2.5
+  jump_rate_deg_per_sec: 72.0
+  max_angular_speed: 0.3
+  max_linear_speed: 0.05
+  minimum_startup_duration: 12.0
+  sensor_timeout: 0.5
+  stability_duration: 4.0
+move_base:
+  SystemLocalPlanner:
+    aim_topic: /campus_3d/route_aim
+    command_timeout: 0.3
+    settled_goal_tolerance: 0.45
+    xy_goal_tolerance: 0.3
+  aggressive_reset:
+    reset_distance: 1.84
+  base_global_planner: warthog_campus_navigation/StraightLinePlanner
+  base_local_planner: warthog_campus_navigation/SystemLocalPlanner
+  clearing_rotation_allowed: false
+  conservative_reset:
+    reset_distance: 3.0
+  conservative_reset_dist: 3.0
+  controller_frequency: 30.0
+  controller_patience: 20.0
+  controller_replan_delay: 2.0
+  global_costmap:
+    footprint: '[[-0.76,-0.69],[-0.76,0.69],[0.76,0.69],[0.76,-0.69]]'
+    footprint_padding: 0.01
+    global_frame: map
+    height: 160
+    origin_x: 0.0
+    origin_y: 0.0
+    plugins:
+    - name: free_space
+      type: warthog_campus_navigation/FreeSpaceLayer
+    publish_frequency: 1.0
+    resolution: 0.5
+    robot_base_frame: base_link
+    robot_radius: 0.46
+    rolling_window: true
+    static_map: false
+    track_unknown_space: false
+    transform_tolerance: 0.5
+    update_frequency: 2.0
+    width: 160
+  local_costmap:
+    footprint: '[[-0.76,-0.69],[-0.76,0.69],[0.76,0.69],[0.76,-0.69]]'
+    footprint_padding: 0.01
+    global_frame: odom
+    height: 12
+    origin_x: 0.0
+    origin_y: 0.0
+    plugins:
+    - name: free_space
+      type: warthog_campus_navigation/FreeSpaceLayer
+    publish_frequency: 1.0
+    resolution: 0.5
+    robot_base_frame: base_link
+    robot_radius: 0.46
+    rolling_window: true
+    static_map: false
+    track_unknown_space: false
+    transform_tolerance: 0.5
+    update_frequency: 2.0
+    width: 12
+  make_plan_add_unreachable_goal: false
+  make_plan_clear_costmap: false
+  max_planning_retries: 2
+  oscillation_distance: 0.05
+  oscillation_timeout: 0.0
+  planner_frequency: 2.0
+  planner_patience: 3.0
+  recovery_behavior_enabled: false
+  restore_defaults: false
+  shutdown_costmaps: false
+outdoor_waypoint_nav:
+  abort_button_num: 1
+  abort_button_sym: B
+  auto_replan_current_goal_enabled: false
+  auto_replan_current_goal_interval: 0.0
+  blocked_waypoint_proxy_after_retries: 1
+  blocked_waypoint_proxy_angular_samples: 12
+  blocked_waypoint_proxy_enabled: false
+  blocked_waypoint_proxy_max_candidates_per_retry: 2
+  blocked_waypoint_proxy_max_radius: 1.4
+  blocked_waypoint_proxy_min_radius: 1.15
+  blocked_waypoint_proxy_radius_step: 0.25
+  calibrate_button_num: 7
+  calibrate_button_sym: START
+  collect_button_num: 3
+  collect_button_sym: Y
+  continue_button_num: 3
+  continue_button_sym: Y
+  coordinates_file: /waypoint_files/points_3D.txt
+  degraded_gnss_arrival_enabled: true
+  direct_waypoint_angular_kp: 1.0
+  direct_waypoint_control_frequency: 20.0
+  direct_waypoint_cruise_speed: 0.95
+  direct_waypoint_drive_enabled: false
+  direct_waypoint_final_goal_tolerance: 0.3
+  direct_waypoint_goal_tolerance: 0.3
+  direct_waypoint_in_place_angle_threshold: 1.55
+  direct_waypoint_max_angular_speed: 0.35
+  direct_waypoint_min_speed: 0.08
+  direct_waypoint_min_turn_speed: 0.12
+  direct_waypoint_near_goal_heading_radius: 0.35
+  direct_waypoint_near_goal_max_angular_speed: 0.15
+  direct_waypoint_near_goal_max_speed: 0.06
+  direct_waypoint_progress_epsilon: 0.05
+  direct_waypoint_progress_timeout: 30.0
+  direct_waypoint_slow_radius: 2.0
+  ekf_se_map:
+    base_link_frame: base_link
+    debug: false
+    frequency: 30
+    imu0: /imu/data_new
+    imu0_config:
+    - false
+    - false
+    - false
+    - false
+    - false
+    - true
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    imu0_differential: false
+    imu0_nodelay: true
+    imu0_pose_rejection_threshold: 5.0
+    imu0_queue_size: 20
+    imu0_relative: false
+    imu0_remove_gravitational_acceleration: true
+    imu0_twist_rejection_threshold: 1.2
+    initial_estimate_covariance:
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-9
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-9
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-4
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-9
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    map_frame: map
+    odom0: /outdoor_waypoint_nav/odometry/filtered_odom
+    odom0_config:
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - true
+    - true
+    - false
+    - false
+    - false
+    - true
+    - false
+    - false
+    - false
+    odom0_differential: false
+    odom0_nodelay: true
+    odom0_queue_size: 10
+    odom0_relative: false
+    odom1: /outdoor_waypoint_nav/odometry/gps
+    odom1_config:
+    - true
+    - true
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    odom1_differential: false
+    odom1_nodelay: true
+    odom1_pose_rejection_threshold: 10.0
+    odom1_queue_size: 5
+    odom1_relative: false
+    odom_frame: odom
+    print_diagnostics: true
+    process_noise_covariance:
+    - 0.01
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.01
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.01
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-4
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.1
+    publish_tf: true
+    reset_on_time_jump: true
+    sensor_timeout: 0.2
+    transform_time_offset: 0.1
+    transform_timeout: 0.0
+    two_d_mode: true
+    use_control: false
+    world_frame: map
+  ekf_se_odom:
+    base_link_frame: base_link
+    debug: false
+    dynamic_process_noise_covariance: true
+    frequency: 50
+    imu0: /imu/data_new
+    imu0_config:
+    - false
+    - false
+    - false
+    - false
+    - false
+    - true
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    imu0_differential: false
+    imu0_nodelay: true
+    imu0_pose_rejection_threshold: 5.0
+    imu0_queue_size: 10
+    imu0_relative: false
+    imu0_remove_gravitational_acceleration: true
+    imu0_twist_rejection_threshold: 0.8
+    initial_estimate_covariance:
+    - 1e-4
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-4
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-9
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-3
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-3
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-3
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1.0
+    map_frame: map
+    odom0: /warthog_velocity_controller/odom
+    odom0_config:
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - true
+    - true
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    - false
+    odom0_differential: false
+    odom0_nodelay: true
+    odom0_pose_rejection_threshold: 2.0
+    odom0_queue_size: 10
+    odom0_relative: false
+    odom0_twist_rejection_threshold: 2.0
+    odom_frame: odom
+    print_diagnostics: true
+    process_noise_covariance:
+    - 0.02
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.02
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-6
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-6
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-6
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.04
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.03
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.01
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-6
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-6
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-6
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.03
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.08
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.05
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1e-6
+    publish_tf: true
+    reset_on_time_jump: true
+    sensor_timeout: 0.1
+    transform_time_offset: 0.0
+    transform_timeout: 0.0
+    two_d_mode: true
+    use_control: false
+    world_frame: odom
+  encoder_odometry_node:
+    align_yaw_to_imu: true
+    filtered_odom_topic: odometry/filtered
+    imu_anchor_timeout_sec: 5.0
+    imu_topic: /imu/data_new
+    output_topic: /odometry/encoder
+    wheel_odom_topic: /warthog_velocity_controller/odom
+  end_button_num: 6
+  end_button_sym: BACK
+  final:
+    collection_allow_non_rtk: true
+    collection_gps_fix_timeout_sec: 1.5
+    collection_normal_max_horizontal_stddev_m: 5.0
+    collection_normal_projection_distance_m: 3.0
+    collection_sample_duration_sec: 5.0
+    final_waypoint_arrival_radius: 1.5
+    home_stop_topic: /outdoor_waypoint_nav/final/home_stop_active
+    resume_waypoint_index: 1
+    virtual_subgoal_max_distance: 60.0
+    waypoint_arrival_radius: 3.0
+  goal_frame: map
+  gps_topic: /outdoor_waypoint_nav/gps/fix_selected
+  keyboard_joy_topic: /outdoor_waypoint_nav/keyboard_joy
+  keyboard_waypoint_control:
+    button_count: 8
+    cmd_topic: ''
+    enable_motion_keys: false
+    enabled_button_keys:
+    - l
+    - y
+    - k
+    - r
+    - h
+    - b
+    manual_outage_topic: /outdoor_waypoint_nav/final/manual_gnss_outage
+    output_topic: /outdoor_waypoint_nav/keyboard_joy
+    reverse_waypoint_key_enabled: true
+  keyboard_waypoint_control_enabled: true
+  make_plan_service: /move_base/make_plan
+  make_plan_service_wait_timeout: 1.0
+  max_waypoint_goal_yaw_delta: 0.35
+  move_base_reconnect_poll_interval: 0.25
+  move_base_reconnect_timeout: 0.0
+  navigation_failure_max_retries: 0
+  navigation_failure_retry_delay: 0.5
+  navigation_failure_retry_enabled: true
+  navigation_ready_topic: /outdoor_waypoint_nav/navigation_ready_obstacle
+  navsat_transform:
+    broadcast_utm_transform: true
+    delay: 15.0
+    frequency: 50
+    magnetic_declination_radians: -1.79955
+    publish_filtered_gps: true
+    use_odometry_yaw: false
+    wait_for_datum: false
+    yaw_offset: 0.249
+    zero_altitude: true
+  oscillation_recovery_angular_speed: 0.55
+  oscillation_recovery_enabled: false
+  oscillation_recovery_forward_distance: 1.5
+  oscillation_recovery_linear_speed: 0.5
+  oscillation_recovery_max_attempts: 2
+  oscillation_recovery_reverse_distance: 0.0
+  oscillation_recovery_turn_angle_deg: 90.0
+  path_node:
+    encoder_odom_topic: /odometry/encoder
+    encoder_path_topic: /odometry/encoder_path
+    filtered_odom_topic: odometry/filtered_map
+    filtered_path_topic: odometry/filtered_path
+  preferred_avoidance_turn_deadband_deg: 8.0
+  preferred_avoidance_turn_sign: 1.0
+  preferred_avoidance_turn_topic: /outdoor_waypoint_nav/preferred_avoidance_turn_direction
+  proactive_waypoint_proxy_enabled: false
+  remote_heartbeat_home_watchdog:
+    button_count: 8
+    check_rate_hz: 20.0
+    heartbeat_topic: /hmi/remote_heartbeat
+    home_button_index: 0
+    joy_topic: /outdoor_waypoint_nav/keyboard_joy
+    timeout_sec: 3.0
+  return_heading_pid_enabled: false
+  return_to_start_enabled: false
+  reverse_waypoint_control_enabled: true
+  reverse_waypoint_order: false
+  rtk_arrival_enabled: true
+  rtk_arrival_hold_time: 0.0
+  rtk_arrival_radius: 3.0
+  rtk_final_arrival_radius: 1.5
+  rtk_fix_timeout: 1.0
+  rtk_fix_topic: /outdoor_waypoint_nav/gps/fix_arrival_3D
+  rtk_goal_retry_delay: 1.0
+  rtk_initial_fix_wait_timeout: 10.0
+  rtk_max_horizontal_stddev: 0.2
+  safety_replan_cooldown: 0.0
+  safety_replan_enabled: true
+  safety_replan_topic: /outdoor_waypoint_nav/replan_requested
+  send_button_num: 5
+  send_button_sym: RB
+  send_goals_launch_file: /home/cuong/warthog/src/warthog_campus_navigation/launch/send_goals_3D.launch
+  sim_enabled: false
+  start_waypoint_index: 1
+  virtual_subgoal_costmap_margin: 15.0
+  virtual_subgoal_enabled: false
+  virtual_subgoal_max_distance: 60.0
+  waypoint_advance_radius: 0.0
+  waypoint_align_enabled: false
+  waypoint_allow_non_rtk: true
+  waypoint_cmd_topic: /cmd_vel_raw_obstacle
+  waypoint_collection_require_navigation_ready: true
+  waypoint_following_status_topic: /outdoor_waypoint_nav/waypoint_following_status
+  waypoint_goal_heading_enabled: false
+  waypoint_heading_preview_radius: 0.7
+  waypoint_marker_activation_radius: 0.0
+  waypoint_marker_frame: map
+  waypoint_marker_scale: 0.7
+  waypoint_marker_topic: /outdoor_waypoint_nav/collected_waypoints
+  waypoint_min_distance_m: 1.0
+  waypoint_min_samples: 5
+  waypoint_normal_max_horizontal_stddev: 5.0
+  waypoint_normal_projection_distance_m: 3.0
+  waypoint_pre_align_angle_threshold: 1.658
+  waypoint_pre_align_angular_kp: 0.45
+  waypoint_pre_align_cmd_topic: /cmd_vel_pre_align_obstacle
+  waypoint_pre_align_enabled: false
+  waypoint_pre_align_exit_angle_threshold: 1.484
+  waypoint_pre_align_max_angular_speed: 0.576
+  waypoint_pre_align_min_angular_speed: 0.36
+  waypoint_pre_align_min_goal_distance: 0.8
+  waypoint_pre_align_min_scan_clearance: 1.15
+  waypoint_pre_align_scan_timeout: 0.5
+  waypoint_pre_align_timeout: 20.0
+  waypoint_projection_warn_distance_m: 0.1
+  waypoint_robot_frame: base_link
+  waypoint_rtk_fix_timeout: 1.5
+  waypoint_rtk_max_horizontal_stddev: 0.2
+  waypoint_sample_duration: 5.0
+real_world_localization_error_eval:
+  allow_multiple_runs: false
+  auto_finish_on_status: true
+  defer_waypoint_load: true
+  encoder_odom_topic: /odometry/encoder
+  finish_delay_sec: 0.5
+  finish_topic: /outdoor_waypoint_nav/waypoint_following_status
+  global_ekf_color: '#dc2626'
+  gps_sample_min_period: 0.2
+  gps_topic: /gps/fix
+  home_finish_topic: /outdoor_waypoint_nav/home_navigation_status
+  legend_below: false
+  legend_inside_right: false
+  legend_rows: 3
+  local_ekf_color: '#2563eb'
+  local_ekf_topic: /outdoor_waypoint_nav/odometry/filtered
+  odom_topic: /outdoor_waypoint_nav/odometry/filtered_map
+  output_dir: /results/3D
+  plot_encoder_odometry: true
+  plot_gps_fixes: true
+  plot_line_width_scale: 1.0
+  plot_local_ekf: false
+  run_directory_topic: /outdoor_waypoint_nav/experiment_logger/run_directory
+  save_plot_data: false
+  show_plot: false
+  show_summary_panel: true
+  show_title: true
+  shutdown_after_report: true
+  start_on_waypoint_index_zero: true
+  start_topic: ''
+  waypoint_file: /waypoint_files/points_3D.txt
+robot_description: "<?xml version=\"1.0\" ?>\n<!-- ===================================================================================\
+  \ -->\n<!-- |    This document was autogenerated by xacro from /opt/ros/noetic/share/warthog_description/urdf/warthog.urdf.xacro\
+  \ | -->\n<!-- |    EDITING THIS FILE BY HAND IS NOT RECOMMENDED                \
+  \                 | -->\n<!-- ===================================================================================\
+  \ -->\n<robot name=\"warthog\">\n  <material name=\"dark_grey\">\n    <color rgba=\"\
+  0.2 0.2 0.2 1.0\"/>\n  </material>\n  <material name=\"light_grey\">\n    <color\
+  \ rgba=\"0.4 0.4 0.4 1.0\"/>\n  </material>\n  <material name=\"yellow\">\n    <color\
+  \ rgba=\"0.95 0.816 0.082 1.0\"/>\n  </material>\n  <material name=\"black\">\n\
+  \    <color rgba=\"0.15 0.15 0.15 1.0\"/>\n  </material>\n  <material name=\"white\"\
+  >\n    <color rgba=\"0.9 0.9 0.9 1.0\"/>\n  </material>\n  <material name=\"red\"\
+  >\n    <color rgba=\"0.9 0.0 0.0 1.0\"/>\n  </material>\n  <link name=\"front_left_wheel_link\"\
+  >\n    <inertial>\n      <origin rpy=\"0 0 0\" xyz=\"0 0 0\"/>\n      <mass value=\"\
+  15\"/>\n      <inertia ixx=\"0.41562499999999997\" ixy=\"0\" ixz=\"0\" iyy=\"0.6749999999999999\"\
+  \ iyz=\"0\" izz=\"0.41562499999999997\"/>\n    </inertial>\n    <visual>\n     \
+  \ <origin rpy=\"0 0 1.5707963267948966\" xyz=\"0 0 0\"/>\n      <geometry>\n   \
+  \     <mesh filename=\"package://warthog_description/meshes/wheel.stl\"/>\n    \
+  \  </geometry>\n      <material name=\"dark_grey\"/>\n    </visual>\n    <collision>\n\
+  \      <origin rpy=\"1.5707963267948966 0 0\" xyz=\"0 0 0\"/>\n      <geometry>\n\
+  \        <cylinder length=\"0.25\" radius=\"0.3\"/>\n      </geometry>\n    </collision>\n\
+  \  </link>\n  <joint name=\"front_left_wheel_joint\" type=\"continuous\">\n    <parent\
+  \ link=\"left_diff_unit_link\"/>\n    <child link=\"front_left_wheel_link\"/>\n\
+  \    <origin rpy=\"0 0 0\" xyz=\"0.457367 0.0 -0.012977\"/>\n    <axis xyz=\"0 1\
+  \ 0\"/>\n  </joint>\n  <gazebo reference=\"front_left_wheel_link\">\n    <selfCollide>false</selfCollide>\n\
+  \    <mu1>0.5</mu1>\n    <mu2>0.5</mu2>\n    <kp value=\"10000000.0\"/>\n    <kd\
+  \ value=\"1.0\"/>\n    <fdir1 value=\"1 0 0\"/>\n    <material>Gazebo/DarkGrey</material>\n\
+  \  </gazebo>\n  <transmission name=\"front_left_wheel_trans\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"front_left_wheel_joint\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"front_left_actuator\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \  <link name=\"front_right_wheel_link\">\n    <inertial>\n      <origin rpy=\"\
+  0 0 0\" xyz=\"0 0 0\"/>\n      <mass value=\"15\"/>\n      <inertia ixx=\"0.41562499999999997\"\
+  \ ixy=\"0\" ixz=\"0\" iyy=\"0.6749999999999999\" iyz=\"0\" izz=\"0.41562499999999997\"\
+  />\n    </inertial>\n    <visual>\n      <origin rpy=\"0 0 1.5707963267948966\"\
+  \ xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/wheel.stl\"\
+  />\n      </geometry>\n      <material name=\"dark_grey\"/>\n    </visual>\n   \
+  \ <collision>\n      <origin rpy=\"1.5707963267948966 0 0\" xyz=\"0 0 0\"/>\n  \
+  \    <geometry>\n        <cylinder length=\"0.25\" radius=\"0.3\"/>\n      </geometry>\n\
+  \    </collision>\n  </link>\n  <joint name=\"front_right_wheel_joint\" type=\"\
+  continuous\">\n    <parent link=\"right_diff_unit_link\"/>\n    <child link=\"front_right_wheel_link\"\
+  />\n    <origin rpy=\"0 0 0\" xyz=\"0.457367 -0.0 -0.012977\"/>\n    <axis xyz=\"\
+  0 1 0\"/>\n  </joint>\n  <gazebo reference=\"front_right_wheel_link\">\n    <selfCollide>false</selfCollide>\n\
+  \    <mu1>0.5</mu1>\n    <mu2>0.5</mu2>\n    <kp value=\"10000000.0\"/>\n    <kd\
+  \ value=\"1.0\"/>\n    <fdir1 value=\"1 0 0\"/>\n    <material>Gazebo/DarkGrey</material>\n\
+  \  </gazebo>\n  <transmission name=\"front_right_wheel_trans\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"front_right_wheel_joint\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"front_right_actuator\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \  <link name=\"rear_left_wheel_link\">\n    <inertial>\n      <origin rpy=\"0 0\
+  \ 0\" xyz=\"0 0 0\"/>\n      <mass value=\"15\"/>\n      <inertia ixx=\"0.41562499999999997\"\
+  \ ixy=\"0\" ixz=\"0\" iyy=\"0.6749999999999999\" iyz=\"0\" izz=\"0.41562499999999997\"\
+  />\n    </inertial>\n    <visual>\n      <origin rpy=\"0 0 1.5707963267948966\"\
+  \ xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/wheel.stl\"\
+  />\n      </geometry>\n      <material name=\"dark_grey\"/>\n    </visual>\n   \
+  \ <collision>\n      <origin rpy=\"1.5707963267948966 0 0\" xyz=\"0 0 0\"/>\n  \
+  \    <geometry>\n        <cylinder length=\"0.25\" radius=\"0.3\"/>\n      </geometry>\n\
+  \    </collision>\n  </link>\n  <joint name=\"rear_left_wheel_joint\" type=\"continuous\"\
+  >\n    <parent link=\"left_diff_unit_link\"/>\n    <child link=\"rear_left_wheel_link\"\
+  />\n    <origin rpy=\"0 0 0\" xyz=\"-0.457367 0.0 -0.012977\"/>\n    <axis xyz=\"\
+  0 1 0\"/>\n  </joint>\n  <gazebo reference=\"rear_left_wheel_link\">\n    <selfCollide>false</selfCollide>\n\
+  \    <mu1>0.5</mu1>\n    <mu2>0.5</mu2>\n    <kp value=\"10000000.0\"/>\n    <kd\
+  \ value=\"1.0\"/>\n    <fdir1 value=\"1 0 0\"/>\n    <material>Gazebo/DarkGrey</material>\n\
+  \  </gazebo>\n  <transmission name=\"rear_left_wheel_trans\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"rear_left_wheel_joint\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"rear_left_actuator\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \  <link name=\"rear_right_wheel_link\">\n    <inertial>\n      <origin rpy=\"0\
+  \ 0 0\" xyz=\"0 0 0\"/>\n      <mass value=\"15\"/>\n      <inertia ixx=\"0.41562499999999997\"\
+  \ ixy=\"0\" ixz=\"0\" iyy=\"0.6749999999999999\" iyz=\"0\" izz=\"0.41562499999999997\"\
+  />\n    </inertial>\n    <visual>\n      <origin rpy=\"0 0 1.5707963267948966\"\
+  \ xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/wheel.stl\"\
+  />\n      </geometry>\n      <material name=\"dark_grey\"/>\n    </visual>\n   \
+  \ <collision>\n      <origin rpy=\"1.5707963267948966 0 0\" xyz=\"0 0 0\"/>\n  \
+  \    <geometry>\n        <cylinder length=\"0.25\" radius=\"0.3\"/>\n      </geometry>\n\
+  \    </collision>\n  </link>\n  <joint name=\"rear_right_wheel_joint\" type=\"continuous\"\
+  >\n    <parent link=\"right_diff_unit_link\"/>\n    <child link=\"rear_right_wheel_link\"\
+  />\n    <origin rpy=\"0 0 0\" xyz=\"-0.457367 -0.0 -0.012977\"/>\n    <axis xyz=\"\
+  0 1 0\"/>\n  </joint>\n  <gazebo reference=\"rear_right_wheel_link\">\n    <selfCollide>false</selfCollide>\n\
+  \    <mu1>0.5</mu1>\n    <mu2>0.5</mu2>\n    <kp value=\"10000000.0\"/>\n    <kd\
+  \ value=\"1.0\"/>\n    <fdir1 value=\"1 0 0\"/>\n    <material>Gazebo/DarkGrey</material>\n\
+  \  </gazebo>\n  <transmission name=\"rear_right_wheel_trans\">\n    <type>transmission_interface/SimpleTransmission</type>\n\
+  \    <joint name=\"rear_right_wheel_joint\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \    </joint>\n    <actuator name=\"rear_right_actuator\">\n      <hardwareInterface>hardware_interface/VelocityJointInterface</hardwareInterface>\n\
+  \      <mechanicalReduction>1</mechanicalReduction>\n    </actuator>\n  </transmission>\n\
+  \  <link name=\"left_diff_unit_link\">\n    <inertial>\n      <origin rpy=\"0 0\
+  \ 0\" xyz=\"0 -0.05 0.197\"/>\n      <mass value=\"50\"/>\n      <inertia ixx=\"\
+  1.980416666666667\" ixy=\"0\" ixz=\"0\" iyy=\"9.135416666666668\" iyz=\"0\" izz=\"\
+  9.135416666666668\"/>\n    </inertial>\n    <visual>\n      <origin rpy=\"0 0 1.5707963267948966\"\
+  \ xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/rocker.stl\"\
+  />\n      </geometry>\n      <material name=\"black\">\n        <color rgba=\"0.15\
+  \ 0.15 0.15 1.0\"/>\n      </material>\n    </visual>\n    <visual>\n      <origin\
+  \ rpy=\"0 0 1.5707963267948966\" xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh\
+  \ filename=\"package://warthog_description/meshes/fenders.stl\"/>\n      </geometry>\n\
+  \      <material name=\"yellow\">\n        <color rgba=\"0.95 0.816 0.082 1.0\"\
+  />\n      </material>\n    </visual>\n    <collision>\n      <origin rpy=\"0 0 1.5707963267948966\"\
+  \ xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/fenders-collision.stl\"\
+  />\n      </geometry>\n    </collision>\n    <collision>\n      <origin rpy=\"0\
+  \ 0 1.5707963267948966\" xyz=\"0.0 -0.02 0.52\"/>\n      <geometry>\n        <box\
+  \ size=\"0.28 0.95 0.024\"/>\n      </geometry>\n    </collision>\n  </link>\n \
+  \ <joint name=\"left_diff_unit_joint\" type=\"revolute\">\n    <limit effort=\"\
+  100\" lower=\"-0.4\" upper=\"0.4\" velocity=\"1\"/>\n    <parent link=\"chassis_link\"\
+  />\n    <child link=\"left_diff_unit_link\"/>\n    <origin rpy=\"0 0 0\" xyz=\"\
+  0.0 0.56821 0.0\"/>\n    <axis xyz=\"0 1 0\"/>\n    <dynamics damping=\"100\" friction=\"\
+  0.5\"/>\n  </joint>\n  <link name=\"left_diff_unit_buttons_link\">\n    <visual>\n\
+  \      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/buttons.stl\"\
+  />\n      </geometry>\n      <material name=\"red\">\n        <color rgba=\"0.9\
+  \ 0.0 0.0 1.0\"/>\n      </material>\n    </visual>\n    <collision>\n      <origin\
+  \ rpy=\"0 0 0\" xyz=\"0.0395 0.4315 0.520\"/>\n      <geometry>\n        <cylinder\
+  \ length=\"0.014\" radius=\"0.0205\"/>\n        <material name=\"red\">\n      \
+  \    <color rgba=\"0.9 0.0 0.0 1.0\"/>\n        </material>\n      </geometry>\n\
+  \    </collision>\n    <collision>\n      <origin rpy=\"0 0 0\" xyz=\"0.0395 -0.4315\
+  \ 0.520\"/>\n      <geometry>\n        <cylinder length=\"0.014\" radius=\"0.0205\"\
+  />\n        <material name=\"red\">\n          <color rgba=\"0.9 0.0 0.0 1.0\"/>\n\
+  \        </material>\n      </geometry>\n    </collision>\n  </link>\n  <joint name=\"\
+  left_diff_unit_buttons\" type=\"fixed\">\n    <origin rpy=\"0 0 1.5707963267948966\"\
+  \ xyz=\"0 0 0\"/>\n    <parent link=\"left_diff_unit_link\"/>\n    <child link=\"\
+  left_diff_unit_buttons_link\"/>\n  </joint>\n  <!-- Wi-Fi and Controller Antenna\
+  \ -->\n  <link name=\"left_diff_unit_antenna_link\">\n    <visual>\n      <material\
+  \ name=\"light_grey\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/antenna_left.stl\"\
+  />\n      </geometry>\n    </visual>\n    <collision>\n      <origin rpy=\"0 0 0\"\
+  \ xyz=\"-0.096 0.431 0.6635\"/>\n      <geometry>\n        <cylinder length=\"0.301\"\
+  \ radius=\"0.01697\"/>\n      </geometry>\n      <material name=\"light_grey\"/>\n\
+  \    </collision>\n  </link>\n  <joint name=\"left_diff_unit_antenna_joint\" type=\"\
+  fixed\">\n    <origin rpy=\"0 0 1.5707963267948966\" xyz=\"0 0 0\"/>\n    <parent\
+  \ link=\"left_diff_unit_link\"/>\n    <child link=\"left_diff_unit_antenna_link\"\
+  />\n  </joint>\n  <link name=\"left_diff_unit_headlight_link\">\n    <visual>\n\
+  \      <origin rpy=\"0 0 0\" xyz=\"0 -0.029 0\"/>\n      <geometry>\n        <mesh\
+  \ filename=\"package://warthog_description/meshes/light.stl\"/>\n      </geometry>\n\
+  \      <material name=\"white\">\n        <color rgba=\"0.9 0.9 0.9 1.0\"/>\n  \
+  \    </material>\n    </visual>\n    <collision>\n      <origin rpy=\"0 0 0\" xyz=\"\
+  0 -0.022 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/light-collision.stl\"\
+  />\n      </geometry>\n      <material name=\"white\">\n        <color rgba=\"0.9\
+  \ 0.9 0.9 1.0\"/>\n      </material>\n    </collision>\n  </link>\n  <joint name=\"\
+  left_diff_unit_headlight_joint\" type=\"fixed\">\n    <parent link=\"left_diff_unit_link\"\
+  />\n    <child link=\"left_diff_unit_headlight_link\"/>\n    <origin rpy=\"0 0 0\"\
+  \ xyz=\"0 0 0\"/>\n  </joint>\n  <gazebo reference=\"left_diff_unit_headlight_link\"\
+  >\n    <visual>\n      <material>\n        <ambient>0.9 0.9 0.9 1</ambient>\n  \
+  \      <diffuse>0.9 0.9 0.9 1</diffuse>\n        <specular>0.9 0.9 0.9 1</specular>\n\
+  \        <emissive>0.9 0.9 0.9 1</emissive>\n      </material>\n    </visual>\n\
+  \  </gazebo>\n  <link name=\"left_diff_unit_taillight_link\">\n    <visual>\n  \
+  \    <origin rpy=\"0 0 3.141592653589793\" xyz=\"0 -0.029 0\"/>\n      <geometry>\n\
+  \        <mesh filename=\"package://warthog_description/meshes/light.stl\"/>\n \
+  \     </geometry>\n      <material name=\"red\">\n        <color rgba=\"0.9 0.0\
+  \ 0.0 1.0\"/>\n      </material>\n    </visual>\n    <collision>\n      <origin\
+  \ rpy=\"0 0 3.141592653589793\" xyz=\"0 -0.022 0\"/>\n      <geometry>\n       \
+  \ <mesh filename=\"package://warthog_description/meshes/light-collision.stl\"/>\n\
+  \      </geometry>\n      <material name=\"red\">\n        <color rgba=\"0.9 0.0\
+  \ 0.0 1.0\"/>\n      </material>\n    </collision>\n  </link>\n  <joint name=\"\
+  left_diff_unit_taillight_joint\" type=\"fixed\">\n    <parent link=\"left_diff_unit_link\"\
+  />\n    <child link=\"left_diff_unit_taillight_link\"/>\n    <origin rpy=\"0 0 0\"\
+  \ xyz=\"0 0 0\"/>\n  </joint>\n  <gazebo reference=\"left_diff_unit_taillight_link\"\
+  >\n    <visual>\n      <material>\n        <ambient>0.9 0 0 1</ambient>\n      \
+  \  <diffuse>0.9 0 0 1</diffuse>\n        <specular>0.9 0 0 1</specular>\n      \
+  \  <emissive>0.9 0 0 1</emissive>\n      </material>\n    </visual>\n  </gazebo>\n\
+  \  <gazebo reference=\"left_diff_unit_link\">\n    <selfCollide>false</selfCollide>\n\
+  \    <visual>\n      <material>\n        <ambient>0.95 0.816 0.082 1.0</ambient>\n\
+  \        <diffuse>0.95 0.816 0.082 1.0</diffuse>\n        <specular>0.1 0.1 0.1\
+  \ 1</specular>\n        <emissive>0 0 0 0</emissive>\n      </material>\n    </visual>\n\
+  \  </gazebo>\n  <link name=\"right_diff_unit_link\">\n    <inertial>\n      <origin\
+  \ rpy=\"0 0 0\" xyz=\"0 0.05 0.197\"/>\n      <mass value=\"50\"/>\n      <inertia\
+  \ ixx=\"1.980416666666667\" ixy=\"0\" ixz=\"0\" iyy=\"9.135416666666668\" iyz=\"\
+  0\" izz=\"9.135416666666668\"/>\n    </inertial>\n    <visual>\n      <origin rpy=\"\
+  0 0 -1.5707963267948966\" xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh filename=\"\
+  package://warthog_description/meshes/rocker.stl\"/>\n      </geometry>\n      <material\
+  \ name=\"black\">\n        <color rgba=\"0.15 0.15 0.15 1.0\"/>\n      </material>\n\
+  \    </visual>\n    <visual>\n      <origin rpy=\"0 0 -1.5707963267948966\" xyz=\"\
+  0 0 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/fenders.stl\"\
+  />\n      </geometry>\n      <material name=\"yellow\">\n        <color rgba=\"\
+  0.95 0.816 0.082 1.0\"/>\n      </material>\n    </visual>\n    <collision>\n  \
+  \    <origin rpy=\"0 0 -1.5707963267948966\" xyz=\"0 0 0\"/>\n      <geometry>\n\
+  \        <mesh filename=\"package://warthog_description/meshes/fenders-collision.stl\"\
+  />\n      </geometry>\n    </collision>\n    <collision>\n      <origin rpy=\"0\
+  \ 0 -1.5707963267948966\" xyz=\"0.0 0.02 0.52\"/>\n      <geometry>\n        <box\
+  \ size=\"0.28 0.95 0.024\"/>\n      </geometry>\n    </collision>\n  </link>\n \
+  \ <joint name=\"right_diff_unit_joint\" type=\"revolute\">\n    <limit effort=\"\
+  100\" lower=\"-0.4\" upper=\"0.4\" velocity=\"1\"/>\n    <parent link=\"chassis_link\"\
+  />\n    <child link=\"right_diff_unit_link\"/>\n    <origin rpy=\"0 0 0\" xyz=\"\
+  0.0 -0.56821 0.0\"/>\n    <axis xyz=\"0 1 0\"/>\n    <dynamics damping=\"100\" friction=\"\
+  0.5\"/>\n  </joint>\n  <link name=\"right_diff_unit_buttons_link\">\n    <visual>\n\
+  \      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/buttons.stl\"\
+  />\n      </geometry>\n      <material name=\"red\">\n        <color rgba=\"0.9\
+  \ 0.0 0.0 1.0\"/>\n      </material>\n    </visual>\n    <collision>\n      <origin\
+  \ rpy=\"0 0 0\" xyz=\"0.0395 0.4315 0.520\"/>\n      <geometry>\n        <cylinder\
+  \ length=\"0.014\" radius=\"0.0205\"/>\n        <material name=\"red\">\n      \
+  \    <color rgba=\"0.9 0.0 0.0 1.0\"/>\n        </material>\n      </geometry>\n\
+  \    </collision>\n    <collision>\n      <origin rpy=\"0 0 0\" xyz=\"0.0395 -0.4315\
+  \ 0.520\"/>\n      <geometry>\n        <cylinder length=\"0.014\" radius=\"0.0205\"\
+  />\n        <material name=\"red\">\n          <color rgba=\"0.9 0.0 0.0 1.0\"/>\n\
+  \        </material>\n      </geometry>\n    </collision>\n  </link>\n  <joint name=\"\
+  right_diff_unit_buttons\" type=\"fixed\">\n    <origin rpy=\"0 0 -1.5707963267948966\"\
+  \ xyz=\"0 0 0\"/>\n    <parent link=\"right_diff_unit_link\"/>\n    <child link=\"\
+  right_diff_unit_buttons_link\"/>\n  </joint>\n  <!-- Wi-Fi and Controller Antenna\
+  \ -->\n  <link name=\"right_diff_unit_antenna_link\">\n    <visual>\n      <material\
+  \ name=\"light_grey\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/antenna_right.stl\"\
+  />\n      </geometry>\n    </visual>\n    <collision>\n      <origin rpy=\"0 0 0\"\
+  \ xyz=\"-0.096 -0.431 0.6635\"/>\n      <geometry>\n        <cylinder length=\"\
+  0.301\" radius=\"0.01697\"/>\n      </geometry>\n      <material name=\"light_grey\"\
+  />\n    </collision>\n  </link>\n  <joint name=\"right_diff_unit_antenna_joint\"\
+  \ type=\"fixed\">\n    <origin rpy=\"0 0 -1.5707963267948966\" xyz=\"0 0 0\"/>\n\
+  \    <parent link=\"right_diff_unit_link\"/>\n    <child link=\"right_diff_unit_antenna_link\"\
+  />\n  </joint>\n  <link name=\"right_diff_unit_estop_antenna_link\">\n    <visual>\n\
+  \      <material name=\"light_grey\"/>\n      <geometry>\n        <mesh filename=\"\
+  package://warthog_description/meshes/antenna_estop.stl\"/>\n      </geometry>\n\
+  \    </visual>\n    <collision>\n      <material name=\"light_grey\"/>\n      <origin\
+  \ rpy=\"0 0 0\" xyz=\"-0.096 0.4315 0.572\"/>\n      <geometry>\n        <cylinder\
+  \ length=\"0.118\" radius=\"0.0103\"/>\n      </geometry>\n    </collision>\n  </link>\n\
+  \  <joint name=\"right_diff_unit_estop_antenna_joint\" type=\"fixed\">\n    <origin\
+  \ rpy=\"0 0 -1.5707963267948966\" xyz=\"0 0 0\"/>\n    <parent link=\"right_diff_unit_link\"\
+  />\n    <child link=\"right_diff_unit_estop_antenna_link\"/>\n  </joint>\n  <link\
+  \ name=\"right_diff_unit_headlight_link\">\n    <visual>\n      <origin rpy=\"0\
+  \ 0 0\" xyz=\"0 0.029 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/light.stl\"\
+  />\n      </geometry>\n      <material name=\"white\">\n        <color rgba=\"0.9\
+  \ 0.9 0.9 1.0\"/>\n      </material>\n    </visual>\n    <collision>\n      <origin\
+  \ rpy=\"0 0 0\" xyz=\"0 0.022 0\"/>\n      <geometry>\n        <mesh filename=\"\
+  package://warthog_description/meshes/light-collision.stl\"/>\n      </geometry>\n\
+  \      <material name=\"white\">\n        <color rgba=\"0.9 0.9 0.9 1.0\"/>\n  \
+  \    </material>\n    </collision>\n  </link>\n  <joint name=\"right_diff_unit_headlight_joint\"\
+  \ type=\"fixed\">\n    <parent link=\"right_diff_unit_link\"/>\n    <child link=\"\
+  right_diff_unit_headlight_link\"/>\n    <origin rpy=\"0 0 0\" xyz=\"0 0 0\"/>\n\
+  \  </joint>\n  <gazebo reference=\"right_diff_unit_headlight_link\">\n    <visual>\n\
+  \      <material>\n        <ambient>0.9 0.9 0.9 1</ambient>\n        <diffuse>0.9\
+  \ 0.9 0.9 1</diffuse>\n        <specular>0.9 0.9 0.9 1</specular>\n        <emissive>0.9\
+  \ 0.9 0.9 1</emissive>\n      </material>\n    </visual>\n  </gazebo>\n  <link name=\"\
+  right_diff_unit_taillight_link\">\n    <visual>\n      <origin rpy=\"0 0 -3.141592653589793\"\
+  \ xyz=\"0 0.029 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/light.stl\"\
+  />\n      </geometry>\n      <material name=\"red\">\n        <color rgba=\"0.9\
+  \ 0.0 0.0 1.0\"/>\n      </material>\n    </visual>\n    <collision>\n      <origin\
+  \ rpy=\"0 0 -3.141592653589793\" xyz=\"0 0.022 0\"/>\n      <geometry>\n       \
+  \ <mesh filename=\"package://warthog_description/meshes/light-collision.stl\"/>\n\
+  \      </geometry>\n      <material name=\"red\">\n        <color rgba=\"0.9 0.0\
+  \ 0.0 1.0\"/>\n      </material>\n    </collision>\n  </link>\n  <joint name=\"\
+  right_diff_unit_taillight_joint\" type=\"fixed\">\n    <parent link=\"right_diff_unit_link\"\
+  />\n    <child link=\"right_diff_unit_taillight_link\"/>\n    <origin rpy=\"0 0\
+  \ 0\" xyz=\"0 0 0\"/>\n  </joint>\n  <gazebo reference=\"right_diff_unit_taillight_link\"\
+  >\n    <visual>\n      <material>\n        <ambient>0.9 0 0 1</ambient>\n      \
+  \  <diffuse>0.9 0 0 1</diffuse>\n        <specular>0.9 0 0 1</specular>\n      \
+  \  <emissive>0.9 0 0 1</emissive>\n      </material>\n    </visual>\n  </gazebo>\n\
+  \  <gazebo reference=\"right_diff_unit_link\">\n    <selfCollide>false</selfCollide>\n\
+  \    <visual>\n      <material>\n        <ambient>0.95 0.816 0.082 1.0</ambient>\n\
+  \        <diffuse>0.95 0.816 0.082 1.0</diffuse>\n        <specular>0.1 0.1 0.1\
+  \ 1</specular>\n        <emissive>0 0 0 0</emissive>\n      </material>\n    </visual>\n\
+  \  </gazebo>\n  <link name=\"base_link\"/>\n  <joint name=\"base_link_joint\" type=\"\
+  fixed\">\n    <origin rpy=\"0 0 0\" xyz=\"0 0 0.025\"/>\n    <parent link=\"base_link\"\
+  />\n    <child link=\"chassis_link\"/>\n  </joint>\n  <link name=\"chassis_link\"\
+  >\n    <inertial>\n      <origin rpy=\"0 0 0\" xyz=\"0 0 0\"/>\n      <mass value=\"\
+  100\"/>\n      <inertia ixx=\"4.833333333333333\" ixy=\"0\" ixz=\"0\" iyy=\"15.937500000000002\"\
+  \ iyz=\"0\" izz=\"15.937500000000002\"/>\n    </inertial>\n    <visual>\n      <origin\
+  \ rpy=\"0 0 0\" xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/chassis.stl\"\
+  />\n      </geometry>\n      <material name=\"black\">\n        <color rgba=\"0.15\
+  \ 0.15 0.15 1.0\"/>\n      </material>\n    </visual>\n    <visual>\n      <origin\
+  \ rpy=\"0 0 0\" xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/e-stop.stl\"\
+  />\n      </geometry>\n      <material name=\"red\">\n        <color rgba=\"0.9\
+  \ 0.0 0.0 1.0\"/>\n      </material>\n    </visual>\n    <collision>\n      <origin\
+  \ rpy=\"0 0 0\" xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/chassis-collision.stl\"\
+  />\n      </geometry>\n    </collision>\n  </link>\n  <link name=\"top_chassis_link\"\
+  />\n  <joint name=\"top_link_joint\" type=\"fixed\">\n    <origin rpy=\"0 0 0\"\
+  \ xyz=\"0 0 0.27218\"/>\n    <parent link=\"chassis_link\"/>\n    <child link=\"\
+  top_chassis_link\"/>\n  </joint>\n  <!-- This link is purely to complete the visual\
+  \ look -->\n  <link name=\"diff_link\">\n    <visual>\n      <origin rpy=\"0 0 0\"\
+  \ xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh filename=\"package://warthog_description/meshes/diff-link.stl\"\
+  />\n      </geometry>\n      <material name=\"light_grey\"/>\n    </visual>\n  \
+  \  <visual>\n      <origin rpy=\"0 0 0\" xyz=\"0 0 0\"/>\n      <geometry>\n   \
+  \     <mesh filename=\"package://warthog_description/meshes/susp-link.stl\"/>\n\
+  \      </geometry>\n      <material name=\"light_grey\"/>\n    </visual>\n    <visual>\n\
+  \      <origin rpy=\"0 0 0\" xyz=\"0 0 0\"/>\n      <geometry>\n        <mesh filename=\"\
+  package://warthog_description/meshes/susp-link.stl\"/>\n      </geometry>\n    \
+  \  <material name=\"light_grey\"/>\n    </visual>\n  </link>\n  <joint name=\"diff_link_joint\"\
+  \ type=\"fixed\">\n    <parent link=\"chassis_link\"/>\n    <child link=\"diff_link\"\
+  />\n    <origin rpy=\"0 0 0\" xyz=\"-0.5826 0 0.24979\"/>\n  </joint>\n  <link name=\"\
+  imu_link\"/>\n  <joint name=\"imu_link_joint\" type=\"fixed\">\n    <origin rpy=\"\
+  0 0 0\" xyz=\"0 0 0\"/>\n    <parent link=\"chassis_link\"/>\n    <child link=\"\
+  imu_link\"/>\n  </joint>\n  <gazebo>\n    <plugin filename=\"libgazebo_ros_control.so\"\
+  \ name=\"gazebo_ros_control\">\n      <legacyModeNS>true</legacyModeNS>\n    </plugin>\n\
+  \  </gazebo>\n  <gazebo>\n    <plugin filename=\"libwarthog_suspension_plugin.so\"\
+  \ name=\"warthog_suspension_plugin\">\n      <suspension_k>10000</suspension_k>\n\
+  \      <suspension_b>500</suspension_b>\n    </plugin>\n  </gazebo>\n  <gazebo>\n\
+  \    <plugin filename=\"libhector_gazebo_ros_imu.so\" name=\"imu_controller\">\n\
+  \      <updateRate>50.0</updateRate>\n      <bodyName>imu_link</bodyName>\n    \
+  \  <topicName>imu/data</topicName>\n      <accelDrift>0.005 0.005 0.005</accelDrift>\n\
+  \      <accelGaussianNoise>0.005 0.005 0.005</accelGaussianNoise>\n      <rateDrift>0.005\
+  \ 0.005 0.005 </rateDrift>\n      <rateGaussianNoise>0.005 0.005 0.005 </rateGaussianNoise>\n\
+  \      <headingDrift>0.005</headingDrift>\n      <headingGaussianNoise>0.005</headingGaussianNoise>\n\
+  \    </plugin>\n  </gazebo>\n  <gazebo>\n    <plugin filename=\"libhector_gazebo_ros_gps.so\"\
+  \ name=\"gps_controller\">\n      <updateRate>20</updateRate>\n      <bodyName>base_link</bodyName>\n\
+  \      <frameId>base_link</frameId>\n      <topicName>/navsat/fix</topicName>\n\
+  \      <velocityTopicName>/navsat/vel</velocityTopicName>\n      <referenceLatitude>49.9</referenceLatitude>\n\
+  \      <referenceLongitude>8.9</referenceLongitude>\n      <referenceHeading>90</referenceHeading>\n\
+  \      <referenceAltitude>0</referenceAltitude>\n      <drift>0.0001 0.0001 0.0001</drift>\n\
+  \    </plugin>\n  </gazebo>\n  <gazebo reference=\"base_link\">\n    <turnGravityOff>false</turnGravityOff>\n\
+  \  </gazebo>\n  <gazebo reference=\"chassis_link\">\n    <material>Gazebo/Black</material>\n\
+  \  </gazebo>\n  <gazebo reference=\"diff_link\">\n    <material>Gazebo/Grey</material>\n\
+  \  </gazebo>\n  <gazebo reference=\"bulkhead_link\">\n    <material>Gazebo/Black</material>\n\
+  \  </gazebo>\n  <gazebo reference=\"arm_mount_link\">\n    <material>Gazebo/Grey</material>\n\
+  \  </gazebo>\n  <!--\n    As you add to this URDF, please be aware that both the\
+  \ robot and\n    simulation include it. You must retain compatibility with all of\n\
+  \    the following launch files:\n\n    warthog_viz/launch/view_model.launch\n \
+  \   warthog_gazebo/launch/warthog_world.launch\n    warthog_base/launch/base.launch\n\
+  \  -->\n  <!-- This file is a placeholder which is included by default from\n  \
+  \     warthog.urdf.xacro. If a robot is being customized and requires\n       additional\
+  \ URDF, set the WARTHOG_URDF_EXTRAS environment variable\n       to the full path\
+  \ of the file you would like included. -->\n  <!-- This file is a placeholder which\
+  \ is included by default from\n       warthog.urdf.xacro. If a robot is being customized\
+  \ and requires\n       additional URDF, set the WARTHOG_URDF_EXTRAS environment\
+  \ variable\n       to the full path of the file you would like included. -->\n</robot>\n\
+  \n"
+rosdistro: 'noetic
+
+  '
+roslaunch:
+  uris:
+    host_192_168_166_207__32781: http://192.168.166.207:32781/
+    host_192_168_166_207__34097: http://192.168.166.207:34097/
+    host_192_168_166_207__36565: http://192.168.166.207:36565/
+    host_192_168_166_207__36709: http://192.168.166.207:36709/
+    host_192_168_166_207__36915: http://192.168.166.207:36915/
+    host_192_168_166_207__40131: http://192.168.166.207:40131/
+    host_192_168_166_207__40451: http://192.168.166.207:40451/
+    host_192_168_166_207__41601: http://192.168.166.207:41601/
+    host_192_168_166_207__42649: http://192.168.166.207:42649/
+    host_192_168_166_207__43955: http://192.168.166.207:43955/
+    host_cpr_w200_0072__39949: http://cpr-w200-0072:39949/
+rosversion: '1.17.4
+
+  '
+rslidar_sdk_node:
+  config_path: /home/cuong/warthog/src/lidar_pkg/launch/../config/config.yaml
+run_id: 3f062260-040e-11f2-8d23-21d12e2e0b60
+run_recorder_3d:
+  cloud_topic: /rslidar_points
+  extra_topics: ''
+  lidar_hz: 2.0
+  min_free_gb: 10
+  output_dir: ''
+  split_minutes: 5
+sevcon_traction_node:
+  baudrate: 1M
+  can_device: can0
+  diagnostic_period: 0.1
+  heartbeat_error_delay: 0.5
+  left:
+    motor_speed_scale: 24.0
+  left_motor_node_id: 1
+  node_id: 64
+  right:
+    motor_speed_scale: 24.0
+  right_motor_node_id: 2
+twist_marker_server:
+  marker_size_scale: 2
+twist_mux:
+  locks: []
+  topics:
+  - name: rc
+    priority: 10
+    timeout: 0.5
+    topic: rc_teleop/cmd_vel
+  - name: joy
+    priority: 8
+    timeout: 0.5
+    topic: joy_teleop/cmd_vel
+  - name: interactive_marker
+    priority: 6
+    timeout: 0.5
+    topic: twist_marker_server/cmd_vel
+  - name: other
+    priority: 1
+    timeout: 0.5
+    topic: cmd_vel
+use_sim_time: false
+warthog_joint_publisher:
+  publish_rate: 50
+  type: joint_state_controller/JointStateController
+warthog_node:
+  offboard_stop_control: false
+warthog_velocity_controller:
+  angular:
+    z:
+      has_acceleration_limits: true
+      has_velocity_limits: true
+      max_acceleration: 40.0
+      max_velocity: 4.0
+  cmd_vel_timeout: 0.25
+  enable_odom_tf: false
+  left_wheel:
+  - front_left_wheel_joint
+  - rear_left_wheel_joint
+  left_wheel_radius_multiplier: 1.0
+  linear:
+    x:
+      has_acceleration_limits: true
+      has_velocity_limits: true
+      max_acceleration: 50.0
+      max_velocity: 5.0
+  pose_covariance_diagonal:
+  - 0.001
+  - 0.001
+  - 1000000.0
+  - 1000000.0
+  - 1000000.0
+  - 0.03
+  publish_cmd: true
+  publish_rate: 50.0
+  right_wheel:
+  - front_right_wheel_joint
+  - rear_right_wheel_joint
+  right_wheel_radius_multiplier: 1.0
+  twist_covariance_diagonal:
+  - 0.001
+  - 0.001
+  - 0.001
+  - 1000000.0
+  - 1000000.0
+  - 0.03
+  type: diff_drive_controller/DiffDriveController
+  velocity_rolling_window_size: 2
+  wheel_radius_multiplier: 1.0
+  wheel_separation: 1.5
+  wheel_separation_multiplier: 1.125

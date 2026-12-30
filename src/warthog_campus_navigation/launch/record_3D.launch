@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- Ghi dữ liệu một lần chạy để phân tích sau. final_3D.launch tự gọi file này;
+     chạy riêng khi flow đã bật sẵn: roslaunch warthog_campus_navigation record_3D.launch -->
+<launch>
+  <!-- Trống: outdoor_waypoint_nav/results/3D -->
+  <arg name="output_dir" default=""/>
+  <arg name="cloud_topic" default="/rslidar_points"/>
+  <!-- Số vòng quét LiDAR thô lưu mỗi giây: 0 = không lưu, từ 10 = lưu hết (rất nặng). -->
+  <arg name="lidar_hz" default="2.0"/>
+  <arg name="split_minutes" default="5"/>
+  <!-- Ngừng ghi khi ổ đĩa còn ít hơn mức này (GB). -->
+  <arg name="min_free_gb" default="10"/>
+  <!-- Topic ghi thêm, cách nhau bằng dấu cách. -->
+  <arg name="extra_topics" default=""/>
+  <node pkg="warthog_campus_navigation" type="run_recorder_3d.py" name="run_recorder_3d" output="screen">
+    <param name="output_dir" value="$(arg output_dir)" type="str"/>
+    <param name="cloud_topic" value="$(arg cloud_topic)"/>
+    <param name="lidar_hz" value="$(arg lidar_hz)"/>
+    <param name="split_minutes" value="$(arg split_minutes)"/>
+    <param name="min_free_gb" value="$(arg min_free_gb)"/>
+    <param name="extra_topics" value="$(arg extra_topics)" type="str"/>
+  </node>
+</launch>

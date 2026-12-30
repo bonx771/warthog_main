@@ -1,0 +1,34 @@
+# Các hướng mà thân xe che tia LiDAR, đo trên xe thật ngày 2026-12-30.
+#
+# Mỗi dòng: [góc từ, góc đến, góc chúi thấp nhất còn nhìn qua được], đơn vị độ,
+# trong frame của LiDAR (0 = trước xe, dương = bên trái, âm = chúi xuống).
+# Tia chúi hơn mức này đi vào thân xe, nên điểm nó trả về không phải vật thật:
+# ở mép vùng che, tia dội hai lần và báo điểm sâu 1,2 m dưới mặt đất, làm mặt
+# đường phía trước (góc -11..-14, cách 3-3,5 m) bị coi là vật cản.
+#
+# Mức cắt nằm giữa hai ring của RS-Helios (-36.7, -33.6, -30.7, -27.6, -24.9).
+# PHẢI đo lại khi đổi vị trí LiDAR hoặc lắp thêm thiết bị trên nắp xe: đặt xe ở
+# bãi phẳng, trống người, ring nào không thấy mặt đất ở góc nào là bị che.
+self_occlusion:
+  - [-175, -149, -35.2]
+  - [-149, -142, -32.2]
+  - [-142, -134, -29.2]
+  - [-134, -120, -26.2]
+  - [-120, -102, -29.2]
+  - [-102,  -81, -32.2]
+  - [ -81,  -63, -29.2]
+  - [ -63,  -42, -26.2]
+  - [ -42,  -34, -29.2]
+  - [ -34,  -29, -32.2]
+  - [ -29,   -9, -35.2]
+  # -9..9: nhìn thấy đất ở mọi ring.
+  - [   9,   29, -35.2]
+  - [  29,   34, -32.2]
+  - [  34,   44, -29.2]
+  - [  44,   58, -26.2]
+  - [  58,   71, -29.2]
+  - [  71,  109, -32.2]
+  - [ 109,  140, -29.2]
+  - [ 140,  147, -32.2]
+  - [ 147,  174, -35.2]
+  # 174..-175: nhìn thấy đất ở mọi ring.

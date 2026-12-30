@@ -5,6 +5,9 @@
        về move_base; hai node này không publish thẳng ra xe. -->
   <arg name="max_speed" default="0.50"/>
   <arg name="max_yaw_rate" default="0.50"/>
+  <!-- Tốc độ quay (rad/s) xe thật đạt được, không phải trần lệnh: dùng để tính
+       tốc độ vào cua và đoán chuyển động khi kiểm tra va chạm. -->
+  <arg name="arc_yaw_rate" default="0.50"/>
   <arg name="max_accel" default="0.50"/>
   <arg name="max_yaw_accel" default="1.50"/>
   <arg name="two_way_drive" default="true"/>
@@ -18,6 +21,13 @@
   <arg name="footprint_safety_margin" default="0.0"/>
   <arg name="preferred_clearance" default="0.4"/>
   <arg name="clearance_weight" default="0.5"/>
+  <!-- Đích lệch dưới mức này (độ) và quanh đường thẳng tới đích trống hơn
+       preferred_clearance: đi thẳng tới đích, xoay dần về hướng đích trong
+       direct_turn_distance (m). Có vật cản thì chọn đường như cũ. 0 = tắt. -->
+  <arg name="direct_goal_angle" default="20.0"/>
+  <arg name="direct_turn_distance" default="0.75"/>
+  <!-- Xe còn quay tiếp một lúc sau khi hết lệnh: trả lái sớm hơn chừng này (s). -->
+  <arg name="direct_turn_damping" default="0.4"/>
   <!-- Phải khớp min_distance trong rslidar_sdk/config/config.yaml (m). -->
   <arg name="lidar_min_range" default="1.2"/>
   <!-- Terrain map, odometry hoặc path cũ hơn mức này (s) thì dừng. -->
@@ -109,6 +119,9 @@
       <param name="useClearanceCost" value="true"/>
       <param name="clearanceWeight" value="$(arg clearance_weight)"/>
       <param name="preferredClearance" value="$(arg preferred_clearance)"/>
+      <param name="directGoalAngle" value="$(arg direct_goal_angle)"/>
+      <param name="directTurnDistance" value="$(arg direct_turn_distance)"/>
+      <param name="directTurnDamping" value="$(arg direct_turn_damping)"/>
       <param name="useObstacleMemory" value="true"/>
       <param name="obstacleMemoryRange" value="3.0"/>
       <param name="obstacleMemoryClearTime" value="2.0"/>
@@ -120,7 +133,7 @@
       <param name="odomTimeout" value="$(arg planner_data_timeout)"/>
       <param name="followerLookAheadDis" value="$(arg look_ahead)"/>
       <param name="followerYawRateGain" value="$(arg yaw_rate_gain)"/>
-      <param name="followerMaxYawRate" value="$(arg max_yaw_rate)"/>
+      <param name="followerMaxYawRate" value="$(eval arc_yaw_rate if arc_yaw_rate &lt; max_yaw_rate else max_yaw_rate)"/>
       <param name="followerMaxAccel" value="$(arg max_accel)"/>
       <param name="followerMaxYawAccel" value="$(arg max_yaw_accel)"/>
       <param name="followerDirDiffThre" value="$(arg heading_error_threshold)"/>
@@ -149,6 +162,7 @@
       <param name="dirDiffThre" value="$(arg heading_error_threshold)"/>
       <param name="stopDisThre" value="$(arg stop_distance)"/>
       <param name="arcAngle" value="$(arg arc_drive_angle)"/>
+      <param name="arcYawRate" value="$(arg arc_yaw_rate)"/>
       <param name="maxDecel" value="$(arg max_decel)"/>
       <param name="slowDwnDisThre" value="$(arg slow_distance)"/>
       <param name="useInclRateToSlow" value="true"/>

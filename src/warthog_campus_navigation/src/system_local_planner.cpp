@@ -1,7 +1,9 @@
 // Runs the localPlanner / pathFollower pair of system_campus_outdoor.launch
 // under move_base. The end of the global plan (map frame, moved by GNSS) is sent
 // as their way point in the odom frame, and their velocity is returned to
-// move_base. Obstacle avoidance happens only in localPlanner.
+// move_base. Obstacle avoidance happens only in localPlanner. While the goal
+// sender publishes an aim (around the corners of the route), that is sent instead
+// of the goal; whether the goal is reached never depends on it.
 #include <costmap_2d/costmap_2d_ros.h>
 #include <geometry_msgs/PointStamped.h>
 #include <geometry_msgs/TwistStamped.h>
@@ -39,6 +41,9 @@ class SystemLocalPlanner : public nav_core::BaseLocalPlanner {
     std::string goal_topic="/move_base/current_goal";nh.param("goal_topic",goal_topic,goal_topic);
     goal_sub_=root.subscribe<geometry_msgs::PoseStamped>(goal_topic,1,[this](const geometry_msgs::PoseStampedConstPtr& m) {
       std::lock_guard<std::mutex> lock(mutex_);current_goal_=*m;have_current_goal_=true;});
+    std::string aim_topic;nh.param("aim_topic",aim_topic,aim_topic);
+    if(!aim_topic.empty()) aim_sub_=root.subscribe<geometry_msgs::PointStamped>(aim_topic,1,[this](const geometry_msgs::PointStampedConstPtr& m) {
+      std::lock_guard<std::mutex> lock(mutex_);aim_.header=m->header;aim_.pose.position=m->point;aim_.pose.orientation.w=1;aim_received_=ros::Time::now();});
     // Without an active goal localPlanner must not keep heading for the last
     // one: give it the robot position, so the next goal starts from standstill.
     hold_timer_=root.createTimer(ros::Duration(0.1),[this](const ros::TimerEvent&) {
@@ -63,7 +68,8 @@ class SystemLocalPlanner : public nav_core::BaseLocalPlanner {
     geometry_msgs::PoseStamped robot,goal;
     if(!locate(&robot,&goal)) return hold("missing_transform");
     {std::lock_guard<std::mutex> lock(mutex_);active_=ros::Time::now();}
-    publishWayPoint(goal);
+    geometry_msgs::PoseStamped aim;
+    publishWayPoint(findAim(robot.header.frame_id,&aim)?aim:goal);
     geometry_msgs::Twist latest;ros::Time received;
     {std::lock_guard<std::mutex> lock(mutex_);latest=command_;received=received_;}
     if(received.isZero()||(ros::Time::now()-received).toSec()>timeout_) return hold("local_planner_silent");
@@ -113,15 +119,27 @@ class SystemLocalPlanner : public nav_core::BaseLocalPlanner {
     catch(const tf2::TransformException& e) {ROS_WARN_THROTTLE(2.0,"SystemLocalPlanner: %s",e.what());return false;}
     return std::isfinite(goal->pose.position.x)&&std::isfinite(goal->pose.position.y);
   }
+  bool findAim(const std::string& frame,geometry_msgs::PoseStamped* aim) {
+    geometry_msgs::PoseStamped source;
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      if(aim_received_.isZero()||std::abs((ros::Time::now()-aim_received_).toSec())>0.5) return false;
+      source=aim_;
+    }
+    source.header.stamp=ros::Time(0);
+    try {tf_->transform(source,*aim,frame,ros::Duration(0.05));}
+    catch(const tf2::TransformException& e) {ROS_WARN_THROTTLE(2.0,"SystemLocalPlanner: %s",e.what());return false;}
+    return std::isfinite(aim->pose.position.x)&&std::isfinite(aim->pose.position.y);
+  }
   void publishWayPoint(const geometry_msgs::PoseStamped& pose) {
     geometry_msgs::PointStamped m;m.header.frame_id=pose.header.frame_id;m.header.stamp=ros::Time::now();
     m.point=pose.pose.position;way_point_pub_.publish(m);
   }
   bool initialized_=false,have_goal_=false,have_current_goal_=false;double tolerance_=0.30,settled_tolerance_=0.45,timeout_=0.30;
   tf2_ros::Buffer* tf_=nullptr;costmap_2d::Costmap2DROS* costmap_=nullptr;
-  std::mutex mutex_;geometry_msgs::PoseStamped goal_,current_goal_;geometry_msgs::Twist command_;
-  ros::Time received_,active_,goal_changed_,moving_;std::string last_status_;
-  ros::Publisher way_point_pub_,status_pub_;ros::Subscriber command_sub_,goal_sub_;ros::Timer hold_timer_;
+  std::mutex mutex_;geometry_msgs::PoseStamped goal_,current_goal_,aim_;geometry_msgs::Twist command_;
+  ros::Time received_,active_,goal_changed_,moving_,aim_received_;std::string last_status_;
+  ros::Publisher way_point_pub_,status_pub_;ros::Subscriber command_sub_,goal_sub_,aim_sub_;ros::Timer hold_timer_;
 };
 }  // namespace warthog_campus_navigation
 PLUGINLIB_EXPORT_CLASS(warthog_campus_navigation::SystemLocalPlanner,nav_core::BaseLocalPlanner)

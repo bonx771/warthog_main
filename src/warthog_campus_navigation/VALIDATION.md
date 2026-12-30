@@ -1,3 +1,37 @@
+# Validation of the smoother flow on 2026-12-30 (simulation only)
+
+Changes: LiDAR echo filter, `max_yaw_rate` 0.8, rounded corners, straight in the
+open, `arc_yaw_rate` 0.5. Isolated localhost masters, no drivers, output on a
+private topic; the real robot was not driven. The simulated robot turns as
+sluggishly as in the logs of 2026-12-29/30. "Before" are the sources of that
+morning (commit 867f080).
+
+Real nodes, `test/route_simulation.py`:
+
+| Check | Before | Now |
+|---|---|---|
+| Same 15 obstacle scenes (person, corner_box, blocked_corner, door, slalom; seeds 1-3) | 448 s, 76 s below 0.5 m/s, 17 s in reverse, 1 contact, 1 not finished | 386 s, 32 s below 0.5 m/s, no reverse, no contact |
+| All 35 runs of 16 scenes | - | 34 without contact; `passage` seed 3 grazed the wall at the entrance |
+| 2.4 m passage behind a corner, 9 more runs each | passed beside it (2-3.5 m off the route) in 8 of 9 | through it in 9 of 9, clearance 0.25-0.35 m |
+| Straight road with LiDAR echoes | false obstacles in every frame, not finished in 60 s | no false obstacle, 37 s |
+
+Planner and follower code with a simulated robot, 0.1 s delay, 0.2 m map cells:
+
+| Check | Before | Now |
+|---|---|---|
+| 100 scenes used for tuning | 3 contacts, 3 not finished | 0 and 0 |
+| 100 further scenes, not used for tuning | 4 contacts | none, clearance at least 0.11 m |
+| Assumed turn rate 0.3 / 0.4 / 0.5 / 0.6 / 0.8 rad/s | - | 0 / 0 / 0 / 1 / 2 contacts, 0.5 is the fastest without |
+
+With `corner_preview_distance` and `direct_goal_angle` at 0, the planner result is
+identical to before in 400 random scenes.
+
+`system_footprint_test`: 27/27, `route_aim_test`: 9/9. `test/run_integration.py`:
+passed, also with `--normal-gps`. `campus_core_test`: 10/11 as before.
+
+Not checked: the real robot, a recorded LiDAR cloud (no bag was available), slopes
+with the new settings.
+
 # Validation of the straight-line flow at 1 m/s (simulation only)
 
 Isolated localhost ROS masters, no drivers, output on a private topic. The real

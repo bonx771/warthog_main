@@ -11,6 +11,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include <XmlRpcValue.h>
 #include <geometry_msgs/Transform.h>
 #include <geometry_msgs/TransformStamped.h>
 #include <nav_msgs/Odometry.h>
@@ -81,6 +82,8 @@ class OutdoorSensorInterface {
                                    "/rslidar_points");
     private_nh_.param<std::string>("state_topic", state_topic_,
                                    "/state_estimation");
+    private_nh_.param<std::string>("scan_state_topic", scan_state_topic_,
+                                   "/campus_3d/state_at_scan");
     private_nh_.param<std::string>("registered_cloud_topic",
                                    registered_cloud_topic_,
                                    "/registered_scan");
@@ -99,6 +102,7 @@ class OutdoorSensorInterface {
     private_nh_.param("self_filter_half_width", self_half_width_, 0.73);
     private_nh_.param("self_filter_min_z", self_min_z_, -0.45);
     private_nh_.param("self_filter_max_z", self_max_z_, 1.50);
+    loadSelfOcclusion();
     private_nh_.param("use_imu_roll_pitch", use_imu_roll_pitch_, true);
     private_nh_.param("imu_roll_sign", imu_roll_sign_, 1.0);
     private_nh_.param("imu_pitch_sign", imu_pitch_sign_, 1.0);
@@ -141,6 +145,8 @@ class OutdoorSensorInterface {
     terrain_max_z_step_ = std::max(0.01, terrain_max_z_step_);
 
     state_publisher_ = nh_.advertise<nav_msgs::Odometry>(state_topic_, 20);
+    scan_state_publisher_ =
+        nh_.advertise<nav_msgs::Odometry>(scan_state_topic_, 5);
     registered_cloud_publisher_ =
         nh_.advertise<sensor_msgs::PointCloud2>(registered_cloud_topic_, 3);
     terrain_publisher_ =
@@ -361,6 +367,77 @@ class OutdoorSensorInterface {
     return offset >= -0.005 && offset <= max_scan_duration_;
   }
 
+  // ~self_occlusion: list of [azimuth from, azimuth to, lowest clear
+  // elevation] in degrees, in the LiDAR frame.
+  void loadSelfOcclusion() {
+    XmlRpc::XmlRpcValue sectors;
+    if (!private_nh_.getParam("self_occlusion", sectors)) {
+      return;
+    }
+    const auto number = [](XmlRpc::XmlRpcValue& value, double& result) {
+      if (value.getType() == XmlRpc::XmlRpcValue::TypeInt) {
+        result = static_cast<int>(value);
+      } else if (value.getType() == XmlRpc::XmlRpcValue::TypeDouble) {
+        result = static_cast<double>(value);
+      } else {
+        return false;
+      }
+      return std::isfinite(result);
+    };
+
+    std::vector<double> slopes(kOcclusionBins,
+                               -std::numeric_limits<double>::infinity());
+    double highest_slope = -std::numeric_limits<double>::infinity();
+    bool valid = sectors.getType() == XmlRpc::XmlRpcValue::TypeArray;
+    for (int i = 0; valid && i < sectors.size(); ++i) {
+      double from = 0.0;
+      double to = 0.0;
+      double elevation = 0.0;
+      valid = sectors[i].getType() == XmlRpc::XmlRpcValue::TypeArray &&
+              sectors[i].size() == 3 && number(sectors[i][0], from) &&
+              number(sectors[i][1], to) && number(sectors[i][2], elevation) &&
+              from >= -180.0 && from < to && to <= 180.0 &&
+              elevation > -90.0 && elevation < 0.0;
+      if (!valid) {
+        break;
+      }
+      const double slope = std::tan(elevation * M_PI / 180.0);
+      highest_slope = std::max(highest_slope, slope);
+      for (int bin = 0; bin < kOcclusionBins; ++bin) {
+        const double azimuth = (bin + 0.5) * 360.0 / kOcclusionBins - 180.0;
+        if (azimuth >= from && azimuth < to) {
+          slopes[bin] = std::max(slopes[bin], slope);
+        }
+      }
+    }
+    if (!valid) {
+      ROS_ERROR("Ignoring self_occlusion: every entry must be [azimuth from, "
+                "azimuth to, elevation] in degrees with -180 <= from < to <= "
+                "180 and -90 < elevation < 0.");
+      return;
+    }
+    occlusion_slopes_ = slopes;
+    highest_occlusion_slope_ = highest_slope;
+    ROS_INFO("Self occlusion: %d sectors where the robot blocks the LiDAR.",
+             sectors.size());
+  }
+
+  // True when the ray to this point (LiDAR frame) runs into the robot. What it
+  // returns is a multipath echo, not an object: echoes below the ground pull
+  // the terrain estimate down and turn the real ground into an obstacle.
+  bool blockedByRobot(double x, double y, double z) const {
+    if (occlusion_slopes_.empty()) {
+      return false;
+    }
+    const double range = std::hypot(x, y);
+    if (z >= highest_occlusion_slope_ * range) {
+      return false;
+    }
+    const int bin = static_cast<int>((std::atan2(y, x) + M_PI) *
+                                     kOcclusionBins / (2.0 * M_PI));
+    return z < occlusion_slopes_[std::min(bin, kOcclusionBins - 1)] * range;
+  }
+
   bool registerCloud(const sensor_msgs::PointCloud2& cloud,
                      const ros::Time& cloud_stamp,
                      const tf2::Transform& fallback_transform,
@@ -475,6 +552,9 @@ class OutdoorSensorInterface {
           continue;
         }
 
+        if (blockedByRobot(x, y, z)) {
+          continue;
+        }
         const tf2::Vector3 body_point = base_to_cloud * tf2::Vector3(x, y, z);
         if (std::fabs(body_point.x()) <= self_half_length_ &&
             std::fabs(body_point.y()) <= self_half_width_ &&
@@ -635,7 +715,14 @@ class OutdoorSensorInterface {
         return;
       }
     }
-    publishState(*odom, imu, cloud_stamp, target_to_sensor);
+    // The scan is stamped at its first point, so this pose is at least one
+    // sweep old. Never mix it into the live state when odometry drives that
+    // topic: the path follower would see the robot jump backward every scan.
+    scan_state_publisher_.publish(
+        makeState(*odom, imu, cloud_stamp, target_to_sensor));
+    if (!publish_state_on_odom_) {
+      publishState(*odom, imu, cloud_stamp, target_to_sensor);
+    }
   }
 
   void terrainCallback(const sensor_msgs::PointCloud2ConstPtr& terrain) {
@@ -807,10 +894,10 @@ class OutdoorSensorInterface {
     return true;
   }
 
-  void publishState(const nav_msgs::Odometry& source_odom,
-                    const ImuPtr& imu,
-                    const ros::Time& stamp,
-                    const tf2::Transform& target_to_sensor) {
+  nav_msgs::Odometry makeState(const nav_msgs::Odometry& source_odom,
+                               const ImuPtr& imu,
+                               const ros::Time& stamp,
+                               const tf2::Transform& target_to_sensor) const {
     nav_msgs::Odometry state;
     state.header.stamp = stamp;
     state.header.frame_id = target_frame_;
@@ -825,6 +912,15 @@ class OutdoorSensorInterface {
       state.twist.twist.angular.x = imu->angular_velocity.x;
       state.twist.twist.angular.y = imu->angular_velocity.y;
     }
+    return state;
+  }
+
+  void publishState(const nav_msgs::Odometry& source_odom,
+                    const ImuPtr& imu,
+                    const ros::Time& stamp,
+                    const tf2::Transform& target_to_sensor) {
+    const nav_msgs::Odometry state =
+        makeState(source_odom, imu, stamp, target_to_sensor);
     state_publisher_.publish(state);
 
     {
@@ -850,6 +946,7 @@ class OutdoorSensorInterface {
   ros::Subscriber cloud_subscriber_;
   ros::Subscriber terrain_subscriber_;
   ros::Publisher state_publisher_;
+  ros::Publisher scan_state_publisher_;
   ros::Publisher registered_cloud_publisher_;
   ros::Publisher terrain_publisher_;
 
@@ -872,6 +969,7 @@ class OutdoorSensorInterface {
   std::string imu_topic_;
   std::string cloud_topic_;
   std::string state_topic_;
+  std::string scan_state_topic_;
   std::string registered_cloud_topic_;
   std::string terrain_topic_;
   std::string terrain_input_topic_;
@@ -900,6 +998,9 @@ class OutdoorSensorInterface {
   double self_half_width_ = 0.73;
   double self_min_z_ = -0.45;
   double self_max_z_ = 1.50;
+  static constexpr int kOcclusionBins = 720;
+  std::vector<double> occlusion_slopes_;
+  double highest_occlusion_slope_ = 0.0;
   double terrain_exclusion_radius_ = 0.0;
   double base_height_above_ground_ = 0.30;
   double terrain_radius_ = 0.8;

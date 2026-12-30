@@ -1,0 +1,1 @@
+/usr/bin/aarch64-linux-gnu-g++  -std=c++11 -g  -rdynamic CMakeFiles/route_aim_test.dir/test/route_aim_test.cpp.o  -o /home/cuong/warthog/devel/lib/outdoor_waypoint_nav/route_aim_test   -L/home/cuong/warthog/build/gtest  -Wl,-rpath,/home/cuong/warthog/build/gtest:/home/cuong/warthog/build/gtest/lib ../gtest/lib/libgtestd.so -lpthread 

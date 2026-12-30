@@ -68,6 +68,28 @@ install/strip/fast: preinstall/fast
 	/usr/bin/cmake -DCMAKE_INSTALL_DO_STRIP=1 -P cmake_install.cmake
 .PHONY : install/strip/fast
 
+# Special rule for the target rebuild_cache
+rebuild_cache:
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Running CMake to regenerate build system..."
+	/usr/bin/cmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+.PHONY : rebuild_cache
+
+# Special rule for the target rebuild_cache
+rebuild_cache/fast: rebuild_cache
+
+.PHONY : rebuild_cache/fast
+
+# Special rule for the target edit_cache
+edit_cache:
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "No interactive CMake dialog available..."
+	/usr/bin/cmake -E echo No\ interactive\ CMake\ dialog\ available.
+.PHONY : edit_cache
+
+# Special rule for the target edit_cache
+edit_cache/fast: edit_cache
+
+.PHONY : edit_cache/fast
+
 # Special rule for the target install/local
 install/local: preinstall
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Installing only the local directory..."
@@ -92,6 +114,16 @@ install/fast: preinstall/fast
 	/usr/bin/cmake -P cmake_install.cmake
 .PHONY : install/fast
 
+# Special rule for the target list_install_components
+list_install_components:
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Available install components are: \"Unspecified\""
+.PHONY : list_install_components
+
+# Special rule for the target list_install_components
+list_install_components/fast: list_install_components
+
+.PHONY : list_install_components/fast
+
 # Special rule for the target test
 test:
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Running tests..."
@@ -102,38 +134,6 @@ test:
 test/fast: test
 
 .PHONY : test/fast
-
-# Special rule for the target rebuild_cache
-rebuild_cache:
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Running CMake to regenerate build system..."
-	/usr/bin/cmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
-.PHONY : rebuild_cache
-
-# Special rule for the target rebuild_cache
-rebuild_cache/fast: rebuild_cache
-
-.PHONY : rebuild_cache/fast
-
-# Special rule for the target edit_cache
-edit_cache:
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "No interactive CMake dialog available..."
-	/usr/bin/cmake -E echo No\ interactive\ CMake\ dialog\ available.
-.PHONY : edit_cache
-
-# Special rule for the target edit_cache
-edit_cache/fast: edit_cache
-
-.PHONY : edit_cache/fast
-
-# Special rule for the target list_install_components
-list_install_components:
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Available install components are: \"Unspecified\""
-.PHONY : list_install_components
-
-# Special rule for the target list_install_components
-list_install_components/fast: list_install_components
-
-.PHONY : list_install_components/fast
 
 # The main all target
 all: cmake_check_build_system
@@ -168,244 +168,64 @@ depend:
 .PHONY : depend
 
 # Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/rule
+outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
 
 # Convenience name for target.
-plot_gps_waypoints: outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/rule
+_run_tests_outdoor_waypoint_nav_roslaunch-check: outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
 
-.PHONY : plot_gps_waypoints
+.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check
 
 # fast build rule for target.
-plot_gps_waypoints/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/build.make outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/build
-.PHONY : plot_gps_waypoints/fast
+_run_tests_outdoor_waypoint_nav_roslaunch-check/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build
+.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check/fast
 
 # Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/rule
+outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/rule
 
 # Convenience name for target.
-publish_waypoints_from_file: outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/rule
+_run_tests_outdoor_waypoint_nav_roslaunch-check_launch: outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/rule
 
-.PHONY : publish_waypoints_from_file
+.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check_launch
 
 # fast build rule for target.
-publish_waypoints_from_file/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/build.make outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/build
-.PHONY : publish_waypoints_from_file/fast
+_run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/build
+.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast
 
 # Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/rule
+outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/rule
 
 # Convenience name for target.
-gps_waypoint_continuous1: outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/rule
+_run_tests_outdoor_waypoint_nav_gtest_route_aim_test: outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/rule
 
-.PHONY : gps_waypoint_continuous1
+.PHONY : _run_tests_outdoor_waypoint_nav_gtest_route_aim_test
 
 # fast build rule for target.
-gps_waypoint_continuous1/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/build.make outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/build
-.PHONY : gps_waypoint_continuous1/fast
+_run_tests_outdoor_waypoint_nav_gtest_route_aim_test/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/build
+.PHONY : _run_tests_outdoor_waypoint_nav_gtest_route_aim_test/fast
 
 # Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/rule
+outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
 
 # Convenience name for target.
-visualization_msgs_generate_messages_cpp: outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/rule
+run_tests_outdoor_waypoint_nav_roslaunch-check: outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
 
-.PHONY : visualization_msgs_generate_messages_cpp
+.PHONY : run_tests_outdoor_waypoint_nav_roslaunch-check
 
 # fast build rule for target.
-visualization_msgs_generate_messages_cpp/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/build
-.PHONY : visualization_msgs_generate_messages_cpp/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/rule
-
-# Convenience name for target.
-gps_waypoint_continuous2: outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/rule
-
-.PHONY : gps_waypoint_continuous2
-
-# fast build rule for target.
-gps_waypoint_continuous2/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/build.make outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/build
-.PHONY : gps_waypoint_continuous2/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/rule
-
-# Convenience name for target.
-clean_test_results_outdoor_waypoint_nav: outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/rule
-
-.PHONY : clean_test_results_outdoor_waypoint_nav
-
-# fast build rule for target.
-clean_test_results_outdoor_waypoint_nav/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/build
-.PHONY : clean_test_results_outdoor_waypoint_nav/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/rule
-
-# Convenience name for target.
-switch_controllers: outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/rule
-
-.PHONY : switch_controllers
-
-# fast build rule for target.
-switch_controllers/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/build.make outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/build
-.PHONY : switch_controllers/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/rule
-
-# Convenience name for target.
-visualization_msgs_generate_messages_eus: outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/rule
-
-.PHONY : visualization_msgs_generate_messages_eus
-
-# fast build rule for target.
-visualization_msgs_generate_messages_eus/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/build
-.PHONY : visualization_msgs_generate_messages_eus/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/rule
-
-# Convenience name for target.
-visualization_msgs_generate_messages_nodejs: outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/rule
-
-.PHONY : visualization_msgs_generate_messages_nodejs
-
-# fast build rule for target.
-visualization_msgs_generate_messages_nodejs/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/build
-.PHONY : visualization_msgs_generate_messages_nodejs/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/safety_node.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/safety_node.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/safety_node.dir/rule
-
-# Convenience name for target.
-safety_node: outdoor_waypoint_nav/CMakeFiles/safety_node.dir/rule
-
-.PHONY : safety_node
-
-# fast build rule for target.
-safety_node/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/safety_node.dir/build.make outdoor_waypoint_nav/CMakeFiles/safety_node.dir/build
-.PHONY : safety_node/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/rule
-
-# Convenience name for target.
-visualization_msgs_generate_messages_py: outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/rule
-
-.PHONY : visualization_msgs_generate_messages_py
-
-# fast build rule for target.
-visualization_msgs_generate_messages_py/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/build
-.PHONY : visualization_msgs_generate_messages_py/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/rule
-
-# Convenience name for target.
-calibrate_heading: outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/rule
-
-.PHONY : calibrate_heading
-
-# fast build rule for target.
-calibrate_heading/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/build.make outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/build
-.PHONY : calibrate_heading/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/rule
-
-# Convenience name for target.
-_run_tests_outdoor_waypoint_nav: outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/rule
-
-.PHONY : _run_tests_outdoor_waypoint_nav
-
-# fast build rule for target.
-_run_tests_outdoor_waypoint_nav/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/build
-.PHONY : _run_tests_outdoor_waypoint_nav/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/rule
-
-# Convenience name for target.
-visualization_msgs_generate_messages_lisp: outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/rule
-
-.PHONY : visualization_msgs_generate_messages_lisp
-
-# fast build rule for target.
-visualization_msgs_generate_messages_lisp/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/build
-.PHONY : visualization_msgs_generate_messages_lisp/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/rule
-
-# Convenience name for target.
-run_tests_outdoor_waypoint_nav: outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/rule
-
-.PHONY : run_tests_outdoor_waypoint_nav
-
-# fast build rule for target.
-run_tests_outdoor_waypoint_nav/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/build
-.PHONY : run_tests_outdoor_waypoint_nav/fast
-
-# Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/rule
-
-# Convenience name for target.
-collect_gps_waypoints: outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/rule
-
-.PHONY : collect_gps_waypoints
-
-# fast build rule for target.
-collect_gps_waypoints/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/build.make outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/build
-.PHONY : collect_gps_waypoints/fast
+run_tests_outdoor_waypoint_nav_roslaunch-check/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build
+.PHONY : run_tests_outdoor_waypoint_nav_roslaunch-check/fast
 
 # Convenience name for target.
 outdoor_waypoint_nav/CMakeFiles/gps_waypoint.dir/rule:
@@ -438,19 +258,154 @@ gps_waypoint_mapping/fast:
 .PHONY : gps_waypoint_mapping/fast
 
 # Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
+outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/rule
 
 # Convenience name for target.
-run_tests_outdoor_waypoint_nav_roslaunch-check: outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
+run_tests_outdoor_waypoint_nav: outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/rule
 
-.PHONY : run_tests_outdoor_waypoint_nav_roslaunch-check
+.PHONY : run_tests_outdoor_waypoint_nav
 
 # fast build rule for target.
-run_tests_outdoor_waypoint_nav_roslaunch-check/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build
-.PHONY : run_tests_outdoor_waypoint_nav_roslaunch-check/fast
+run_tests_outdoor_waypoint_nav/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/build
+.PHONY : run_tests_outdoor_waypoint_nav/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/rule
+
+# Convenience name for target.
+visualization_msgs_generate_messages_lisp: outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/rule
+
+.PHONY : visualization_msgs_generate_messages_lisp
+
+# fast build rule for target.
+visualization_msgs_generate_messages_lisp/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/build
+.PHONY : visualization_msgs_generate_messages_lisp/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/rule
+
+# Convenience name for target.
+_run_tests_outdoor_waypoint_nav: outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/rule
+
+.PHONY : _run_tests_outdoor_waypoint_nav
+
+# fast build rule for target.
+_run_tests_outdoor_waypoint_nav/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/build
+.PHONY : _run_tests_outdoor_waypoint_nav/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/rule
+
+# Convenience name for target.
+calibrate_heading: outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/rule
+
+.PHONY : calibrate_heading
+
+# fast build rule for target.
+calibrate_heading/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/build.make outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/build
+.PHONY : calibrate_heading/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/rule
+
+# Convenience name for target.
+visualization_msgs_generate_messages_py: outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/rule
+
+.PHONY : visualization_msgs_generate_messages_py
+
+# fast build rule for target.
+visualization_msgs_generate_messages_py/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/build
+.PHONY : visualization_msgs_generate_messages_py/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/rule
+
+# Convenience name for target.
+route_aim_test: outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/rule
+
+.PHONY : route_aim_test
+
+# fast build rule for target.
+route_aim_test/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/build.make outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/build
+.PHONY : route_aim_test/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/rule
+
+# Convenience name for target.
+collect_gps_waypoints: outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/rule
+
+.PHONY : collect_gps_waypoints
+
+# fast build rule for target.
+collect_gps_waypoints/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/build.make outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/build
+.PHONY : collect_gps_waypoints/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/rule
+
+# Convenience name for target.
+visualization_msgs_generate_messages_nodejs: outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/rule
+
+.PHONY : visualization_msgs_generate_messages_nodejs
+
+# fast build rule for target.
+visualization_msgs_generate_messages_nodejs/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/build
+.PHONY : visualization_msgs_generate_messages_nodejs/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/rule
+
+# Convenience name for target.
+visualization_msgs_generate_messages_eus: outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/rule
+
+.PHONY : visualization_msgs_generate_messages_eus
+
+# fast build rule for target.
+visualization_msgs_generate_messages_eus/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/build
+.PHONY : visualization_msgs_generate_messages_eus/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/rule
+
+# Convenience name for target.
+switch_controllers: outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/rule
+
+.PHONY : switch_controllers
+
+# fast build rule for target.
+switch_controllers/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/build.make outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/build
+.PHONY : switch_controllers/fast
 
 # Convenience name for target.
 outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/rule:
@@ -468,34 +423,154 @@ run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast:
 .PHONY : run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast
 
 # Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
+outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/rule
 
 # Convenience name for target.
-_run_tests_outdoor_waypoint_nav_roslaunch-check: outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/rule
+clean_test_results_outdoor_waypoint_nav: outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/rule
 
-.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check
+.PHONY : clean_test_results_outdoor_waypoint_nav
 
 # fast build rule for target.
-_run_tests_outdoor_waypoint_nav_roslaunch-check/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build
-.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check/fast
+clean_test_results_outdoor_waypoint_nav/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/build
+.PHONY : clean_test_results_outdoor_waypoint_nav/fast
 
 # Convenience name for target.
-outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/rule
-.PHONY : outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/rule
+outdoor_waypoint_nav/CMakeFiles/safety_node.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/safety_node.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/safety_node.dir/rule
 
 # Convenience name for target.
-_run_tests_outdoor_waypoint_nav_roslaunch-check_launch: outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/rule
+safety_node: outdoor_waypoint_nav/CMakeFiles/safety_node.dir/rule
 
-.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check_launch
+.PHONY : safety_node
 
 # fast build rule for target.
-_run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/build
-.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast
+safety_node/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/safety_node.dir/build.make outdoor_waypoint_nav/CMakeFiles/safety_node.dir/build
+.PHONY : safety_node/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/rule
+
+# Convenience name for target.
+gps_waypoint_continuous2: outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/rule
+
+.PHONY : gps_waypoint_continuous2
+
+# fast build rule for target.
+gps_waypoint_continuous2/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/build.make outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/build
+.PHONY : gps_waypoint_continuous2/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/rule
+
+# Convenience name for target.
+visualization_msgs_generate_messages_cpp: outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/rule
+
+.PHONY : visualization_msgs_generate_messages_cpp
+
+# fast build rule for target.
+visualization_msgs_generate_messages_cpp/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/build
+.PHONY : visualization_msgs_generate_messages_cpp/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/rule
+
+# Convenience name for target.
+gps_waypoint_continuous1: outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/rule
+
+.PHONY : gps_waypoint_continuous1
+
+# fast build rule for target.
+gps_waypoint_continuous1/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/build.make outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/build
+.PHONY : gps_waypoint_continuous1/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest.dir/rule
+
+# Convenience name for target.
+_run_tests_outdoor_waypoint_nav_gtest: outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest.dir/rule
+
+.PHONY : _run_tests_outdoor_waypoint_nav_gtest
+
+# fast build rule for target.
+_run_tests_outdoor_waypoint_nav_gtest/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest.dir/build
+.PHONY : _run_tests_outdoor_waypoint_nav_gtest/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/rule
+
+# Convenience name for target.
+plot_gps_waypoints: outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/rule
+
+.PHONY : plot_gps_waypoints
+
+# fast build rule for target.
+plot_gps_waypoints/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/build.make outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/build
+.PHONY : plot_gps_waypoints/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest.dir/rule
+
+# Convenience name for target.
+run_tests_outdoor_waypoint_nav_gtest: outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest.dir/rule
+
+.PHONY : run_tests_outdoor_waypoint_nav_gtest
+
+# fast build rule for target.
+run_tests_outdoor_waypoint_nav_gtest/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest.dir/build
+.PHONY : run_tests_outdoor_waypoint_nav_gtest/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/rule
+
+# Convenience name for target.
+run_tests_outdoor_waypoint_nav_gtest_route_aim_test: outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/rule
+
+.PHONY : run_tests_outdoor_waypoint_nav_gtest_route_aim_test
+
+# fast build rule for target.
+run_tests_outdoor_waypoint_nav_gtest_route_aim_test/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/build
+.PHONY : run_tests_outdoor_waypoint_nav_gtest_route_aim_test/fast
+
+# Convenience name for target.
+outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/rule
+.PHONY : outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/rule
+
+# Convenience name for target.
+publish_waypoints_from_file: outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/rule
+
+.PHONY : publish_waypoints_from_file
+
+# fast build rule for target.
+publish_waypoints_from_file/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/build.make outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/build
+.PHONY : publish_waypoints_from_file/fast
 
 src/calibrate_heading.o: src/calibrate_heading.cpp.o
 
@@ -767,6 +842,33 @@ src/switch_controllers.cpp.s:
 	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/build.make outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/src/switch_controllers.cpp.s
 .PHONY : src/switch_controllers.cpp.s
 
+test/route_aim_test.o: test/route_aim_test.cpp.o
+
+.PHONY : test/route_aim_test.o
+
+# target to build an object file
+test/route_aim_test.cpp.o:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/build.make outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/test/route_aim_test.cpp.o
+.PHONY : test/route_aim_test.cpp.o
+
+test/route_aim_test.i: test/route_aim_test.cpp.i
+
+.PHONY : test/route_aim_test.i
+
+# target to preprocess a source file
+test/route_aim_test.cpp.i:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/build.make outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/test/route_aim_test.cpp.i
+.PHONY : test/route_aim_test.cpp.i
+
+test/route_aim_test.s: test/route_aim_test.cpp.s
+
+.PHONY : test/route_aim_test.s
+
+# target to generate assembly for a file
+test/route_aim_test.cpp.s:
+	cd /home/cuong/warthog/build && $(MAKE) -f outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/build.make outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/test/route_aim_test.cpp.s
+.PHONY : test/route_aim_test.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -774,34 +876,39 @@ help:
 	@echo "... clean"
 	@echo "... depend"
 	@echo "... install/strip"
-	@echo "... install/local"
-	@echo "... install"
-	@echo "... test"
-	@echo "... plot_gps_waypoints"
-	@echo "... publish_waypoints_from_file"
-	@echo "... gps_waypoint_continuous1"
-	@echo "... visualization_msgs_generate_messages_cpp"
-	@echo "... gps_waypoint_continuous2"
-	@echo "... clean_test_results_outdoor_waypoint_nav"
-	@echo "... switch_controllers"
-	@echo "... visualization_msgs_generate_messages_eus"
-	@echo "... visualization_msgs_generate_messages_nodejs"
-	@echo "... safety_node"
-	@echo "... visualization_msgs_generate_messages_py"
-	@echo "... calibrate_heading"
-	@echo "... _run_tests_outdoor_waypoint_nav"
-	@echo "... visualization_msgs_generate_messages_lisp"
-	@echo "... run_tests_outdoor_waypoint_nav"
-	@echo "... collect_gps_waypoints"
-	@echo "... gps_waypoint"
-	@echo "... gps_waypoint_mapping"
-	@echo "... run_tests_outdoor_waypoint_nav_roslaunch-check"
 	@echo "... rebuild_cache"
-	@echo "... edit_cache"
-	@echo "... run_tests_outdoor_waypoint_nav_roslaunch-check_launch"
-	@echo "... list_install_components"
 	@echo "... _run_tests_outdoor_waypoint_nav_roslaunch-check"
 	@echo "... _run_tests_outdoor_waypoint_nav_roslaunch-check_launch"
+	@echo "... _run_tests_outdoor_waypoint_nav_gtest_route_aim_test"
+	@echo "... edit_cache"
+	@echo "... run_tests_outdoor_waypoint_nav_roslaunch-check"
+	@echo "... gps_waypoint"
+	@echo "... gps_waypoint_mapping"
+	@echo "... run_tests_outdoor_waypoint_nav"
+	@echo "... visualization_msgs_generate_messages_lisp"
+	@echo "... install/local"
+	@echo "... _run_tests_outdoor_waypoint_nav"
+	@echo "... calibrate_heading"
+	@echo "... install"
+	@echo "... visualization_msgs_generate_messages_py"
+	@echo "... route_aim_test"
+	@echo "... list_install_components"
+	@echo "... collect_gps_waypoints"
+	@echo "... visualization_msgs_generate_messages_nodejs"
+	@echo "... visualization_msgs_generate_messages_eus"
+	@echo "... switch_controllers"
+	@echo "... run_tests_outdoor_waypoint_nav_roslaunch-check_launch"
+	@echo "... clean_test_results_outdoor_waypoint_nav"
+	@echo "... safety_node"
+	@echo "... gps_waypoint_continuous2"
+	@echo "... visualization_msgs_generate_messages_cpp"
+	@echo "... gps_waypoint_continuous1"
+	@echo "... _run_tests_outdoor_waypoint_nav_gtest"
+	@echo "... plot_gps_waypoints"
+	@echo "... run_tests_outdoor_waypoint_nav_gtest"
+	@echo "... run_tests_outdoor_waypoint_nav_gtest_route_aim_test"
+	@echo "... publish_waypoints_from_file"
+	@echo "... test"
 	@echo "... src/calibrate_heading.o"
 	@echo "... src/calibrate_heading.i"
 	@echo "... src/calibrate_heading.s"
@@ -832,6 +939,9 @@ help:
 	@echo "... src/switch_controllers.o"
 	@echo "... src/switch_controllers.i"
 	@echo "... src/switch_controllers.s"
+	@echo "... test/route_aim_test.o"
+	@echo "... test/route_aim_test.i"
+	@echo "... test/route_aim_test.s"
 .PHONY : help
 
 

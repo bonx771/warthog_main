@@ -12,6 +12,12 @@ class FootprintPlanner {
   double step = 0.05, rollout_margin = 0.10, rollout_time = 2.0;
   bool use_clearance = true, two_way = true;
   double clearance_weight = 0.5, preferred_clearance = 0.4;
+  // Goal within direct_angle (rad) of straight ahead or behind and nothing near:
+  // turn to it over direct_turn metres. The library only has directions 10 deg
+  // apart, so the robot alternates between two of them. 0: off
+  // The turn already under way counts as heading reached direct_damping s later, so
+  // the robot steers back in time: it keeps turning long after the command ends.
+  double direct_angle = 0, direct_turn = 1.0, direct_damping = 0;
   TrajectoryLibrary library;
 
   struct Stats {
@@ -28,11 +34,14 @@ class FootprintPlanner {
     const int* group_of;                 // [343]
     std::function<bool(int)> direction_ok;          // rotation index
     std::function<double(int, int)> score;          // rotation index, path
+    double goal_direction = 0;                      // rad
+    std::function<bool()> direct_ok;                // empty: never go straight to the goal
   };
   struct Result {
     int rotation = -1, group = -1;
     std::vector<Pose2> path;  // exactly the poses to publish
     bool turn_in_place = false;  // no room to drive while turning
+    bool direct = false;         // straight to the goal, not from the library
   };
 
   void setObstacles(const std::vector<Point2>& points, double max_scale) {
@@ -55,6 +64,8 @@ class FootprintPlanner {
     rejected_.clear();
     const auto& set = library.get(q.scale, step, footprint);
     const double crop = std::min(q.range, q.goal_distance);
+    if (planDirect(q, crop, &result)) return result;
+    result = Result();
     std::vector<double> group_score(36*kGroups, 0.0);
 
     for (int rot = 0; rot < 36; ++rot) {
@@ -155,6 +166,35 @@ class FootprintPlanner {
         *clearance = std::min(*clearance, field_.clearance(placed_[i], footprint, *clearance));
     return true;
   }
+  // Accepted only when the body passes everything at preferred_clearance or more,
+  // as far as the library looks ahead: obstacles are left to the scores above.
+  bool planDirect(const Query& q, double crop, Result* r) {
+    const bool reverse = drivesReverse(q.goal_direction, two_way);
+    const double error = headingFor(q.goal_direction, reverse), sign = reverse ? -1 : 1;
+    if (direct_angle <= 0 || !q.direct_ok || std::fabs(error) > direct_angle || !q.direct_ok()) return false;
+    std::vector<Sample> samples;
+    Pose2 p{0, 0, 0};
+    const double ds = 0.0125, lead = std::max(-0.3, std::min(0.3, q.w*direct_damping));
+    const auto heading = [&](double travelled) {
+      const double r = std::min(1.0, travelled/std::max(ds, direct_turn));
+      return error*r - lead*(r < 0.5 ? 2*r : 2 - 2*r);
+    };
+    for (int i = 0; i*ds <= std::min(3.0*q.scale, crop); ++i) {
+      if (i*ds <= q.scale + 1e-6) r->path.push_back(p);
+      if (i % 4 == 0) samples.push_back(makeSample(p));
+      const double yaw = heading((i + 0.5)*ds);
+      p = {p.x + sign*ds*std::cos(yaw), p.y + sign*ds*std::sin(yaw), heading((i + 1)*ds)};
+    }
+    if (r->path.size() < 2) return false;
+    addSweepPadding(samples, footprint);
+    if (field_.firstCollision(samples, 0, samples.size(), footprint, footprint.margin) >= 0) return false;
+    for (const auto& a : samples)
+      if (field_.clearance(a, footprint, preferred_clearance) < preferred_clearance - 1e-6) return false;
+    r->direct = true;
+    r->rotation = static_cast<int>(std::lround(q.goal_direction*18/M_PI + 18)) % 36;
+    r->group = 3;  // nearest straight group, for the caller's bookkeeping only
+    return confirmPath(q, reverse ? M_PI : 0, r);
+  }
   // Last check, on the published poses themselves and against every point.
   bool confirm(const Query& q, double crop, Result* r) {
     int id = 0;
@@ -170,18 +210,26 @@ class FootprintPlanner {
     if (cut.empty()) return false;
     for (const auto& p : cut)
       r->path.push_back({q.scale*(c*p.x - s*p.y), q.scale*(s*p.x + c*p.y), 0});
-    std::vector<Sample> samples;
-    double look = angle;
-    for (const auto& p : r->path) {
+    const bool reverse = drivesReverse(pathDirection(r->path, angle), two_way);
+    for (size_t i = 0; i < cut.size(); ++i)
+      r->path[i].yaw = wrapAngle(TrajectoryLibrary::tangent(raw, i) + angle + (reverse ? M_PI : 0));
+    return confirmPath(q, angle, r);
+  }
+  double pathDirection(const std::vector<Pose2>& path, double tangent) const {
+    double look = tangent;
+    for (const auto& p : path) {
       if (std::hypot(p.x, p.y) > 1e-3) look = std::atan2(p.y, p.x);
       if (std::hypot(p.x, p.y) >= follower.lookahead) break;
     }
+    return look;
+  }
+  // tangent: direction of travel at the start of the path.
+  bool confirmPath(const Query& q, double tangent, Result* r) {
+    const double look = pathDirection(r->path, tangent);
     const bool reverse = drivesReverse(look, two_way);
-    if (!rotationAllowed(look, angle, reverse)) return false;
-    for (size_t i = 0; i < cut.size(); ++i) {
-      r->path[i].yaw = wrapAngle(TrajectoryLibrary::tangent(raw, i) + angle + (reverse ? M_PI : 0));
-      samples.push_back(makeSample(r->path[i]));
-    }
+    if (!rotationAllowed(look, tangent, reverse)) return false;
+    std::vector<Sample> samples;
+    for (const auto& p : r->path) samples.push_back(makeSample(p));
     addSweepPadding(samples, footprint);
     if (firstCollisionExact(field_.points(), samples, footprint, footprint.margin) >= 0) return false;
     // Motion already under way (speed, turn rate) before the path is reached.

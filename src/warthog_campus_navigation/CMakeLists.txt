@@ -51,7 +51,7 @@ target_compile_options(campusTerrainAnalysisExt PRIVATE -O2)
 target_compile_options(systemLocalPlanner PRIVATE -O3 -Wno-sign-compare -Wno-unused-parameter)
 target_compile_options(systemPathFollower PRIVATE -O3 -Wno-sign-compare)
 catkin_install_python(PROGRAMS scripts/command_guard_3d.py scripts/joy_launch_control_3d.py
-  scripts/collect_gps_waypoints_3d.py
+  scripts/collect_gps_waypoints_3d.py scripts/run_recorder_3d.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 install(TARGETS warthog_campus_core warthog_campus_plugins campusSensorInterface
   campusTerrainAnalysis campusTerrainAnalysisExt systemLocalPlanner systemPathFollower

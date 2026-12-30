@@ -9,7 +9,9 @@ The new package reuses material from the local checkout of
   Local changes, with tests: the 4 s limit for hidden obstacles only counts while
   the robot stands still (20 s in any case) and also covers people who step into
   the blind zone; driving while turning; speed limit beside obstacles; separate
-  braking deceleration; bounded planning time when everything is blocked.
+  braking deceleration; bounded planning time when everything is blocked;
+  straight path to a nearly aligned goal when the way is clear; separate yaw rate
+  for the speed in bends (`arcYawRate`).
 - `paths/*`: `local_planner/paths`, the original 343 campus motion primitives and correspondences.
 
 The source package manifests declare BSD licensing. The terrain analysis and
@@ -18,7 +20,9 @@ source comments are retained. The upstream project is documented at
 https://www.cmu-exploration.com and the checkout's remote is
 https://github.com/bonx771/autonomous_exploration_development_environment.git.
 
-Local changes to the vendored sensor interface add a body-box self-filter.
+Local changes to the vendored sensor interface add a body-box self-filter. The
+echo filter (`config/self_occlusion.yaml`) and the separate topic for the pose of
+a scan are the same as in the upstream checkout.
 The terrain executables publish in `odom` to match their actual input frame.
 `campus_core.cpp` and `campus_local_planner.cpp` integrate the campus primitive
 library, angular search, scale/range fallback and lookahead control with ROS

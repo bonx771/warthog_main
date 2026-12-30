@@ -4172,212 +4172,56 @@ move_base_msgs_generate_messages_cpp/fast:
 .PHONY : move_base_msgs_generate_messages_cpp/fast
 
 #=============================================================================
-# Target rules for targets named plot_gps_waypoints
+# Target rules for targets named _run_tests_outdoor_waypoint_nav_roslaunch-check
 
 # Build rule for target.
-plot_gps_waypoints: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 plot_gps_waypoints
-.PHONY : plot_gps_waypoints
+_run_tests_outdoor_waypoint_nav_roslaunch-check: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_outdoor_waypoint_nav_roslaunch-check
+.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check
 
 # fast build rule for target.
-plot_gps_waypoints/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/build.make outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/build
-.PHONY : plot_gps_waypoints/fast
+_run_tests_outdoor_waypoint_nav_roslaunch-check/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build
+.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check/fast
 
 #=============================================================================
-# Target rules for targets named publish_waypoints_from_file
+# Target rules for targets named _run_tests_outdoor_waypoint_nav_roslaunch-check_launch
 
 # Build rule for target.
-publish_waypoints_from_file: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 publish_waypoints_from_file
-.PHONY : publish_waypoints_from_file
+_run_tests_outdoor_waypoint_nav_roslaunch-check_launch: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_outdoor_waypoint_nav_roslaunch-check_launch
+.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check_launch
 
 # fast build rule for target.
-publish_waypoints_from_file/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/build.make outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/build
-.PHONY : publish_waypoints_from_file/fast
+_run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/build
+.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast
 
 #=============================================================================
-# Target rules for targets named gps_waypoint_continuous1
+# Target rules for targets named _run_tests_outdoor_waypoint_nav_gtest_route_aim_test
 
 # Build rule for target.
-gps_waypoint_continuous1: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 gps_waypoint_continuous1
-.PHONY : gps_waypoint_continuous1
+_run_tests_outdoor_waypoint_nav_gtest_route_aim_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_outdoor_waypoint_nav_gtest_route_aim_test
+.PHONY : _run_tests_outdoor_waypoint_nav_gtest_route_aim_test
 
 # fast build rule for target.
-gps_waypoint_continuous1/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/build.make outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/build
-.PHONY : gps_waypoint_continuous1/fast
+_run_tests_outdoor_waypoint_nav_gtest_route_aim_test/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/build
+.PHONY : _run_tests_outdoor_waypoint_nav_gtest_route_aim_test/fast
 
 #=============================================================================
-# Target rules for targets named visualization_msgs_generate_messages_cpp
+# Target rules for targets named run_tests_outdoor_waypoint_nav_roslaunch-check
 
 # Build rule for target.
-visualization_msgs_generate_messages_cpp: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 visualization_msgs_generate_messages_cpp
-.PHONY : visualization_msgs_generate_messages_cpp
+run_tests_outdoor_waypoint_nav_roslaunch-check: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 run_tests_outdoor_waypoint_nav_roslaunch-check
+.PHONY : run_tests_outdoor_waypoint_nav_roslaunch-check
 
 # fast build rule for target.
-visualization_msgs_generate_messages_cpp/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/build
-.PHONY : visualization_msgs_generate_messages_cpp/fast
-
-#=============================================================================
-# Target rules for targets named gps_waypoint_continuous2
-
-# Build rule for target.
-gps_waypoint_continuous2: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 gps_waypoint_continuous2
-.PHONY : gps_waypoint_continuous2
-
-# fast build rule for target.
-gps_waypoint_continuous2/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/build.make outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/build
-.PHONY : gps_waypoint_continuous2/fast
-
-#=============================================================================
-# Target rules for targets named clean_test_results_outdoor_waypoint_nav
-
-# Build rule for target.
-clean_test_results_outdoor_waypoint_nav: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 clean_test_results_outdoor_waypoint_nav
-.PHONY : clean_test_results_outdoor_waypoint_nav
-
-# fast build rule for target.
-clean_test_results_outdoor_waypoint_nav/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/build
-.PHONY : clean_test_results_outdoor_waypoint_nav/fast
-
-#=============================================================================
-# Target rules for targets named switch_controllers
-
-# Build rule for target.
-switch_controllers: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 switch_controllers
-.PHONY : switch_controllers
-
-# fast build rule for target.
-switch_controllers/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/build.make outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/build
-.PHONY : switch_controllers/fast
-
-#=============================================================================
-# Target rules for targets named visualization_msgs_generate_messages_eus
-
-# Build rule for target.
-visualization_msgs_generate_messages_eus: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 visualization_msgs_generate_messages_eus
-.PHONY : visualization_msgs_generate_messages_eus
-
-# fast build rule for target.
-visualization_msgs_generate_messages_eus/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/build
-.PHONY : visualization_msgs_generate_messages_eus/fast
-
-#=============================================================================
-# Target rules for targets named visualization_msgs_generate_messages_nodejs
-
-# Build rule for target.
-visualization_msgs_generate_messages_nodejs: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 visualization_msgs_generate_messages_nodejs
-.PHONY : visualization_msgs_generate_messages_nodejs
-
-# fast build rule for target.
-visualization_msgs_generate_messages_nodejs/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/build
-.PHONY : visualization_msgs_generate_messages_nodejs/fast
-
-#=============================================================================
-# Target rules for targets named safety_node
-
-# Build rule for target.
-safety_node: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 safety_node
-.PHONY : safety_node
-
-# fast build rule for target.
-safety_node/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/safety_node.dir/build.make outdoor_waypoint_nav/CMakeFiles/safety_node.dir/build
-.PHONY : safety_node/fast
-
-#=============================================================================
-# Target rules for targets named visualization_msgs_generate_messages_py
-
-# Build rule for target.
-visualization_msgs_generate_messages_py: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 visualization_msgs_generate_messages_py
-.PHONY : visualization_msgs_generate_messages_py
-
-# fast build rule for target.
-visualization_msgs_generate_messages_py/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/build
-.PHONY : visualization_msgs_generate_messages_py/fast
-
-#=============================================================================
-# Target rules for targets named calibrate_heading
-
-# Build rule for target.
-calibrate_heading: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 calibrate_heading
-.PHONY : calibrate_heading
-
-# fast build rule for target.
-calibrate_heading/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/build.make outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/build
-.PHONY : calibrate_heading/fast
-
-#=============================================================================
-# Target rules for targets named _run_tests_outdoor_waypoint_nav
-
-# Build rule for target.
-_run_tests_outdoor_waypoint_nav: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_outdoor_waypoint_nav
-.PHONY : _run_tests_outdoor_waypoint_nav
-
-# fast build rule for target.
-_run_tests_outdoor_waypoint_nav/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/build
-.PHONY : _run_tests_outdoor_waypoint_nav/fast
-
-#=============================================================================
-# Target rules for targets named visualization_msgs_generate_messages_lisp
-
-# Build rule for target.
-visualization_msgs_generate_messages_lisp: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 visualization_msgs_generate_messages_lisp
-.PHONY : visualization_msgs_generate_messages_lisp
-
-# fast build rule for target.
-visualization_msgs_generate_messages_lisp/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/build
-.PHONY : visualization_msgs_generate_messages_lisp/fast
-
-#=============================================================================
-# Target rules for targets named run_tests_outdoor_waypoint_nav
-
-# Build rule for target.
-run_tests_outdoor_waypoint_nav: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 run_tests_outdoor_waypoint_nav
-.PHONY : run_tests_outdoor_waypoint_nav
-
-# fast build rule for target.
-run_tests_outdoor_waypoint_nav/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/build
-.PHONY : run_tests_outdoor_waypoint_nav/fast
-
-#=============================================================================
-# Target rules for targets named collect_gps_waypoints
-
-# Build rule for target.
-collect_gps_waypoints: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 collect_gps_waypoints
-.PHONY : collect_gps_waypoints
-
-# fast build rule for target.
-collect_gps_waypoints/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/build.make outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/build
-.PHONY : collect_gps_waypoints/fast
+run_tests_outdoor_waypoint_nav_roslaunch-check/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build
+.PHONY : run_tests_outdoor_waypoint_nav_roslaunch-check/fast
 
 #=============================================================================
 # Target rules for targets named gps_waypoint
@@ -4406,17 +4250,134 @@ gps_waypoint_mapping/fast:
 .PHONY : gps_waypoint_mapping/fast
 
 #=============================================================================
-# Target rules for targets named run_tests_outdoor_waypoint_nav_roslaunch-check
+# Target rules for targets named run_tests_outdoor_waypoint_nav
 
 # Build rule for target.
-run_tests_outdoor_waypoint_nav_roslaunch-check: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 run_tests_outdoor_waypoint_nav_roslaunch-check
-.PHONY : run_tests_outdoor_waypoint_nav_roslaunch-check
+run_tests_outdoor_waypoint_nav: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 run_tests_outdoor_waypoint_nav
+.PHONY : run_tests_outdoor_waypoint_nav
 
 # fast build rule for target.
-run_tests_outdoor_waypoint_nav_roslaunch-check/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build
-.PHONY : run_tests_outdoor_waypoint_nav_roslaunch-check/fast
+run_tests_outdoor_waypoint_nav/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav.dir/build
+.PHONY : run_tests_outdoor_waypoint_nav/fast
+
+#=============================================================================
+# Target rules for targets named visualization_msgs_generate_messages_lisp
+
+# Build rule for target.
+visualization_msgs_generate_messages_lisp: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 visualization_msgs_generate_messages_lisp
+.PHONY : visualization_msgs_generate_messages_lisp
+
+# fast build rule for target.
+visualization_msgs_generate_messages_lisp/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_lisp.dir/build
+.PHONY : visualization_msgs_generate_messages_lisp/fast
+
+#=============================================================================
+# Target rules for targets named _run_tests_outdoor_waypoint_nav
+
+# Build rule for target.
+_run_tests_outdoor_waypoint_nav: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_outdoor_waypoint_nav
+.PHONY : _run_tests_outdoor_waypoint_nav
+
+# fast build rule for target.
+_run_tests_outdoor_waypoint_nav/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav.dir/build
+.PHONY : _run_tests_outdoor_waypoint_nav/fast
+
+#=============================================================================
+# Target rules for targets named calibrate_heading
+
+# Build rule for target.
+calibrate_heading: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 calibrate_heading
+.PHONY : calibrate_heading
+
+# fast build rule for target.
+calibrate_heading/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/build.make outdoor_waypoint_nav/CMakeFiles/calibrate_heading.dir/build
+.PHONY : calibrate_heading/fast
+
+#=============================================================================
+# Target rules for targets named visualization_msgs_generate_messages_py
+
+# Build rule for target.
+visualization_msgs_generate_messages_py: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 visualization_msgs_generate_messages_py
+.PHONY : visualization_msgs_generate_messages_py
+
+# fast build rule for target.
+visualization_msgs_generate_messages_py/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_py.dir/build
+.PHONY : visualization_msgs_generate_messages_py/fast
+
+#=============================================================================
+# Target rules for targets named route_aim_test
+
+# Build rule for target.
+route_aim_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 route_aim_test
+.PHONY : route_aim_test
+
+# fast build rule for target.
+route_aim_test/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/build.make outdoor_waypoint_nav/CMakeFiles/route_aim_test.dir/build
+.PHONY : route_aim_test/fast
+
+#=============================================================================
+# Target rules for targets named collect_gps_waypoints
+
+# Build rule for target.
+collect_gps_waypoints: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 collect_gps_waypoints
+.PHONY : collect_gps_waypoints
+
+# fast build rule for target.
+collect_gps_waypoints/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/build.make outdoor_waypoint_nav/CMakeFiles/collect_gps_waypoints.dir/build
+.PHONY : collect_gps_waypoints/fast
+
+#=============================================================================
+# Target rules for targets named visualization_msgs_generate_messages_nodejs
+
+# Build rule for target.
+visualization_msgs_generate_messages_nodejs: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 visualization_msgs_generate_messages_nodejs
+.PHONY : visualization_msgs_generate_messages_nodejs
+
+# fast build rule for target.
+visualization_msgs_generate_messages_nodejs/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_nodejs.dir/build
+.PHONY : visualization_msgs_generate_messages_nodejs/fast
+
+#=============================================================================
+# Target rules for targets named visualization_msgs_generate_messages_eus
+
+# Build rule for target.
+visualization_msgs_generate_messages_eus: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 visualization_msgs_generate_messages_eus
+.PHONY : visualization_msgs_generate_messages_eus
+
+# fast build rule for target.
+visualization_msgs_generate_messages_eus/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_eus.dir/build
+.PHONY : visualization_msgs_generate_messages_eus/fast
+
+#=============================================================================
+# Target rules for targets named switch_controllers
+
+# Build rule for target.
+switch_controllers: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 switch_controllers
+.PHONY : switch_controllers
+
+# fast build rule for target.
+switch_controllers/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/build.make outdoor_waypoint_nav/CMakeFiles/switch_controllers.dir/build
+.PHONY : switch_controllers/fast
 
 #=============================================================================
 # Target rules for targets named run_tests_outdoor_waypoint_nav_roslaunch-check_launch
@@ -4432,30 +4393,134 @@ run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast:
 .PHONY : run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast
 
 #=============================================================================
-# Target rules for targets named _run_tests_outdoor_waypoint_nav_roslaunch-check
+# Target rules for targets named clean_test_results_outdoor_waypoint_nav
 
 # Build rule for target.
-_run_tests_outdoor_waypoint_nav_roslaunch-check: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_outdoor_waypoint_nav_roslaunch-check
-.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check
+clean_test_results_outdoor_waypoint_nav: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 clean_test_results_outdoor_waypoint_nav
+.PHONY : clean_test_results_outdoor_waypoint_nav
 
 # fast build rule for target.
-_run_tests_outdoor_waypoint_nav_roslaunch-check/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check.dir/build
-.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check/fast
+clean_test_results_outdoor_waypoint_nav/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/build.make outdoor_waypoint_nav/CMakeFiles/clean_test_results_outdoor_waypoint_nav.dir/build
+.PHONY : clean_test_results_outdoor_waypoint_nav/fast
 
 #=============================================================================
-# Target rules for targets named _run_tests_outdoor_waypoint_nav_roslaunch-check_launch
+# Target rules for targets named safety_node
 
 # Build rule for target.
-_run_tests_outdoor_waypoint_nav_roslaunch-check_launch: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_outdoor_waypoint_nav_roslaunch-check_launch
-.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check_launch
+safety_node: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 safety_node
+.PHONY : safety_node
 
 # fast build rule for target.
-_run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast:
-	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_roslaunch-check_launch.dir/build
-.PHONY : _run_tests_outdoor_waypoint_nav_roslaunch-check_launch/fast
+safety_node/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/safety_node.dir/build.make outdoor_waypoint_nav/CMakeFiles/safety_node.dir/build
+.PHONY : safety_node/fast
+
+#=============================================================================
+# Target rules for targets named gps_waypoint_continuous2
+
+# Build rule for target.
+gps_waypoint_continuous2: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 gps_waypoint_continuous2
+.PHONY : gps_waypoint_continuous2
+
+# fast build rule for target.
+gps_waypoint_continuous2/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/build.make outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous2.dir/build
+.PHONY : gps_waypoint_continuous2/fast
+
+#=============================================================================
+# Target rules for targets named visualization_msgs_generate_messages_cpp
+
+# Build rule for target.
+visualization_msgs_generate_messages_cpp: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 visualization_msgs_generate_messages_cpp
+.PHONY : visualization_msgs_generate_messages_cpp
+
+# fast build rule for target.
+visualization_msgs_generate_messages_cpp/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/build.make outdoor_waypoint_nav/CMakeFiles/visualization_msgs_generate_messages_cpp.dir/build
+.PHONY : visualization_msgs_generate_messages_cpp/fast
+
+#=============================================================================
+# Target rules for targets named gps_waypoint_continuous1
+
+# Build rule for target.
+gps_waypoint_continuous1: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 gps_waypoint_continuous1
+.PHONY : gps_waypoint_continuous1
+
+# fast build rule for target.
+gps_waypoint_continuous1/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/build.make outdoor_waypoint_nav/CMakeFiles/gps_waypoint_continuous1.dir/build
+.PHONY : gps_waypoint_continuous1/fast
+
+#=============================================================================
+# Target rules for targets named _run_tests_outdoor_waypoint_nav_gtest
+
+# Build rule for target.
+_run_tests_outdoor_waypoint_nav_gtest: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_outdoor_waypoint_nav_gtest
+.PHONY : _run_tests_outdoor_waypoint_nav_gtest
+
+# fast build rule for target.
+_run_tests_outdoor_waypoint_nav_gtest/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest.dir/build.make outdoor_waypoint_nav/CMakeFiles/_run_tests_outdoor_waypoint_nav_gtest.dir/build
+.PHONY : _run_tests_outdoor_waypoint_nav_gtest/fast
+
+#=============================================================================
+# Target rules for targets named plot_gps_waypoints
+
+# Build rule for target.
+plot_gps_waypoints: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 plot_gps_waypoints
+.PHONY : plot_gps_waypoints
+
+# fast build rule for target.
+plot_gps_waypoints/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/build.make outdoor_waypoint_nav/CMakeFiles/plot_gps_waypoints.dir/build
+.PHONY : plot_gps_waypoints/fast
+
+#=============================================================================
+# Target rules for targets named run_tests_outdoor_waypoint_nav_gtest
+
+# Build rule for target.
+run_tests_outdoor_waypoint_nav_gtest: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 run_tests_outdoor_waypoint_nav_gtest
+.PHONY : run_tests_outdoor_waypoint_nav_gtest
+
+# fast build rule for target.
+run_tests_outdoor_waypoint_nav_gtest/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest.dir/build
+.PHONY : run_tests_outdoor_waypoint_nav_gtest/fast
+
+#=============================================================================
+# Target rules for targets named run_tests_outdoor_waypoint_nav_gtest_route_aim_test
+
+# Build rule for target.
+run_tests_outdoor_waypoint_nav_gtest_route_aim_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 run_tests_outdoor_waypoint_nav_gtest_route_aim_test
+.PHONY : run_tests_outdoor_waypoint_nav_gtest_route_aim_test
+
+# fast build rule for target.
+run_tests_outdoor_waypoint_nav_gtest_route_aim_test/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/build.make outdoor_waypoint_nav/CMakeFiles/run_tests_outdoor_waypoint_nav_gtest_route_aim_test.dir/build
+.PHONY : run_tests_outdoor_waypoint_nav_gtest_route_aim_test/fast
+
+#=============================================================================
+# Target rules for targets named publish_waypoints_from_file
+
+# Build rule for target.
+publish_waypoints_from_file: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 publish_waypoints_from_file
+.PHONY : publish_waypoints_from_file
+
+# fast build rule for target.
+publish_waypoints_from_file/fast:
+	$(MAKE) -f outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/build.make outdoor_waypoint_nav/CMakeFiles/publish_waypoints_from_file.dir/build
+.PHONY : publish_waypoints_from_file/fast
 
 #=============================================================================
 # Target rules for targets named voxel_grid
@@ -8717,28 +8782,33 @@ help:
 	@echo "... move_base_msgs_generate_messages_lisp"
 	@echo "... move_base_msgs_generate_messages_eus"
 	@echo "... move_base_msgs_generate_messages_cpp"
-	@echo "... plot_gps_waypoints"
-	@echo "... publish_waypoints_from_file"
-	@echo "... gps_waypoint_continuous1"
-	@echo "... visualization_msgs_generate_messages_cpp"
-	@echo "... gps_waypoint_continuous2"
-	@echo "... clean_test_results_outdoor_waypoint_nav"
-	@echo "... switch_controllers"
-	@echo "... visualization_msgs_generate_messages_eus"
-	@echo "... visualization_msgs_generate_messages_nodejs"
-	@echo "... safety_node"
-	@echo "... visualization_msgs_generate_messages_py"
-	@echo "... calibrate_heading"
-	@echo "... _run_tests_outdoor_waypoint_nav"
-	@echo "... visualization_msgs_generate_messages_lisp"
-	@echo "... run_tests_outdoor_waypoint_nav"
-	@echo "... collect_gps_waypoints"
-	@echo "... gps_waypoint"
-	@echo "... gps_waypoint_mapping"
-	@echo "... run_tests_outdoor_waypoint_nav_roslaunch-check"
-	@echo "... run_tests_outdoor_waypoint_nav_roslaunch-check_launch"
 	@echo "... _run_tests_outdoor_waypoint_nav_roslaunch-check"
 	@echo "... _run_tests_outdoor_waypoint_nav_roslaunch-check_launch"
+	@echo "... _run_tests_outdoor_waypoint_nav_gtest_route_aim_test"
+	@echo "... run_tests_outdoor_waypoint_nav_roslaunch-check"
+	@echo "... gps_waypoint"
+	@echo "... gps_waypoint_mapping"
+	@echo "... run_tests_outdoor_waypoint_nav"
+	@echo "... visualization_msgs_generate_messages_lisp"
+	@echo "... _run_tests_outdoor_waypoint_nav"
+	@echo "... calibrate_heading"
+	@echo "... visualization_msgs_generate_messages_py"
+	@echo "... route_aim_test"
+	@echo "... collect_gps_waypoints"
+	@echo "... visualization_msgs_generate_messages_nodejs"
+	@echo "... visualization_msgs_generate_messages_eus"
+	@echo "... switch_controllers"
+	@echo "... run_tests_outdoor_waypoint_nav_roslaunch-check_launch"
+	@echo "... clean_test_results_outdoor_waypoint_nav"
+	@echo "... safety_node"
+	@echo "... gps_waypoint_continuous2"
+	@echo "... visualization_msgs_generate_messages_cpp"
+	@echo "... gps_waypoint_continuous1"
+	@echo "... _run_tests_outdoor_waypoint_nav_gtest"
+	@echo "... plot_gps_waypoints"
+	@echo "... run_tests_outdoor_waypoint_nav_gtest"
+	@echo "... run_tests_outdoor_waypoint_nav_gtest_route_aim_test"
+	@echo "... publish_waypoints_from_file"
 	@echo "... voxel_grid"
 	@echo "... _run_tests_voxel_grid"
 	@echo "... voxel_grid_tests"

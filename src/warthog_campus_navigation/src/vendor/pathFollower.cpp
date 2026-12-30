@@ -67,6 +67,7 @@ double pathTimeout = 0;    // s without a new path or odometry before stopping, 
 bool stopAtSwitchHold = false;
 double maxDecel = 0;       // m/s^2 for obstacles (no path, speed limit), 0: maxAccel
 double arcAngle = 0;       // rad, drive while turning up to this heading error, 0: off
+double arcYawRate = 0;     // rad/s the robot really reaches: sets the speed in bends, 0: maxYawRate
 
 float joySpeed = 0;
 float joySpeedRaw = 0;
@@ -234,6 +235,7 @@ int main(int argc, char** argv)
   nhPrivate.getParam("pathTimeout", pathTimeout);
   nhPrivate.getParam("stopAtSwitchHold", stopAtSwitchHold);
   nhPrivate.getParam("arcAngle", arcAngle);
+  nhPrivate.getParam("arcYawRate", arcYawRate);
   nhPrivate.getParam("maxDecel", maxDecel);
 
   ros::Subscriber subOdom = nh.subscribe<nav_msgs::Odometry> ("/state_estimation", 5, odomHandler);
@@ -355,7 +357,7 @@ int main(int argc, char** argv)
       const bool arcMode = arcAngle > dirDiffThre;
       if (arcMode) {
         local_planner::FollowerModel m;
-        m.max_speed = maxSpeed * joySpeed; m.max_accel = maxAccel; m.max_yaw_rate = maxYawRate * PI / 180.0;
+        m.max_speed = maxSpeed * joySpeed; m.max_accel = maxAccel; m.max_yaw_rate = arcYawRate > 0 ? min(arcYawRate, maxYawRate * PI / 180.0) : maxYawRate * PI / 180.0;
         m.drive_angle = dirDiffThre; m.stop_distance = stopDisThre; m.arc_angle = arcAngle;
         const float limit = pathSize <= 1 || switchHold ? 0 : local_planner::followerSpeed(
             m, dirDiff, dis, endDis, path.poses[0].header.frame_id == "turn_in_place");

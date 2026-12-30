@@ -1,0 +1,33 @@
+867f080492932afc9adff39d6373e3bb07b88c59 Wed Dec 30 09:53:42 2026 +0700 5
+ M outdoor_waypoint_nav/CMakeLists.txt
+ M outdoor_waypoint_nav/launch/outdoor/final_3D.launch
+ M outdoor_waypoint_nav/src/gps_waypoint.cpp
+ M outdoor_waypoint_nav/waypoint_files/points_3D.txt
+ D "outdoor_waypoint_nav/waypoint_files/points_obstacle (copy).txt"
+ D outdoor_waypoint_nav/waypoint_files/points_obstacle.txt
+ D outdoor_waypoint_nav/waypoint_files/points_sim.txt
+ D outdoor_waypoint_nav/waypoint_files/points_teb_sim.txt
+ D outdoor_waypoint_nav/waypoint_files/trajectory.csv
+ M warthog_campus_navigation/CMakeLists.txt
+ M warthog_campus_navigation/README.md
+ M warthog_campus_navigation/THIRD_PARTY.md
+ M warthog_campus_navigation/VALIDATION.md
+ M warthog_campus_navigation/include/warthog_campus_navigation/system_planner/footprint_planner.h
+ M warthog_campus_navigation/launch/local_planner_3D.launch
+ M warthog_campus_navigation/launch/move_base_3D.launch
+ M warthog_campus_navigation/launch/perception_3D.launch
+ M warthog_campus_navigation/launch/send_goals_3D.launch
+ M warthog_campus_navigation/package.xml
+ M warthog_campus_navigation/src/system_local_planner.cpp
+ M warthog_campus_navigation/src/vendor/campus_sensor_interface.cpp
+ M warthog_campus_navigation/src/vendor/localPlanner.cpp
+ M warthog_campus_navigation/src/vendor/pathFollower.cpp
+ M warthog_campus_navigation/test/footprint_test.cpp
+ M warthog_campus_navigation/test/run_integration.py
+?? outdoor_waypoint_nav/include/
+?? outdoor_waypoint_nav/test/route_aim_test.cpp
+?? outdoor_waypoint_nav/waypoint_files/points_3D (copy).txt
+?? warthog_campus_navigation/config/self_occlusion.yaml
+?? warthog_campus_navigation/launch/record_3D.launch
+?? warthog_campus_navigation/scripts/run_recorder_3d.py
+?? warthog_campus_navigation/test/route_simulation.py

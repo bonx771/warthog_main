@@ -124,7 +124,7 @@ physical stopping distance must be measured on the real terrain.
 ```text
 waypoint k (GPS -> map) -> StraightLinePlanner: straight segment robot -> waypoint
 raw LiDAR + wheel/IMU EKF + IMU roll/pitch
-  -> campusSensorInterface: deskew, body self-filter, odom-frame registration
+  -> campusSensorInterface: deskew, body and echo filter, odom-frame registration
   -> campusTerrainAnalysis
   -> systemLocalPlanner + systemPathFollower   (all obstacle avoidance)
   -> SystemLocalPlanner plugin in move_base
@@ -146,13 +146,30 @@ raw LiDAR + wheel/IMU EKF + IMU roll/pitch
   drivable. Put waypoints at every corner.
 - **Continuous motion through waypoints.** Within the arrival radius the next
   goal replaces the current one without a stop.
+- **Rounded corners.** From `corner_preview_distance` before a waypoint (twice the
+  arrival radius, `send_goals_3D.launch`; 0: off) the goal sender publishes
+  `/campus_3d/route_aim`, a point that moves on along the next leg, and the plugin
+  sends that to the local planner instead of the goal. Goals, arrival radii,
+  skipping and HOME do not change. Corners sharper than 100 degrees are left
+  alone: there the robot changes between forward and reverse. Without a fresh aim
+  (0.5 s) the robot heads for the goal itself.
+- **Straight in the open.** The path library has directions 10 degrees apart, so
+  the robot used to alternate between two of them. When the goal is less than
+  `direct_goal_angle` off and everything along the straight way is farther than
+  `preferred_clearance`, it goes straight to the goal. This path passes the same
+  body, rotation and 2 s motion checks; near obstacles nothing changes.
+- **LiDAR echoes from the robot itself.** `config/self_occlusion.yaml` lists where
+  the body blocks the LiDAR. Points on such rays are echoes; the ones 1.2 m below
+  the ground made the road at the front right an obstacle. Measure the
+  table again after moving the LiDAR or mounting anything on the lid.
 - **Waypoints occupied by an obstacle** are skipped when the robot has driven
   past them (within 4 m; 1 m before that when it is over 1 m to the side), or after 15 s without progress within 3.5 m. This is
   only allowed while `command_guard_3d` reports `tracking`, and never for the
   last waypoint.
 
-The arrival radius cuts corners: up to 1.5 m with precise RTK, 3 m with ordinary
-GPS. With closely spaced waypoints use RTK.
+The arrival radius cuts corners: the robot passes a corner waypoint within the
+arrival radius (3 m), in simulation 1-2.9 m beside it. Where that is too much,
+add a waypoint or lower `waypoint_arrival_radius_m`; the rounding follows it.
 
 The former `CampusLocalPlanner`, `TerrainLayer` and `config/planner_3d.yaml` are
 still in the package but no launch file uses them.
@@ -161,7 +178,8 @@ still in the package but no launch file uses them.
 
 | `final_3D.launch` argument | Default | Meaning |
 |---|---|---|
-| `max_speed`, `max_yaw_rate` | 1.00, 0.50 | speed limits (m/s, rad/s) |
+| `max_speed`, `max_yaw_rate` | 1.00, 0.80 | speed limits (m/s, rad/s); the heading jump lock of `localization_guard_3d` scales with `max_yaw_rate` |
+| `arc_yaw_rate` | 0.50 | the yaw rate the real robot reaches; sets the speed in bends and the motion assumed by the collision checks |
 | `arc_drive_angle` | 1.0 | drives while turning up to this heading error (rad); `0`: turns on the spot |
 | `near_obstacle_speed` | 0.5 | speed when the path passes close to obstacles (from 0.8 m clearance down); never stops the robot; `0`: off |
 | `max_decel` | 1.5 | braking for a blocked path or that limit (m/s2); bends use `max_accel` |
@@ -169,6 +187,7 @@ still in the package but no launch file uses them.
 | `two_way_drive` | true | `false`: never drive backwards |
 | `footprint_safety_margin` | 0.0 | forbidden band around the body (m) |
 | `preferred_clearance`, `clearance_weight` | 0.6, 0.9 | soft preference for distance, never stops the robot |
+| `direct_goal_angle` | 20 | goes straight to a goal this close to the driving direction (degrees) when the way is clear; `0`: off |
 | `lidar_min_range` | 1.2 | must equal `min_distance` of rslidar_sdk |
 
 `lidar_x/y/z`, `command_output_enabled`, `launch_rviz` and the sensor/localization
@@ -188,12 +207,16 @@ RViz shows `/move_base/NavfnROS/plan` (straight line), `/campus_3d/path` (what
 the robot follows), the swept body along it, and `/campus_3d/terrain_map`.
 `Collision Points` is available but off.
 
-The forward speed in a bend follows from `max_yaw_rate`, so the robot stays on
-the checked arc. Where an arc does not fit between obstacles it turns on the
+The forward speed in a bend follows from `arc_yaw_rate`, so the robot stays on
+the checked arc. `max_yaw_rate` only limits the command: the wheels need more than
+the wanted rate to overcome scrubbing. Raising `arc_yaw_rate` with it made the
+robot touch obstacles in narrow places in simulation. Where an arc does not fit between obstacles it turns on the
 spot first.
 
 Limits: with zero margin the body can pass obstacles, including people, within
-a few centimetres. The LiDAR reports nothing closer than 1.2 m; obstacles there
+a few centimetres. After a change of turning direction the real robot follows the new
+command only 1-2 s later (scrubbing wheels), so it can graze the entrance of a
+narrow passage behind a corner: 1 of 13 simulated passages, 2.4 m wide. The LiDAR reports nothing closer than 1.2 m; obstacles there
 are remembered while the robot drives past (at most 20 s) and for about 5 s
 once it stands still, then the robot drives on. Someone standing right in front
 of the bumper is therefore forgotten; a smaller `min_distance` in rslidar_sdk (and
@@ -223,6 +246,12 @@ tests the former planner, which is no longer used.
 source /home/cuong/warthog/devel_3d/setup.bash
 python3 /home/cuong/warthog/src/warthog_campus_navigation/test/run_integration.py
 ```
+
+`test/route_simulation.py <scene>` drives a route through the real nodes in a
+closed loop: ray-cast LiDAR (`--echo` adds the echoes of the real one) and a robot
+that turns as sluggishly as in the logs. It prints time, turning, speed drops and
+the clearance to the obstacles; run two or three at the same time at most, or
+the nodes get too little CPU.
 
 The integration script starts its own localhost master, disables all hardware
 drivers, publishes only to a private test velocity topic, supplies synthetic

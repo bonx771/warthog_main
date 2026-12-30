@@ -24,6 +24,8 @@
 #include <cctype>
 #include <math.h>
 #include <limits>
+#include <memory>
+#include <outdoor_waypoint_nav/route_aim.h>
 
 
 
@@ -122,6 +124,9 @@ double rtk_goal_retry_delay = 1.0;
 // behavior). An intermediate goal is replaced while driving instead of being
 // cancelled, and a waypoint covered by an obstacle does not hold the route.
 bool smooth_waypoint_transition = false;
+// Aim that moves around the corners of the route, for the local planner only.
+std::string corner_aim_topic;
+double corner_preview_distance = 0.0;
 double skip_passed_waypoint_distance = 0.0;
 double skip_blocked_waypoint_timeout = 0.0;
 double skip_blocked_waypoint_distance = 3.5;
@@ -2420,11 +2425,13 @@ int main(int argc, char** argv)
     ros::param::param<double>("/outdoor_waypoint_nav/skip_blocked_waypoint_timeout", skip_blocked_waypoint_timeout, 0.0);
     ros::param::param<double>("/outdoor_waypoint_nav/skip_blocked_waypoint_distance", skip_blocked_waypoint_distance, 3.5);
     ros::param::param<std::string>("/outdoor_waypoint_nav/skip_blocked_status_topic", skip_blocked_status_topic, "");
+    ros::param::param<std::string>("/outdoor_waypoint_nav/corner_aim_topic", corner_aim_topic, "");
+    ros::param::param<double>("/outdoor_waypoint_nav/corner_preview_distance", corner_preview_distance, 0.0);
     // The robot's roscore outlives the launch files. Consume these so a later
     // launch of another flow does not inherit them; send_goals_3D sets them again.
     for(const char* name : {"smooth_waypoint_transition", "skip_passed_waypoint_distance",
                             "skip_blocked_waypoint_timeout", "skip_blocked_waypoint_distance",
-                            "skip_blocked_status_topic"})
+                            "skip_blocked_status_topic", "corner_aim_topic", "corner_preview_distance"})
     {
         ros::param::del(std::string("/outdoor_waypoint_nav/") + name);
     }
@@ -2641,6 +2648,16 @@ int main(int argc, char** argv)
         ROS_WARN("Could not capture initial robot yaw before driving. Will retry before first goal.");
     }
 
+    std::unique_ptr<ros::Publisher> corner_aim_publisher;
+    outdoor_waypoint_nav::RouteAim corner_aim;
+    ros::Time corner_aim_time(0);
+    if(!corner_aim_topic.empty() && corner_preview_distance > 0.0)
+    {
+        corner_aim_publisher.reset(
+            new ros::Publisher(n.advertise<geometry_msgs::PointStamped>(corner_aim_topic, 1)));
+        corner_aim.preview = corner_preview_distance;
+    }
+
     // Iterate through vector of waypoints for setting goals
     for(iter = waypointVect.begin() + (startWaypointIndex - 1);
         iter < waypointVect.end();
@@ -2774,6 +2791,31 @@ int main(int argc, char** argv)
                 return 0;
             }
             have_prev_point = true;
+        }
+
+        // Previous, current and following way points. Only a few metres beyond the
+        // current one matter, way points are collected at least 1 m apart.
+        std::vector<outdoor_waypoint_nav::RoutePoint> aim_route;
+        if(corner_aim_publisher)
+        {
+            geometry_msgs::PointStamped before = map_prev;
+            if(have_prev_point || tryGetRobotPointInFrame(tf_listener, goal_frame, before))
+            {
+                aim_route.push_back({before.point.x, before.point.y});
+                aim_route.push_back({map_point.point.x, map_point.point.y});
+                for(std::size_t k = next_waypoint_offset;
+                    !final_point && k < waypointVect.size() && k < next_waypoint_offset + 10;
+                    ++k)
+                {
+                    geometry_msgs::PointStamped later;
+                    if(!resolveWaypointGoalPoint(
+                           tf_listener, k, waypointVect[k].first, waypointVect[k].second, later))
+                    {
+                        break;
+                    }
+                    aim_route.push_back({later.point.x, later.point.y});
+                }
+            }
         }
 
         bool waypoint_reached = false;
@@ -2958,6 +3000,27 @@ int main(int argc, char** argv)
                     (navigation_goal_is_virtual || navigation_goal_is_proxy) ?
                         true : final_point,
                     preview_goal_sent);
+
+                geometry_msgs::PointStamped aim_robot;
+                if(!aim_route.empty() && !navigation_goal_is_virtual && !navigation_goal_is_proxy &&
+                   tryGetRobotPointInFrame(tf_listener, goal_frame, aim_robot))
+                {
+                    const ros::Time now = ros::Time::now();
+                    const double dt = (now - corner_aim_time).toSec();
+                    if(dt < 0.0 || dt > 1.0)
+                    {
+                        corner_aim.reset();
+                    }
+                    corner_aim_time = now;
+                    const outdoor_waypoint_nav::RoutePoint aim = corner_aim.update(
+                        aim_route, {aim_robot.point.x, aim_robot.point.y}, dt);
+                    geometry_msgs::PointStamped message;
+                    message.header.frame_id = goal_frame;
+                    message.header.stamp = now;
+                    message.point.x = aim.x;
+                    message.point.y = aim.y;
+                    corner_aim_publisher->publish(message);
+                }
 
                 geometry_msgs::PointStamped robot_point;
                 if(tryGetRobotPointInFrame(tf_listener, waypoint_marker_frame, robot_point))

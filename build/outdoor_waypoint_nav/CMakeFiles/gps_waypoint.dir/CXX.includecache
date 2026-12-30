@@ -6,6 +6,14 @@
 
 #IncludeRegexTransform: 
 
+/home/cuong/warthog/src/outdoor_waypoint_nav/include/outdoor_waypoint_nav/route_aim.h
+algorithm
+-
+cmath
+-
+vector
+-
+
 /home/cuong/warthog/src/outdoor_waypoint_nav/src/gps_waypoint.cpp
 ros/ros.h
 -
@@ -58,6 +66,10 @@ cctype
 math.h
 -
 limits
+-
+memory
+-
+outdoor_waypoint_nav/route_aim.h
 -
 
 /home/cuong/warthog/src/robot_localization/include/robot_localization/navsat_conversions.h

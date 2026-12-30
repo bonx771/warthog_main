@@ -24,6 +24,7 @@ catkin_package()
 roslaunch_add_file_check(launch)
 
 include_directories(
+  include
   ${catkin_INCLUDE_DIRS}
 )
 add_executable(gps_waypoint src/gps_waypoint.cpp)
@@ -99,3 +100,7 @@ catkin_install_python(PROGRAMS
   scripts/sim_rtk_adapter.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
+
+if(CATKIN_ENABLE_TESTING)
+  catkin_add_gtest(route_aim_test test/route_aim_test.cpp)
+endif()
