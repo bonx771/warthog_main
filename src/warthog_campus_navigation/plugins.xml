@@ -5,4 +5,13 @@
   <class name="warthog_campus_navigation/TerrainLayer" type="warthog_campus_navigation::TerrainLayer" base_class_type="costmap_2d::Layer">
     <description>Ground-relative obstacle and terrain cost layer for global and local planning.</description>
   </class>
+  <class name="warthog_campus_navigation/StraightLinePlanner" type="warthog_campus_navigation::StraightLinePlanner" base_class_type="nav_core::BaseGlobalPlanner">
+    <description>Straight path to the next waypoint; ignores the costmap.</description>
+  </class>
+  <class name="warthog_campus_navigation/SystemLocalPlanner" type="warthog_campus_navigation::SystemLocalPlanner" base_class_type="nav_core::BaseLocalPlanner">
+    <description>localPlanner/pathFollower of system_campus_outdoor.launch driven by move_base goals.</description>
+  </class>
+  <class name="warthog_campus_navigation/FreeSpaceLayer" type="warthog_campus_navigation::FreeSpaceLayer" base_class_type="costmap_2d::Layer">
+    <description>Keeps a costmap free; no sensor data is projected to 2D.</description>
+  </class>
 </library>

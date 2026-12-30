@@ -83,16 +83,61 @@ warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/terrain_laye
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/warthog_campus_plugins.dir/src/terrain_layer.cpp.s"
 	cd /home/cuong/warthog/build/warthog_campus_navigation && /usr/bin/aarch64-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/cuong/warthog/src/warthog_campus_navigation/src/terrain_layer.cpp -o CMakeFiles/warthog_campus_plugins.dir/src/terrain_layer.cpp.s
 
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.o: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/flags.make
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/src/straight_line_planner.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/cuong/warthog/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.o"
+	cd /home/cuong/warthog/build/warthog_campus_navigation && /usr/bin/aarch64-linux-gnu-g++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.o -c /home/cuong/warthog/src/warthog_campus_navigation/src/straight_line_planner.cpp
+
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.i"
+	cd /home/cuong/warthog/build/warthog_campus_navigation && /usr/bin/aarch64-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/cuong/warthog/src/warthog_campus_navigation/src/straight_line_planner.cpp > CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.i
+
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.s"
+	cd /home/cuong/warthog/build/warthog_campus_navigation && /usr/bin/aarch64-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/cuong/warthog/src/warthog_campus_navigation/src/straight_line_planner.cpp -o CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.s
+
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.o: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/flags.make
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/src/system_local_planner.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/cuong/warthog/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.o"
+	cd /home/cuong/warthog/build/warthog_campus_navigation && /usr/bin/aarch64-linux-gnu-g++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.o -c /home/cuong/warthog/src/warthog_campus_navigation/src/system_local_planner.cpp
+
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.i"
+	cd /home/cuong/warthog/build/warthog_campus_navigation && /usr/bin/aarch64-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/cuong/warthog/src/warthog_campus_navigation/src/system_local_planner.cpp > CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.i
+
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.s"
+	cd /home/cuong/warthog/build/warthog_campus_navigation && /usr/bin/aarch64-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/cuong/warthog/src/warthog_campus_navigation/src/system_local_planner.cpp -o CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.s
+
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.o: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/flags.make
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/src/free_space_layer.cpp
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/cuong/warthog/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.o"
+	cd /home/cuong/warthog/build/warthog_campus_navigation && /usr/bin/aarch64-linux-gnu-g++  $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -o CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.o -c /home/cuong/warthog/src/warthog_campus_navigation/src/free_space_layer.cpp
+
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.i"
+	cd /home/cuong/warthog/build/warthog_campus_navigation && /usr/bin/aarch64-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/cuong/warthog/src/warthog_campus_navigation/src/free_space_layer.cpp > CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.i
+
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.s"
+	cd /home/cuong/warthog/build/warthog_campus_navigation && /usr/bin/aarch64-linux-gnu-g++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/cuong/warthog/src/warthog_campus_navigation/src/free_space_layer.cpp -o CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.s
+
 # Object files for target warthog_campus_plugins
 warthog_campus_plugins_OBJECTS = \
 "CMakeFiles/warthog_campus_plugins.dir/src/campus_local_planner.cpp.o" \
-"CMakeFiles/warthog_campus_plugins.dir/src/terrain_layer.cpp.o"
+"CMakeFiles/warthog_campus_plugins.dir/src/terrain_layer.cpp.o" \
+"CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.o" \
+"CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.o" \
+"CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.o"
 
 # External object files for target warthog_campus_plugins
 warthog_campus_plugins_EXTERNAL_OBJECTS =
 
 /home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/campus_local_planner.cpp.o
 /home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/terrain_layer.cpp.o
+/home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.o
+/home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.o
+/home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.o
 /home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make
 /home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so: /home/cuong/warthog/devel/lib/libwarthog_campus_core.so
 /home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so: /home/cuong/warthog/devel/lib/liblayers.so
@@ -320,7 +365,7 @@ warthog_campus_plugins_EXTERNAL_OBJECTS =
 /home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so: /usr/lib/aarch64-linux-gnu/libpcl_octree.so
 /home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so: /usr/lib/aarch64-linux-gnu/libpcl_common.so
 /home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/cuong/warthog/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX shared library /home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/cuong/warthog/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Linking CXX shared library /home/cuong/warthog/devel/lib/libwarthog_campus_plugins.so"
 	cd /home/cuong/warthog/build/warthog_campus_navigation && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/warthog_campus_plugins.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

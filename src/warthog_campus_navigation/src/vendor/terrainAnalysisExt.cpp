@@ -25,6 +25,7 @@
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
 #include <pcl_conversions/pcl_conversions.h>
+#include <warthog_campus_navigation/ground_slope.h>
 
 using namespace std;
 
@@ -43,6 +44,12 @@ double voxelTimeUpdateThre = 2.0;
 double lowerBoundZ = -1.5;
 double upperBoundZ = 1.0;
 double disRatioZ = 0.1;
+
+// Slope compensation (off by default: original campus behavior).
+bool slopeCompensation = false;
+double maxCompSlope = 15.0;   // deg
+double disNoiseRatio = 0.0;   // m of elevation tolerance per m of distance
+double disNoiseStart = 2.0;   // m
 bool checkTerrainConn = true;
 double terrainUnderVehicle = -0.75;
 double terrainConnThre = 0.5;
@@ -76,6 +83,8 @@ float terrainVoxelUpdateTime[terrainVoxelNum] = { 0 };
 float planarVoxelElev[planarVoxelNum] = { 0 };
 int planarVoxelConn[planarVoxelNum] = { 0 };
 vector<float> planarPointElev[planarVoxelNum];
+// 0.4 m cells and sparse far rings: +-2.4 m window, 0.8 - 2.4 m baseline
+warthog_campus_navigation::GroundSlope groundSlope(planarVoxelWidth, planarVoxelSize, 6, 2, 6);
 queue<int> planarVoxelQueue;
 
 double laserCloudTime = 0;
@@ -186,6 +195,10 @@ int main(int argc, char** argv)
   nhPrivate.getParam("lowerBoundZ", lowerBoundZ);
   nhPrivate.getParam("upperBoundZ", upperBoundZ);
   nhPrivate.getParam("disRatioZ", disRatioZ);
+  nhPrivate.getParam("slopeCompensation", slopeCompensation);
+  nhPrivate.getParam("maxCompSlope", maxCompSlope);
+  nhPrivate.getParam("disNoiseRatio", disNoiseRatio);
+  nhPrivate.getParam("disNoiseStart", disNoiseStart);
   nhPrivate.getParam("checkTerrainConn", checkTerrainConn);
   nhPrivate.getParam("terrainUnderVehicle", terrainUnderVehicle);
   nhPrivate.getParam("terrainConnThre", terrainConnThre);
@@ -369,6 +382,18 @@ int main(int argc, char** argv)
       }
 
       int terrainCloudSize = terrainCloud->points.size();
+      if (slopeCompensation)
+      {
+        groundSlope.reset();
+        for (int i = 0; i < terrainCloudSize; i++)
+        {
+          point = terrainCloud->points[i];
+          float dis = hypot(point.x - vehicleX, point.y - vehicleY);
+          if (point.z - vehicleZ > lowerBoundZ - disRatioZ * dis && point.z - vehicleZ < upperBoundZ + disRatioZ * dis)
+            groundSlope.add(point.x - vehicleX, point.y - vehicleY, point.z);
+        }
+        groundSlope.estimate(maxCompSlope);
+      }
       for (int i = 0; i < terrainCloudSize; i++)
       {
         point = terrainCloud->points[i];
@@ -389,7 +414,10 @@ int main(int argc, char** argv)
             {
               if (indX + dX >= 0 && indX + dX < planarVoxelWidth && indY + dY >= 0 && indY + dY < planarVoxelWidth)
               {
-                planarPointElev[planarVoxelWidth * (indX + dX) + indY + dY].push_back(point.z);
+                planarPointElev[planarVoxelWidth * (indX + dX) + indY + dY].push_back(
+                    slopeCompensation ? point.z - groundSlope.offset(point.x - vehicleX, point.y - vehicleY,
+                                                                     indX + dX, indY + dY)
+                                      : point.z);
               }
             }
           }
@@ -502,7 +530,11 @@ int main(int argc, char** argv)
           if (indX >= 0 && indX < planarVoxelWidth && indY >= 0 && indY < planarVoxelWidth)
           {
             int ind = planarVoxelWidth * indX + indY;
-            float disZ = fabs(point.z - planarVoxelElev[ind]);
+            float slopeZ = slopeCompensation
+                               ? groundSlope.offset(point.x - vehicleX, point.y - vehicleY, indX, indY)
+                               : 0;
+            float disZ = fabs(point.z - slopeZ - planarVoxelElev[ind]);
+            disZ = warthog_campus_navigation::removeDistanceNoise(disZ, dis, disNoiseRatio, disNoiseStart);
             if (disZ < vehicleHeight && (planarVoxelConn[ind] == 2 || !checkTerrainConn))
             {
               terrainCloudElev->push_back(point);

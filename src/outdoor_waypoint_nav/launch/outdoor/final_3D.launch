@@ -14,12 +14,25 @@
   <arg name="lidar_x" default="0.0"/>
   <arg name="lidar_y" default="0.0"/>
   <arg name="lidar_z" default="0.93"/>
-  <arg name="max_speed" default="0.50"/>
+  <arg name="max_speed" default="1.00"/>
   <arg name="max_yaw_rate" default="0.50"/>
   <arg name="two_way_drive" default="true"/>
-  <arg name="require_observed_ground" default="false"/>
-  <arg name="max_slope_deg" default="25.0"/>
-  <arg name="max_cross_slope_deg" default="20.0"/>
+  <!-- Lệch hướng dưới mức này (rad) thì vừa tiến vừa quay; 0 = luôn xoay tại chỗ. -->
+  <arg name="arc_drive_angle" default="1.0"/>
+  <!-- Sát vật cản (đường đi hở dưới 0.8 m) thì giảm dần về tốc độ này, không dừng. 0 = tắt. -->
+  <arg name="near_obstacle_speed" default="0.5"/>
+  <!-- Phanh (m/s2) khi hết đường đi hoặc sát vật cản; vào cua vẫn dùng max_accel. -->
+  <arg name="max_decel" default="1.5"/>
+  <!-- Gia tốc và tham số tránh vật cản lấy từ system_campus_outdoor.launch.
+       footprint_safety_margin: vùng cấm quanh xe (m), 0 = chỉ cấm chạm thân. -->
+  <arg name="max_accel" default="0.50"/>
+  <arg name="max_yaw_accel" default="1.50"/>
+  <arg name="footprint_safety_margin" default="0.0"/>
+  <!-- Chỉ là ưu tiên đi xa vật cản, không làm xe dừng. AEDE dùng 0.4/0.5; ở đây
+       waypoint dày làm xe lách sát hơn nên tăng lên 0.6/0.9 (tối đa 1.0). -->
+  <arg name="preferred_clearance" default="0.6"/>
+  <arg name="clearance_weight" default="0.9"/>
+  <arg name="lidar_min_range" default="1.2"/>
   <arg name="enable_lidar_deskew" default="true"/>
   <arg name="imu_serial_port" default="/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_AQ00TCCT-if00-port0"/>
   <arg name="gps_serial_port" default="/dev/serial/by-id/usb-1a86_USB2.0-Ser_-if00-port0"/>
@@ -51,14 +64,24 @@
     <arg name="cloud_topic" value="$(arg cloud_topic)"/>
     <arg name="enable_lidar_deskew" value="$(arg enable_lidar_deskew)"/>
   </include>
-  <include file="$(find warthog_campus_navigation)/launch/move_base_3D.launch">
+  <!-- Đi thẳng tới waypoint kế tiếp; localPlanner lo toàn bộ việc tránh vật cản. -->
+  <include file="$(find warthog_campus_navigation)/launch/move_base_3D.launch"/>
+  <include file="$(find warthog_campus_navigation)/launch/local_planner_3D.launch">
     <arg name="max_speed" value="$(arg max_speed)"/>
     <arg name="max_yaw_rate" value="$(arg max_yaw_rate)"/>
+    <arg name="max_accel" value="$(arg max_accel)"/>
+    <arg name="max_yaw_accel" value="$(arg max_yaw_accel)"/>
     <arg name="two_way_drive" value="$(arg two_way_drive)"/>
-    <arg name="require_navigation_ready" value="$(arg run_startup_guard)"/>
-    <arg name="require_observed_ground" value="$(arg require_observed_ground)"/>
-    <arg name="max_slope_deg" value="$(arg max_slope_deg)"/>
-    <arg name="max_cross_slope_deg" value="$(arg max_cross_slope_deg)"/>
+    <arg name="arc_drive_angle" value="$(arg arc_drive_angle)"/>
+    <arg name="near_obstacle_speed" value="$(arg near_obstacle_speed)"/>
+    <arg name="max_decel" value="$(arg max_decel)"/>
+    <arg name="lidar_x" value="$(arg lidar_x)"/>
+    <arg name="lidar_y" value="$(arg lidar_y)"/>
+    <arg name="lidar_z" value="$(arg lidar_z)"/>
+    <arg name="footprint_safety_margin" value="$(arg footprint_safety_margin)"/>
+    <arg name="preferred_clearance" value="$(arg preferred_clearance)"/>
+    <arg name="clearance_weight" value="$(arg clearance_weight)"/>
+    <arg name="lidar_min_range" value="$(arg lidar_min_range)"/>
   </include>
   <node if="$(arg run_startup_guard)" pkg="outdoor_waypoint_nav" type="localization_guard_obstacle.py"
         name="localization_guard_3d" output="screen" required="true">
@@ -76,6 +99,9 @@
     <param name="max_speed" value="$(arg max_speed)"/>
     <param name="max_yaw_rate" value="$(arg max_yaw_rate)"/>
     <param name="two_way_drive" value="$(arg two_way_drive)"/>
+    <param name="max_accel" value="$(arg max_accel)"/>
+    <param name="max_decel" value="$(arg max_decel)"/>
+    <param name="max_yaw_accel" value="$(arg max_yaw_accel)"/>
     <param name="output_topic" value="$(arg command_output_topic)"/>
     <param name="cloud_topic" value="$(arg cloud_topic)"/>
   </node>

@@ -32,7 +32,16 @@ class CommandGuard:
         self.max_linear = float(rospy.get_param("~max_speed", 0.5))
         self.max_angular = float(rospy.get_param("~max_yaw_rate", 0.5))
         self.allow_reverse = bool(rospy.get_param("~two_way_drive", True))
-        if min(self.sensor_timeout, self.command_timeout, self.max_linear, self.max_angular) <= 0:
+        # Same ramp as cmdVelSafetyBridge of system_campus_outdoor.launch: it is
+        # applied while tracking only, every stop reason still stops at once.
+        self.max_accel = float(rospy.get_param("~max_accel", 0.5))
+        self.max_yaw_accel = float(rospy.get_param("~max_yaw_accel", 1.5))
+        # Slowing down may be faster: pathFollower decides when it has to be.
+        self.max_decel = max(self.max_accel, float(rospy.get_param("~max_decel", self.max_accel)))
+        self.ramp = (0.0, 0.0)
+        self.last_update = time.monotonic()
+        if min(self.sensor_timeout, self.command_timeout, self.max_linear, self.max_angular,
+               self.max_accel, self.max_yaw_accel) <= 0:
             raise ValueError("Command guard timeouts and limits must be positive")
         self.output = rospy.Publisher(rospy.get_param("~output_topic", "/cmd_vel"), Twist, queue_size=1)
         self.status = rospy.Publisher("~status", String, queue_size=1, latch=True)
@@ -136,14 +145,30 @@ class CommandGuard:
             return "stale_command"
         return "tracking"
 
+    @staticmethod
+    def approach(current, target, step):
+        return current + max(-step, min(step, target - current))
+
     def update(self, _event):
         with self.lock:
             reason = self.stop_reason(rospy.Time.now(), time.monotonic())
             output = Twist()
-            if reason == "tracking":
+            now = time.monotonic()
+            dt = min(max(now - self.last_update, 0.0), 0.1)
+            self.last_update = now
+            # An explicit zero (goal reached or cancelled) is not repeated by
+            # move_base: finish its ramp instead of cutting the speed.
+            finishing = (reason == "stale_command" and self.command is not None and
+                         self.command.linear.x == 0 and self.command.angular.z == 0)
+            if reason == "tracking" or finishing:
                 minimum = -self.max_linear if self.allow_reverse else 0.0
-                output.linear.x = max(minimum, min(self.max_linear, self.command.linear.x))
-                output.angular.z = max(-self.max_angular, min(self.max_angular, self.command.angular.z))
+                linear = max(minimum, min(self.max_linear, self.command.linear.x))
+                angular = max(-self.max_angular, min(self.max_angular, self.command.angular.z))
+                slowing = not finishing and linear * self.ramp[0] >= 0 and abs(linear) < abs(self.ramp[0])
+                output.linear.x = self.approach(self.ramp[0], linear,
+                                                (self.max_decel if slowing else self.max_accel) * dt)
+                output.angular.z = self.approach(self.ramp[1], angular, self.max_yaw_accel * dt)
+            self.ramp = (output.linear.x, output.angular.z)
             self.output.publish(output)
             if reason != self.last_reason:
                 self.last_reason = reason

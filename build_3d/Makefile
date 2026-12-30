@@ -285,6 +285,19 @@ gtest/fast:
 .PHONY : gtest/fast
 
 #=============================================================================
+# Target rules for targets named run_tests_warthog_campus_navigation_gtest_system_footprint_test
+
+# Build rule for target.
+run_tests_warthog_campus_navigation_gtest_system_footprint_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 run_tests_warthog_campus_navigation_gtest_system_footprint_test
+.PHONY : run_tests_warthog_campus_navigation_gtest_system_footprint_test
+
+# fast build rule for target.
+run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build
+.PHONY : run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast
+
+#=============================================================================
 # Target rules for targets named _run_tests_warthog_campus_navigation_gtest_campus_core_test
 
 # Build rule for target.
@@ -322,6 +335,19 @@ run_tests_warthog_campus_navigation: cmake_check_build_system
 run_tests_warthog_campus_navigation/fast:
 	$(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/build
 .PHONY : run_tests_warthog_campus_navigation/fast
+
+#=============================================================================
+# Target rules for targets named _run_tests_warthog_campus_navigation_gtest_system_footprint_test
+
+# Build rule for target.
+_run_tests_warthog_campus_navigation_gtest_system_footprint_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_warthog_campus_navigation_gtest_system_footprint_test
+.PHONY : _run_tests_warthog_campus_navigation_gtest_system_footprint_test
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build
+.PHONY : _run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast
 
 #=============================================================================
 # Target rules for targets named campusTerrainAnalysis
@@ -532,6 +558,19 @@ bond_generate_messages_eus/fast:
 .PHONY : bond_generate_messages_eus/fast
 
 #=============================================================================
+# Target rules for targets named systemLocalPlanner
+
+# Build rule for target.
+systemLocalPlanner: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 systemLocalPlanner
+.PHONY : systemLocalPlanner
+
+# fast build rule for target.
+systemLocalPlanner/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/build.make warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/build
+.PHONY : systemLocalPlanner/fast
+
+#=============================================================================
 # Target rules for targets named campusSensorInterface
 
 # Build rule for target.
@@ -673,6 +712,19 @@ std_srvs_generate_messages_cpp: cmake_check_build_system
 std_srvs_generate_messages_cpp/fast:
 	$(MAKE) -f warthog_campus_navigation/CMakeFiles/std_srvs_generate_messages_cpp.dir/build.make warthog_campus_navigation/CMakeFiles/std_srvs_generate_messages_cpp.dir/build
 .PHONY : std_srvs_generate_messages_cpp/fast
+
+#=============================================================================
+# Target rules for targets named systemPathFollower
+
+# Build rule for target.
+systemPathFollower: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 systemPathFollower
+.PHONY : systemPathFollower
+
+# fast build rule for target.
+systemPathFollower/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/build.make warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/build
+.PHONY : systemPathFollower/fast
 
 #=============================================================================
 # Target rules for targets named campusTerrainAnalysisExt
@@ -1468,6 +1520,19 @@ tf2_msgs_generate_messages_nodejs/fast:
 .PHONY : tf2_msgs_generate_messages_nodejs/fast
 
 #=============================================================================
+# Target rules for targets named system_footprint_test
+
+# Build rule for target.
+system_footprint_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 system_footprint_test
+.PHONY : system_footprint_test
+
+# fast build rule for target.
+system_footprint_test/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/build
+.PHONY : system_footprint_test/fast
+
+#=============================================================================
 # Target rules for targets named costmap_2d_generate_messages_py
 
 # Build rule for target.
@@ -1762,9 +1827,11 @@ help:
 	@echo "... gmock"
 	@echo "... gtest_main"
 	@echo "... gtest"
+	@echo "... run_tests_warthog_campus_navigation_gtest_system_footprint_test"
 	@echo "... _run_tests_warthog_campus_navigation_gtest_campus_core_test"
 	@echo "... run_tests_warthog_campus_navigation_gtest_campus_core_test"
 	@echo "... run_tests_warthog_campus_navigation"
+	@echo "... _run_tests_warthog_campus_navigation_gtest_system_footprint_test"
 	@echo "... campusTerrainAnalysis"
 	@echo "... warthog_campus_plugins"
 	@echo "... warthog_campus_core"
@@ -1781,6 +1848,7 @@ help:
 	@echo "... bond_generate_messages_nodejs"
 	@echo "... bond_generate_messages_lisp"
 	@echo "... bond_generate_messages_eus"
+	@echo "... systemLocalPlanner"
 	@echo "... campusSensorInterface"
 	@echo "... nodelet_generate_messages_nodejs"
 	@echo "... nodelet_generate_messages_eus"
@@ -1792,6 +1860,7 @@ help:
 	@echo "... std_srvs_generate_messages_eus"
 	@echo "... _run_tests_warthog_campus_navigation"
 	@echo "... std_srvs_generate_messages_cpp"
+	@echo "... systemPathFollower"
 	@echo "... campusTerrainAnalysisExt"
 	@echo "... topic_tools_generate_messages_cpp"
 	@echo "... visualization_msgs_generate_messages_py"
@@ -1853,6 +1922,7 @@ help:
 	@echo "... std_msgs_generate_messages_lisp"
 	@echo "... costmap_2d_generate_messages_nodejs"
 	@echo "... tf2_msgs_generate_messages_nodejs"
+	@echo "... system_footprint_test"
 	@echo "... costmap_2d_generate_messages_py"
 	@echo "... costmap_2d_gencfg"
 	@echo "... dynamic_reconfigure_generate_messages_cpp"

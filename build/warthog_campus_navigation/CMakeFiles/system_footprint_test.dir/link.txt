@@ -1,0 +1,1 @@
+/usr/bin/aarch64-linux-gnu-g++  -g  -rdynamic CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.o  -o /home/cuong/warthog/devel/lib/warthog_campus_navigation/system_footprint_test   -L/home/cuong/warthog/build/gtest  -Wl,-rpath,/home/cuong/warthog/build/gtest:/home/cuong/warthog/build/gtest/lib ../gtest/lib/libgtestd.so -lpthread 

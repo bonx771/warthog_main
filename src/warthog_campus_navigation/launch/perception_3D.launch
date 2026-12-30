@@ -2,6 +2,8 @@
 <launch>
   <arg name="cloud_topic" default="/rslidar_points"/>
   <arg name="enable_lidar_deskew" default="true"/>
+  <!-- Bản đồ mở rộng chỉ còn để xem, không dùng cho điều hướng. -->
+  <arg name="run_terrain_ext" default="false"/>
   <group ns="campus_3d">
     <rosparam file="$(find warthog_campus_navigation)/config/terrain_analysis_3d.yaml"/>
     <remap from="/state_estimation" to="/campus_3d/state_estimation"/>
@@ -21,7 +23,7 @@
       <param name="base_frame" value="base_link"/>
       <param name="sensor_frame" value="rslidar"/>
       <param name="state_child_frame" value="campus_sensor_3d"/>
-      <param name="publish_sensor_tf" value="false"/>
+      <param name="publish_sensor_tf" value="true"/>
       <param name="publish_state_on_odom" value="true"/>
       <param name="use_imu_roll_pitch" value="true"/>
       <param name="enable_deskew" value="$(arg enable_lidar_deskew)"/>
@@ -33,10 +35,10 @@
       <param name="history_duration" value="2.0"/>
       <param name="tf_timeout" value="0.10"/>
       <param name="terrain_exclusion_radius" value="0.0"/>
-      <param name="self_filter_half_length" value="0.80"/>
-      <param name="self_filter_half_width" value="0.73"/>
+      <param name="self_filter_half_length" value="0.78"/>
+      <param name="self_filter_half_width" value="0.71"/>
       <param name="self_filter_min_z" value="-0.45"/>
-      <param name="self_filter_max_z" value="1.50"/>
+      <param name="self_filter_max_z" value="1.30"/>
       <param name="adjust_z_from_terrain" value="true"/>
       <param name="base_height_above_ground" value="0.30"/>
       <param name="terrain_radius" value="0.8"/>
@@ -48,6 +50,6 @@
     <node pkg="warthog_campus_navigation" type="campusTerrainAnalysis" name="terrain_analysis" output="screen" required="true">
       <remap from="/terrain_map" to="/campus_3d/terrain_map_raw"/>
     </node>
-    <node pkg="warthog_campus_navigation" type="campusTerrainAnalysisExt" name="terrain_analysis_ext" output="screen" required="true"/>
+    <node if="$(arg run_terrain_ext)" pkg="warthog_campus_navigation" type="campusTerrainAnalysisExt" name="terrain_analysis_ext" output="screen" required="true"/>
   </group>
 </launch>

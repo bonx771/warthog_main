@@ -16,6 +16,7 @@
 #include <sensor_msgs/NavSatFix.h>
 #include <sensor_msgs/NavSatStatus.h>
 #include <std_msgs/Bool.h>
+#include <std_msgs/String.h>
 #include <std_msgs/Float64.h>
 #include <std_msgs/Int32.h>
 #include <visualization_msgs/Marker.h>
@@ -117,6 +118,23 @@ double rtk_fix_timeout = 1.0;
 double rtk_max_horizontal_stddev = 0.20;
 double rtk_initial_fix_wait_timeout = 10.0;
 double rtk_goal_retry_delay = 1.0;
+// Dense routes (3D flow only; all off by default, so other launches keep their
+// behavior). An intermediate goal is replaced while driving instead of being
+// cancelled, and a waypoint covered by an obstacle does not hold the route.
+bool smooth_waypoint_transition = false;
+double skip_passed_waypoint_distance = 0.0;
+double skip_blocked_waypoint_timeout = 0.0;
+double skip_blocked_waypoint_distance = 3.5;
+// Time only counts as "blocked" while this status is "tracking": an emergency
+// stop, an operator stop or missing sensor data must never skip a waypoint.
+std::string skip_blocked_status_topic;
+bool motion_allowed = false;
+
+void motionStatusCB(const std_msgs::String::ConstPtr& msg)
+{
+    motion_allowed = msg->data == "tracking";
+}
+
 bool navigation_failure_retry_enabled = false;
 double navigation_failure_retry_delay = 1.0;
 int navigation_failure_max_retries = 0;
@@ -857,6 +875,42 @@ void publishReachedWaypointMarker(
     marker.color.b = 0.0;
     marker.lifetime = ros::Duration(0.0);
     marker_pub.publish(marker);
+}
+
+// The robot crossed the bisector of the incoming and outgoing segments of an
+// intermediate waypoint, i.e. it went around the waypoint. A U-turn has no
+// usable bisector and is never skipped this way.
+bool waypointPassed(
+    const geometry_msgs::PointStamped& previous,
+    const geometry_msgs::PointStamped& waypoint,
+    const geometry_msgs::PointStamped& next,
+    const geometry_msgs::PointStamped& robot,
+    double max_distance)
+{
+    const double in_x = waypoint.point.x - previous.point.x;
+    const double in_y = waypoint.point.y - previous.point.y;
+    const double out_x = next.point.x - waypoint.point.x;
+    const double out_y = next.point.y - waypoint.point.y;
+    const double in = std::hypot(in_x, in_y);
+    const double out = std::hypot(out_x, out_y);
+    if(in < 0.05 || out < 0.05)
+    {
+        return false;
+    }
+    const double dir_x = in_x / in + out_x / out;
+    const double dir_y = in_y / in + out_y / out;
+    if(std::hypot(dir_x, dir_y) < 0.5)
+    {
+        return false;
+    }
+    const double dx = robot.point.x - waypoint.point.x;
+    const double dy = robot.point.y - waypoint.point.y;
+    const double length = std::hypot(dir_x, dir_y);
+    const double along = ((dx * dir_x) + (dy * dir_y)) / length;
+    const double beside = std::abs((dx * dir_y) - (dy * dir_x)) / length;
+    // Driving around it more than 1 m to the side: move on 1 m earlier. A goal
+    // abeam would make a two-way robot switch between forward and reverse.
+    return std::hypot(dx, dy) <= max_distance && along > (beside > 1.0 ? -1.0 : 0.0);
 }
 
 void publishReachedWaypointIndex(
@@ -2361,6 +2415,19 @@ int main(int argc, char** argv)
     blocked_waypoint_proxy_radius_step = std::max(0.05, blocked_waypoint_proxy_radius_step);
     blocked_waypoint_proxy_angular_samples = std::max(4, blocked_waypoint_proxy_angular_samples);
     blocked_waypoint_proxy_max_candidates_per_retry = std::max(1, blocked_waypoint_proxy_max_candidates_per_retry);
+    ros::param::param<bool>("/outdoor_waypoint_nav/smooth_waypoint_transition", smooth_waypoint_transition, false);
+    ros::param::param<double>("/outdoor_waypoint_nav/skip_passed_waypoint_distance", skip_passed_waypoint_distance, 0.0);
+    ros::param::param<double>("/outdoor_waypoint_nav/skip_blocked_waypoint_timeout", skip_blocked_waypoint_timeout, 0.0);
+    ros::param::param<double>("/outdoor_waypoint_nav/skip_blocked_waypoint_distance", skip_blocked_waypoint_distance, 3.5);
+    ros::param::param<std::string>("/outdoor_waypoint_nav/skip_blocked_status_topic", skip_blocked_status_topic, "");
+    // The robot's roscore outlives the launch files. Consume these so a later
+    // launch of another flow does not inherit them; send_goals_3D sets them again.
+    for(const char* name : {"smooth_waypoint_transition", "skip_passed_waypoint_distance",
+                            "skip_blocked_waypoint_timeout", "skip_blocked_waypoint_distance",
+                            "skip_blocked_status_topic"})
+    {
+        ros::param::del(std::string("/outdoor_waypoint_nav/") + name);
+    }
     make_plan_service_wait_timeout = std::max(0.0, make_plan_service_wait_timeout);
     global_costmap_timeout = std::max(0.0, global_costmap_timeout);
     proactive_proxy_max_cost = std::max(0, std::min(100, proactive_proxy_max_cost));
@@ -2438,6 +2505,11 @@ int main(int argc, char** argv)
         n.subscribe(global_costmap_topic, 1, globalCostmapCB);
     ros::Subscriber subScan = n.subscribe("/front/scan", 20, scanCB);
     ros::Subscriber subSafetyReplan = n.subscribe(safety_replan_topic, 10, safetyReplanCB);
+    ros::Subscriber subMotionStatus;
+    if(!skip_blocked_status_topic.empty())
+    {
+        subMotionStatus = n.subscribe(skip_blocked_status_topic, 5, motionStatusCB);
+    }
     ROS_INFO(
         "Obstacle navigation resilience: retry=%s delay=%.1fs max_retries=%d "
         "(0=unlimited), move_base_reconnect=%.1fs (0=unlimited), "
@@ -2706,6 +2778,11 @@ int main(int argc, char** argv)
 
         bool waypoint_reached = false;
         bool marker_turned_green = false;
+        // State of the obstacle-covered-waypoint rules for this waypoint.
+        geometry_msgs::PointStamped segment_start = map_prev;
+        bool have_segment_start = have_prev_point;
+        double closest_distance = std::numeric_limits<double>::infinity();
+        ros::Time last_progress_time = ros::Time::now();
         int recovery_attempt_count = 0;
         int navigation_failure_retry_count = 0;
         int proxy_search_round = 0;
@@ -2864,8 +2941,11 @@ int main(int argc, char** argv)
                        totalWaypoints))
                 {
                     waypoint_reached_by_rtk = true;
-                    ac.cancelGoal();
-                    publishStop(pubRecoveryCmd);
+                    if(!smooth_waypoint_transition || final_point)
+                    {
+                        ac.cancelGoal();
+                        publishStop(pubRecoveryCmd);
+                    }
                     break;
                 }
 
@@ -2885,6 +2965,39 @@ int main(int argc, char** argv)
                     const double dx = robot_point.point.x - active_map_point.point.x;
                     const double dy = robot_point.point.y - active_map_point.point.y;
                     const double distance_to_waypoint = std::sqrt((dx * dx) + (dy * dy));
+
+                    if(!final_point)
+                    {
+                        if(!have_segment_start)
+                        {
+                            segment_start = robot_point;
+                            have_segment_start = true;
+                        }
+                        const ros::Time now = ros::Time::now();
+                        if(distance_to_waypoint < closest_distance - 0.25 ||
+                           distance_to_waypoint > skip_blocked_waypoint_distance ||
+                           !motion_allowed)
+                        {
+                            closest_distance = std::min(closest_distance, distance_to_waypoint);
+                            last_progress_time = now;
+                        }
+                        const bool passed = skip_passed_waypoint_distance > 0.0 &&
+                            waypointPassed(segment_start, active_map_point, map_next,
+                                           robot_point, skip_passed_waypoint_distance);
+                        const bool blocked = skip_blocked_waypoint_timeout > 0.0 &&
+                            (now - last_progress_time).toSec() > skip_blocked_waypoint_timeout;
+                        if(passed || blocked)
+                        {
+                            ROS_WARN(
+                                "Waypoint %d/%d %s at %.2f m from it. Continuing with the next waypoint.",
+                                currentWaypointIndex,
+                                totalWaypoints,
+                                passed ? "was driven around" : "could not be approached any further",
+                                distance_to_waypoint);
+                            waypoint_reached_by_radius = true;
+                            break;
+                        }
+                    }
 
                     if(!preview_goal_sent && distance_to_waypoint <= waypoint_heading_preview_radius)
                     {

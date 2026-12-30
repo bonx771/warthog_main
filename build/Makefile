@@ -6889,238 +6889,17 @@ run_tests_teb_local_planner_gtest_test_teb_basics/fast:
 .PHONY : run_tests_teb_local_planner_gtest_test_teb_basics/fast
 
 #=============================================================================
-# Target rules for targets named _run_tests_warthog_campus_navigation_gtest_campus_core_test
+# Target rules for targets named systemLocalPlanner
 
 # Build rule for target.
-_run_tests_warthog_campus_navigation_gtest_campus_core_test: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_warthog_campus_navigation_gtest_campus_core_test
-.PHONY : _run_tests_warthog_campus_navigation_gtest_campus_core_test
+systemLocalPlanner: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 systemLocalPlanner
+.PHONY : systemLocalPlanner
 
 # fast build rule for target.
-_run_tests_warthog_campus_navigation_gtest_campus_core_test/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build
-.PHONY : _run_tests_warthog_campus_navigation_gtest_campus_core_test/fast
-
-#=============================================================================
-# Target rules for targets named run_tests_warthog_campus_navigation_gtest_campus_core_test
-
-# Build rule for target.
-run_tests_warthog_campus_navigation_gtest_campus_core_test: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 run_tests_warthog_campus_navigation_gtest_campus_core_test
-.PHONY : run_tests_warthog_campus_navigation_gtest_campus_core_test
-
-# fast build rule for target.
-run_tests_warthog_campus_navigation_gtest_campus_core_test/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build
-.PHONY : run_tests_warthog_campus_navigation_gtest_campus_core_test/fast
-
-#=============================================================================
-# Target rules for targets named _run_tests_warthog_campus_navigation_gtest
-
-# Build rule for target.
-_run_tests_warthog_campus_navigation_gtest: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_warthog_campus_navigation_gtest
-.PHONY : _run_tests_warthog_campus_navigation_gtest
-
-# fast build rule for target.
-_run_tests_warthog_campus_navigation_gtest/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build
-.PHONY : _run_tests_warthog_campus_navigation_gtest/fast
-
-#=============================================================================
-# Target rules for targets named run_tests_warthog_campus_navigation_gtest
-
-# Build rule for target.
-run_tests_warthog_campus_navigation_gtest: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 run_tests_warthog_campus_navigation_gtest
-.PHONY : run_tests_warthog_campus_navigation_gtest
-
-# fast build rule for target.
-run_tests_warthog_campus_navigation_gtest/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/build
-.PHONY : run_tests_warthog_campus_navigation_gtest/fast
-
-#=============================================================================
-# Target rules for targets named run_tests_warthog_campus_navigation
-
-# Build rule for target.
-run_tests_warthog_campus_navigation: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 run_tests_warthog_campus_navigation
-.PHONY : run_tests_warthog_campus_navigation
-
-# fast build rule for target.
-run_tests_warthog_campus_navigation/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/build
-.PHONY : run_tests_warthog_campus_navigation/fast
-
-#=============================================================================
-# Target rules for targets named pcl_ros_gencfg
-
-# Build rule for target.
-pcl_ros_gencfg: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 pcl_ros_gencfg
-.PHONY : pcl_ros_gencfg
-
-# fast build rule for target.
-pcl_ros_gencfg/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/build
-.PHONY : pcl_ros_gencfg/fast
-
-#=============================================================================
-# Target rules for targets named _run_tests_warthog_campus_navigation
-
-# Build rule for target.
-_run_tests_warthog_campus_navigation: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_warthog_campus_navigation
-.PHONY : _run_tests_warthog_campus_navigation
-
-# fast build rule for target.
-_run_tests_warthog_campus_navigation/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/build
-.PHONY : _run_tests_warthog_campus_navigation/fast
-
-#=============================================================================
-# Target rules for targets named pcl_msgs_generate_messages_lisp
-
-# Build rule for target.
-pcl_msgs_generate_messages_lisp: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 pcl_msgs_generate_messages_lisp
-.PHONY : pcl_msgs_generate_messages_lisp
-
-# fast build rule for target.
-pcl_msgs_generate_messages_lisp/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/build
-.PHONY : pcl_msgs_generate_messages_lisp/fast
-
-#=============================================================================
-# Target rules for targets named pcl_msgs_generate_messages_py
-
-# Build rule for target.
-pcl_msgs_generate_messages_py: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 pcl_msgs_generate_messages_py
-.PHONY : pcl_msgs_generate_messages_py
-
-# fast build rule for target.
-pcl_msgs_generate_messages_py/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/build
-.PHONY : pcl_msgs_generate_messages_py/fast
-
-#=============================================================================
-# Target rules for targets named campusTerrainAnalysisExt
-
-# Build rule for target.
-campusTerrainAnalysisExt: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 campusTerrainAnalysisExt
-.PHONY : campusTerrainAnalysisExt
-
-# fast build rule for target.
-campusTerrainAnalysisExt/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/build.make warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/build
-.PHONY : campusTerrainAnalysisExt/fast
-
-#=============================================================================
-# Target rules for targets named pcl_msgs_generate_messages_cpp
-
-# Build rule for target.
-pcl_msgs_generate_messages_cpp: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 pcl_msgs_generate_messages_cpp
-.PHONY : pcl_msgs_generate_messages_cpp
-
-# fast build rule for target.
-pcl_msgs_generate_messages_cpp/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/build
-.PHONY : pcl_msgs_generate_messages_cpp/fast
-
-#=============================================================================
-# Target rules for targets named warthog_campus_plugins
-
-# Build rule for target.
-warthog_campus_plugins: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 warthog_campus_plugins
-.PHONY : warthog_campus_plugins
-
-# fast build rule for target.
-warthog_campus_plugins/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build
-.PHONY : warthog_campus_plugins/fast
-
-#=============================================================================
-# Target rules for targets named pcl_msgs_generate_messages_nodejs
-
-# Build rule for target.
-pcl_msgs_generate_messages_nodejs: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 pcl_msgs_generate_messages_nodejs
-.PHONY : pcl_msgs_generate_messages_nodejs
-
-# fast build rule for target.
-pcl_msgs_generate_messages_nodejs/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/build
-.PHONY : pcl_msgs_generate_messages_nodejs/fast
-
-#=============================================================================
-# Target rules for targets named clean_test_results_warthog_campus_navigation
-
-# Build rule for target.
-clean_test_results_warthog_campus_navigation: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 clean_test_results_warthog_campus_navigation
-.PHONY : clean_test_results_warthog_campus_navigation
-
-# fast build rule for target.
-clean_test_results_warthog_campus_navigation/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/build
-.PHONY : clean_test_results_warthog_campus_navigation/fast
-
-#=============================================================================
-# Target rules for targets named pcl_msgs_generate_messages_eus
-
-# Build rule for target.
-pcl_msgs_generate_messages_eus: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 pcl_msgs_generate_messages_eus
-.PHONY : pcl_msgs_generate_messages_eus
-
-# fast build rule for target.
-pcl_msgs_generate_messages_eus/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/build
-.PHONY : pcl_msgs_generate_messages_eus/fast
-
-#=============================================================================
-# Target rules for targets named campusSensorInterface
-
-# Build rule for target.
-campusSensorInterface: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 campusSensorInterface
-.PHONY : campusSensorInterface
-
-# fast build rule for target.
-campusSensorInterface/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/build.make warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/build
-.PHONY : campusSensorInterface/fast
-
-#=============================================================================
-# Target rules for targets named campusTerrainAnalysis
-
-# Build rule for target.
-campusTerrainAnalysis: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 campusTerrainAnalysis
-.PHONY : campusTerrainAnalysis
-
-# fast build rule for target.
-campusTerrainAnalysis/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/build.make warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/build
-.PHONY : campusTerrainAnalysis/fast
-
-#=============================================================================
-# Target rules for targets named nodelet_topic_tools_gencfg
-
-# Build rule for target.
-nodelet_topic_tools_gencfg: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 nodelet_topic_tools_gencfg
-.PHONY : nodelet_topic_tools_gencfg
-
-# fast build rule for target.
-nodelet_topic_tools_gencfg/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/build.make warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/build
-.PHONY : nodelet_topic_tools_gencfg/fast
+systemLocalPlanner/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/build.make warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/build
+.PHONY : systemLocalPlanner/fast
 
 #=============================================================================
 # Target rules for targets named warthog_campus_core
@@ -7136,6 +6915,188 @@ warthog_campus_core/fast:
 .PHONY : warthog_campus_core/fast
 
 #=============================================================================
+# Target rules for targets named campusTerrainAnalysis
+
+# Build rule for target.
+campusTerrainAnalysis: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 campusTerrainAnalysis
+.PHONY : campusTerrainAnalysis
+
+# fast build rule for target.
+campusTerrainAnalysis/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/build.make warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/build
+.PHONY : campusTerrainAnalysis/fast
+
+#=============================================================================
+# Target rules for targets named clean_test_results_warthog_campus_navigation
+
+# Build rule for target.
+clean_test_results_warthog_campus_navigation: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 clean_test_results_warthog_campus_navigation
+.PHONY : clean_test_results_warthog_campus_navigation
+
+# fast build rule for target.
+clean_test_results_warthog_campus_navigation/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/build
+.PHONY : clean_test_results_warthog_campus_navigation/fast
+
+#=============================================================================
+# Target rules for targets named system_footprint_test
+
+# Build rule for target.
+system_footprint_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 system_footprint_test
+.PHONY : system_footprint_test
+
+# fast build rule for target.
+system_footprint_test/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/build
+.PHONY : system_footprint_test/fast
+
+#=============================================================================
+# Target rules for targets named warthog_campus_plugins
+
+# Build rule for target.
+warthog_campus_plugins: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 warthog_campus_plugins
+.PHONY : warthog_campus_plugins
+
+# fast build rule for target.
+warthog_campus_plugins/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build
+.PHONY : warthog_campus_plugins/fast
+
+#=============================================================================
+# Target rules for targets named nodelet_topic_tools_gencfg
+
+# Build rule for target.
+nodelet_topic_tools_gencfg: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 nodelet_topic_tools_gencfg
+.PHONY : nodelet_topic_tools_gencfg
+
+# fast build rule for target.
+nodelet_topic_tools_gencfg/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/build.make warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/build
+.PHONY : nodelet_topic_tools_gencfg/fast
+
+#=============================================================================
+# Target rules for targets named pcl_msgs_generate_messages_cpp
+
+# Build rule for target.
+pcl_msgs_generate_messages_cpp: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 pcl_msgs_generate_messages_cpp
+.PHONY : pcl_msgs_generate_messages_cpp
+
+# fast build rule for target.
+pcl_msgs_generate_messages_cpp/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/build
+.PHONY : pcl_msgs_generate_messages_cpp/fast
+
+#=============================================================================
+# Target rules for targets named campusTerrainAnalysisExt
+
+# Build rule for target.
+campusTerrainAnalysisExt: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 campusTerrainAnalysisExt
+.PHONY : campusTerrainAnalysisExt
+
+# fast build rule for target.
+campusTerrainAnalysisExt/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/build.make warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/build
+.PHONY : campusTerrainAnalysisExt/fast
+
+#=============================================================================
+# Target rules for targets named _run_tests_warthog_campus_navigation_gtest_system_footprint_test
+
+# Build rule for target.
+_run_tests_warthog_campus_navigation_gtest_system_footprint_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_warthog_campus_navigation_gtest_system_footprint_test
+.PHONY : _run_tests_warthog_campus_navigation_gtest_system_footprint_test
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build
+.PHONY : _run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast
+
+#=============================================================================
+# Target rules for targets named pcl_msgs_generate_messages_py
+
+# Build rule for target.
+pcl_msgs_generate_messages_py: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 pcl_msgs_generate_messages_py
+.PHONY : pcl_msgs_generate_messages_py
+
+# fast build rule for target.
+pcl_msgs_generate_messages_py/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/build
+.PHONY : pcl_msgs_generate_messages_py/fast
+
+#=============================================================================
+# Target rules for targets named pcl_msgs_generate_messages_lisp
+
+# Build rule for target.
+pcl_msgs_generate_messages_lisp: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 pcl_msgs_generate_messages_lisp
+.PHONY : pcl_msgs_generate_messages_lisp
+
+# fast build rule for target.
+pcl_msgs_generate_messages_lisp/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/build
+.PHONY : pcl_msgs_generate_messages_lisp/fast
+
+#=============================================================================
+# Target rules for targets named pcl_msgs_generate_messages_eus
+
+# Build rule for target.
+pcl_msgs_generate_messages_eus: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 pcl_msgs_generate_messages_eus
+.PHONY : pcl_msgs_generate_messages_eus
+
+# fast build rule for target.
+pcl_msgs_generate_messages_eus/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/build
+.PHONY : pcl_msgs_generate_messages_eus/fast
+
+#=============================================================================
+# Target rules for targets named _run_tests_warthog_campus_navigation
+
+# Build rule for target.
+_run_tests_warthog_campus_navigation: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_warthog_campus_navigation
+.PHONY : _run_tests_warthog_campus_navigation
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/build
+.PHONY : _run_tests_warthog_campus_navigation/fast
+
+#=============================================================================
+# Target rules for targets named pcl_ros_gencfg
+
+# Build rule for target.
+pcl_ros_gencfg: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 pcl_ros_gencfg
+.PHONY : pcl_ros_gencfg
+
+# fast build rule for target.
+pcl_ros_gencfg/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/build
+.PHONY : pcl_ros_gencfg/fast
+
+#=============================================================================
+# Target rules for targets named pcl_msgs_generate_messages_nodejs
+
+# Build rule for target.
+pcl_msgs_generate_messages_nodejs: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 pcl_msgs_generate_messages_nodejs
+.PHONY : pcl_msgs_generate_messages_nodejs
+
+# fast build rule for target.
+pcl_msgs_generate_messages_nodejs/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/build
+.PHONY : pcl_msgs_generate_messages_nodejs/fast
+
+#=============================================================================
 # Target rules for targets named campus_core_test
 
 # Build rule for target.
@@ -7147,6 +7108,110 @@ campus_core_test: cmake_check_build_system
 campus_core_test/fast:
 	$(MAKE) -f warthog_campus_navigation/CMakeFiles/campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/campus_core_test.dir/build
 .PHONY : campus_core_test/fast
+
+#=============================================================================
+# Target rules for targets named run_tests_warthog_campus_navigation
+
+# Build rule for target.
+run_tests_warthog_campus_navigation: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 run_tests_warthog_campus_navigation
+.PHONY : run_tests_warthog_campus_navigation
+
+# fast build rule for target.
+run_tests_warthog_campus_navigation/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/build
+.PHONY : run_tests_warthog_campus_navigation/fast
+
+#=============================================================================
+# Target rules for targets named campusSensorInterface
+
+# Build rule for target.
+campusSensorInterface: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 campusSensorInterface
+.PHONY : campusSensorInterface
+
+# fast build rule for target.
+campusSensorInterface/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/build.make warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/build
+.PHONY : campusSensorInterface/fast
+
+#=============================================================================
+# Target rules for targets named run_tests_warthog_campus_navigation_gtest
+
+# Build rule for target.
+run_tests_warthog_campus_navigation_gtest: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 run_tests_warthog_campus_navigation_gtest
+.PHONY : run_tests_warthog_campus_navigation_gtest
+
+# fast build rule for target.
+run_tests_warthog_campus_navigation_gtest/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/build
+.PHONY : run_tests_warthog_campus_navigation_gtest/fast
+
+#=============================================================================
+# Target rules for targets named _run_tests_warthog_campus_navigation_gtest
+
+# Build rule for target.
+_run_tests_warthog_campus_navigation_gtest: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_warthog_campus_navigation_gtest
+.PHONY : _run_tests_warthog_campus_navigation_gtest
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation_gtest/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build
+.PHONY : _run_tests_warthog_campus_navigation_gtest/fast
+
+#=============================================================================
+# Target rules for targets named run_tests_warthog_campus_navigation_gtest_campus_core_test
+
+# Build rule for target.
+run_tests_warthog_campus_navigation_gtest_campus_core_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 run_tests_warthog_campus_navigation_gtest_campus_core_test
+.PHONY : run_tests_warthog_campus_navigation_gtest_campus_core_test
+
+# fast build rule for target.
+run_tests_warthog_campus_navigation_gtest_campus_core_test/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build
+.PHONY : run_tests_warthog_campus_navigation_gtest_campus_core_test/fast
+
+#=============================================================================
+# Target rules for targets named systemPathFollower
+
+# Build rule for target.
+systemPathFollower: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 systemPathFollower
+.PHONY : systemPathFollower
+
+# fast build rule for target.
+systemPathFollower/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/build.make warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/build
+.PHONY : systemPathFollower/fast
+
+#=============================================================================
+# Target rules for targets named run_tests_warthog_campus_navigation_gtest_system_footprint_test
+
+# Build rule for target.
+run_tests_warthog_campus_navigation_gtest_system_footprint_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 run_tests_warthog_campus_navigation_gtest_system_footprint_test
+.PHONY : run_tests_warthog_campus_navigation_gtest_system_footprint_test
+
+# fast build rule for target.
+run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build
+.PHONY : run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast
+
+#=============================================================================
+# Target rules for targets named _run_tests_warthog_campus_navigation_gtest_campus_core_test
+
+# Build rule for target.
+_run_tests_warthog_campus_navigation_gtest_campus_core_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_warthog_campus_navigation_gtest_campus_core_test
+.PHONY : _run_tests_warthog_campus_navigation_gtest_campus_core_test
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation_gtest_campus_core_test/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build
+.PHONY : _run_tests_warthog_campus_navigation_gtest_campus_core_test/fast
 
 #=============================================================================
 # Target rules for targets named run_tests_warthog_control
@@ -8861,26 +8926,31 @@ help:
 	@echo "... _run_tests_teb_local_planner"
 	@echo "... run_tests_teb_local_planner_gtest"
 	@echo "... run_tests_teb_local_planner_gtest_test_teb_basics"
-	@echo "... _run_tests_warthog_campus_navigation_gtest_campus_core_test"
-	@echo "... run_tests_warthog_campus_navigation_gtest_campus_core_test"
-	@echo "... _run_tests_warthog_campus_navigation_gtest"
-	@echo "... run_tests_warthog_campus_navigation_gtest"
-	@echo "... run_tests_warthog_campus_navigation"
-	@echo "... pcl_ros_gencfg"
-	@echo "... _run_tests_warthog_campus_navigation"
-	@echo "... pcl_msgs_generate_messages_lisp"
-	@echo "... pcl_msgs_generate_messages_py"
-	@echo "... campusTerrainAnalysisExt"
-	@echo "... pcl_msgs_generate_messages_cpp"
-	@echo "... warthog_campus_plugins"
-	@echo "... pcl_msgs_generate_messages_nodejs"
-	@echo "... clean_test_results_warthog_campus_navigation"
-	@echo "... pcl_msgs_generate_messages_eus"
-	@echo "... campusSensorInterface"
-	@echo "... campusTerrainAnalysis"
-	@echo "... nodelet_topic_tools_gencfg"
+	@echo "... systemLocalPlanner"
 	@echo "... warthog_campus_core"
+	@echo "... campusTerrainAnalysis"
+	@echo "... clean_test_results_warthog_campus_navigation"
+	@echo "... system_footprint_test"
+	@echo "... warthog_campus_plugins"
+	@echo "... nodelet_topic_tools_gencfg"
+	@echo "... pcl_msgs_generate_messages_cpp"
+	@echo "... campusTerrainAnalysisExt"
+	@echo "... _run_tests_warthog_campus_navigation_gtest_system_footprint_test"
+	@echo "... pcl_msgs_generate_messages_py"
+	@echo "... pcl_msgs_generate_messages_lisp"
+	@echo "... pcl_msgs_generate_messages_eus"
+	@echo "... _run_tests_warthog_campus_navigation"
+	@echo "... pcl_ros_gencfg"
+	@echo "... pcl_msgs_generate_messages_nodejs"
 	@echo "... campus_core_test"
+	@echo "... run_tests_warthog_campus_navigation"
+	@echo "... campusSensorInterface"
+	@echo "... run_tests_warthog_campus_navigation_gtest"
+	@echo "... _run_tests_warthog_campus_navigation_gtest"
+	@echo "... run_tests_warthog_campus_navigation_gtest_campus_core_test"
+	@echo "... systemPathFollower"
+	@echo "... run_tests_warthog_campus_navigation_gtest_system_footprint_test"
+	@echo "... _run_tests_warthog_campus_navigation_gtest_campus_core_test"
 	@echo "... run_tests_warthog_control"
 	@echo "... _run_tests_warthog_control"
 	@echo "... _run_tests_warthog_control_roslaunch-check"

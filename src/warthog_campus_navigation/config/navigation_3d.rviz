@@ -458,9 +458,25 @@ Visualization Manager:
     Radius: 0.03
     Shaft Diameter: 0.1
     Shaft Length: 0.1
-    Topic: /move_base/CampusLocalPlanner/local_plan
+    Topic: /campus_3d/path
     Unreliable: false
     Value: true
+  - Class: rviz/Marker
+    Enabled: true
+    Marker Topic: /campus_3d/local_planner/selected_swept_footprint
+    Name: Selected Swept Footprint
+    Namespaces:
+      {}
+    Queue Size: 10
+    Value: true
+  - Class: rviz/Marker
+    Enabled: false
+    Marker Topic: /campus_3d/local_planner/collision_points
+    Name: Collision Points
+    Namespaces:
+      {}
+    Queue Size: 10
+    Value: false
   - Alpha: 1
     Axes Length: 1
     Axes Radius: 0.1
@@ -495,8 +511,8 @@ Visualization Manager:
     Value: true
   - Alpha: 0.45
     Class: rviz/Map
-    Color Scheme: costmap
-    Draw Behind: false
+    Color Scheme: map
+    Draw Behind: true
     Enabled: true
     Name: Global Costmap
     Topic: /move_base/global_costmap/costmap

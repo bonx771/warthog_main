@@ -1,64 +1,33 @@
+# Both costmaps are intentionally free (white). move_base needs them to exist,
+# but no 3D data is projected to 2D: obstacles are handled by localPlanner from
+# /campus_3d/terrain_map only.
 global_costmap:
   global_frame: map
   robot_base_frame: base_link
-  update_frequency: 5.0
-  publish_frequency: 2.0
+  update_frequency: 2.0
+  publish_frequency: 1.0
   width: 160.0
   height: 160.0
-  resolution: 0.20
+  resolution: 0.50
   rolling_window: true
   static_map: false
   track_unknown_space: false
   transform_tolerance: 0.5
   footprint: [[-0.76, -0.69], [-0.76, 0.69], [0.76, 0.69], [0.76, -0.69]]
-  footprint_padding: 0.06
   plugins:
-    - {name: terrain_layer, type: 'warthog_campus_navigation/TerrainLayer'}
-    - {name: inflater_layer, type: 'costmap_2d::InflationLayer'}
-  terrain_layer:
-    topic: /campus_3d/terrain_map_ext
-    sensor_timeout: 0.7
-    terrain_resolution: 0.20
-    terrain_range: 14.0
-    obstacle_height: 0.15
-    ground_height: 0.10
-    max_slope_deg: 25.0
-    max_cross_slope_deg: 20.0
-    max_roughness: 0.10
-    max_step: 0.20
-    ground_fit_radius: 0.60
-  inflater_layer:
-    inflation_radius: 1.0
-    cost_scaling_factor: 4.0
+    - {name: free_space, type: 'warthog_campus_navigation/FreeSpaceLayer'}
 local_costmap:
   global_frame: odom
   robot_base_frame: base_link
-  update_frequency: 10.0
-  publish_frequency: 5.0
+  update_frequency: 2.0
+  publish_frequency: 1.0
   width: 12.0
   height: 12.0
-  resolution: 0.10
+  resolution: 0.50
   rolling_window: true
   static_map: false
   track_unknown_space: false
   transform_tolerance: 0.5
   footprint: [[-0.76, -0.69], [-0.76, 0.69], [0.76, 0.69], [0.76, -0.69]]
-  footprint_padding: 0.06
   plugins:
-    - {name: terrain_layer, type: 'warthog_campus_navigation/TerrainLayer'}
-    - {name: inflater_layer, type: 'costmap_2d::InflationLayer'}
-  terrain_layer:
-    topic: /campus_3d/terrain_map
-    sensor_timeout: 0.5
-    terrain_resolution: 0.15
-    terrain_range: 6.0
-    obstacle_height: 0.15
-    ground_height: 0.10
-    max_slope_deg: 25.0
-    max_cross_slope_deg: 20.0
-    max_roughness: 0.10
-    max_step: 0.20
-    ground_fit_radius: 0.45
-  inflater_layer:
-    inflation_radius: 1.0
-    cost_scaling_factor: 4.0
+    - {name: free_space, type: 'warthog_campus_navigation/FreeSpaceLayer'}

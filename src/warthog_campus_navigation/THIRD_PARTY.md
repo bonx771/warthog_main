@@ -4,7 +4,13 @@ The new package reuses material from the local checkout of
 - `src/vendor/terrainAnalysis.cpp`: `terrain_analysis/src/terrainAnalysis.cpp`.
 - `src/vendor/terrainAnalysisExt.cpp`: `terrain_analysis_ext/src/terrainAnalysisExt.cpp`.
 - `src/vendor/campus_sensor_interface.cpp`: `velicle_outdoor/src/outdoorSensorInterface.cpp`.
-- `paths/paths.ply`: `local_planner/paths/paths.ply`, the original 343 campus motion primitives.
+- `src/vendor/localPlanner.cpp`, `src/vendor/pathFollower.cpp`, `include/.../system_planner/*.h`,
+  `test/footprint_test.cpp`: the same files of `local_planner`, with include paths adapted.
+  Local changes, with tests: the 4 s limit for hidden obstacles only counts while
+  the robot stands still (20 s in any case) and also covers people who step into
+  the blind zone; driving while turning; speed limit beside obstacles; separate
+  braking deceleration; bounded planning time when everything is blocked.
+- `paths/*`: `local_planner/paths`, the original 343 campus motion primitives and correspondences.
 
 The source package manifests declare BSD licensing. The terrain analysis and
 local planner packages identify Ji Zhang (zhangji@cmu.edu) as maintainer. Original

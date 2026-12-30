@@ -1,33 +1,21 @@
 <?xml version="1.0"?>
 <launch>
-  <arg name="max_speed" default="0.50"/>
-  <arg name="max_yaw_rate" default="0.50"/>
-  <arg name="two_way_drive" default="true"/>
-  <arg name="require_navigation_ready" default="true"/>
-  <arg name="require_observed_ground" default="false"/>
-  <arg name="max_slope_deg" default="25.0"/>
-  <arg name="max_cross_slope_deg" default="20.0"/>
+  <!-- move_base chỉ giữ phần nhận goal: đường global là đường thẳng tới
+       waypoint, còn tránh vật cản do localPlanner (local_planner_3D.launch). -->
   <node pkg="move_base" type="move_base" name="move_base" output="screen" respawn="true" respawn_delay="1.0">
     <rosparam file="$(find outdoor_waypoint_nav)/params/move_base_params_obstacle.yaml"/>
-    <rosparam file="$(find outdoor_waypoint_nav)/params/global_planner_params_obstacle.yaml"/>
     <rosparam file="$(find warthog_campus_navigation)/config/costmaps_3d.yaml"/>
-    <rosparam file="$(find warthog_campus_navigation)/config/planner_3d.yaml"/>
-    <param name="base_global_planner" value="global_planner/GlobalPlanner"/>
-    <param name="base_local_planner" value="warthog_campus_navigation/CampusLocalPlanner"/>
-    <param name="controller_frequency" value="10.0"/>
+    <param name="base_global_planner" value="warthog_campus_navigation/StraightLinePlanner"/>
+    <param name="base_local_planner" value="warthog_campus_navigation/SystemLocalPlanner"/>
+    <param name="controller_frequency" value="30.0"/>
     <param name="planner_frequency" value="2.0"/>
-    <param name="controller_replan_delay" value="0.5"/>
-    <param name="CampusLocalPlanner/max_speed" value="$(arg max_speed)"/>
-    <param name="CampusLocalPlanner/max_yaw_rate" value="$(arg max_yaw_rate)"/>
-    <param name="CampusLocalPlanner/two_way_drive" value="$(arg two_way_drive)"/>
-    <param name="CampusLocalPlanner/require_navigation_ready" value="$(arg require_navigation_ready)"/>
-    <param name="CampusLocalPlanner/require_observed_ground" value="$(arg require_observed_ground)"/>
-    <param name="CampusLocalPlanner/max_slope_deg" value="$(arg max_slope_deg)"/>
-    <param name="CampusLocalPlanner/max_cross_slope_deg" value="$(arg max_cross_slope_deg)"/>
-    <param name="global_costmap/terrain_layer/max_slope_deg" value="$(arg max_slope_deg)"/>
-    <param name="local_costmap/terrain_layer/max_slope_deg" value="$(arg max_slope_deg)"/>
+    <!-- pathFollower tự dừng cách đích khoảng 0.30 m: tới trong 0.30 m, hoặc đã
+         đứng yên trong 0.45 m, đều tính là tới. -->
+    <param name="SystemLocalPlanner/xy_goal_tolerance" value="0.30"/>
+    <param name="SystemLocalPlanner/settled_goal_tolerance" value="0.45"/>
+    <param name="SystemLocalPlanner/command_timeout" value="0.30"/>
     <remap from="odom" to="/outdoor_waypoint_nav/odometry/filtered"/>
     <remap from="cmd_vel" to="/cmd_vel_raw_obstacle"/>
-    <remap from="/move_base/GlobalPlanner/plan" to="/move_base/NavfnROS/plan"/>
+    <remap from="/move_base/StraightLinePlanner/plan" to="/move_base/NavfnROS/plan"/>
   </node>
 </launch>

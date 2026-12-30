@@ -50,6 +50,12 @@ void TerrainGrid::build(const std::vector<Point>& points) {
     double xx=sxx-sx*sx/n,yy=syy-sy*sy/n,xy=sxy-sx*sy/n;
     double xz=sxz-sx*sz/n,yz=syz-sy*sz/n,det=xx*yy-xy*xy;
     if(det<1e-9) continue;
+    // A thin LiDAR ring arc (one or two rows of cells) does not constrain the
+    // slope across it: centimetres of noise would become a steep false slope.
+    // Such cells are still judged by their height above ground and step.
+    const double spread=((xx+yy)/2-std::sqrt((xx-yy)*(xx-yy)/4+xy*xy))/n;
+    const double min_spread=0.75*cfg_.resolution;
+    if(spread<min_spread*min_spread) continue;
     c.gx=(xz*yy-yz*xy)/det; c.gy=(yz*xx-xz*xy)/det;
     const double variance=(szz-sz*sz/n-c.gx*xz-c.gy*yz)/n;
     c.roughness=std::sqrt(std::max(0.0,variance)); c.fitted=true;

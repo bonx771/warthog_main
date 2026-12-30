@@ -56,49 +56,17 @@ CMAKE_BINARY_DIR = /home/cuong/warthog/build
 #=============================================================================
 # Targets provided globally by CMake.
 
-# Special rule for the target list_install_components
-list_install_components:
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Available install components are: \"Unspecified\""
-.PHONY : list_install_components
+# Special rule for the target install/strip
+install/strip: preinstall
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Installing the project stripped..."
+	/usr/bin/cmake -DCMAKE_INSTALL_DO_STRIP=1 -P cmake_install.cmake
+.PHONY : install/strip
 
-# Special rule for the target list_install_components
-list_install_components/fast: list_install_components
-
-.PHONY : list_install_components/fast
-
-# Special rule for the target rebuild_cache
-rebuild_cache:
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Running CMake to regenerate build system..."
-	/usr/bin/cmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
-.PHONY : rebuild_cache
-
-# Special rule for the target rebuild_cache
-rebuild_cache/fast: rebuild_cache
-
-.PHONY : rebuild_cache/fast
-
-# Special rule for the target edit_cache
-edit_cache:
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "No interactive CMake dialog available..."
-	/usr/bin/cmake -E echo No\ interactive\ CMake\ dialog\ available.
-.PHONY : edit_cache
-
-# Special rule for the target edit_cache
-edit_cache/fast: edit_cache
-
-.PHONY : edit_cache/fast
-
-# Special rule for the target install/local
-install/local: preinstall
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Installing only the local directory..."
-	/usr/bin/cmake -DCMAKE_INSTALL_LOCAL_ONLY=1 -P cmake_install.cmake
-.PHONY : install/local
-
-# Special rule for the target install/local
-install/local/fast: preinstall/fast
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Installing only the local directory..."
-	/usr/bin/cmake -DCMAKE_INSTALL_LOCAL_ONLY=1 -P cmake_install.cmake
-.PHONY : install/local/fast
+# Special rule for the target install/strip
+install/strip/fast: preinstall/fast
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Installing the project stripped..."
+	/usr/bin/cmake -DCMAKE_INSTALL_DO_STRIP=1 -P cmake_install.cmake
+.PHONY : install/strip/fast
 
 # Special rule for the target install
 install: preinstall
@@ -123,17 +91,49 @@ test/fast: test
 
 .PHONY : test/fast
 
-# Special rule for the target install/strip
-install/strip: preinstall
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Installing the project stripped..."
-	/usr/bin/cmake -DCMAKE_INSTALL_DO_STRIP=1 -P cmake_install.cmake
-.PHONY : install/strip
+# Special rule for the target install/local
+install/local: preinstall
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Installing only the local directory..."
+	/usr/bin/cmake -DCMAKE_INSTALL_LOCAL_ONLY=1 -P cmake_install.cmake
+.PHONY : install/local
 
-# Special rule for the target install/strip
-install/strip/fast: preinstall/fast
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Installing the project stripped..."
-	/usr/bin/cmake -DCMAKE_INSTALL_DO_STRIP=1 -P cmake_install.cmake
-.PHONY : install/strip/fast
+# Special rule for the target install/local
+install/local/fast: preinstall/fast
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Installing only the local directory..."
+	/usr/bin/cmake -DCMAKE_INSTALL_LOCAL_ONLY=1 -P cmake_install.cmake
+.PHONY : install/local/fast
+
+# Special rule for the target list_install_components
+list_install_components:
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Available install components are: \"Unspecified\""
+.PHONY : list_install_components
+
+# Special rule for the target list_install_components
+list_install_components/fast: list_install_components
+
+.PHONY : list_install_components/fast
+
+# Special rule for the target edit_cache
+edit_cache:
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "No interactive CMake dialog available..."
+	/usr/bin/cmake -E echo No\ interactive\ CMake\ dialog\ available.
+.PHONY : edit_cache
+
+# Special rule for the target edit_cache
+edit_cache/fast: edit_cache
+
+.PHONY : edit_cache/fast
+
+# Special rule for the target rebuild_cache
+rebuild_cache:
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Running CMake to regenerate build system..."
+	/usr/bin/cmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+.PHONY : rebuild_cache
+
+# Special rule for the target rebuild_cache
+rebuild_cache/fast: rebuild_cache
+
+.PHONY : rebuild_cache/fast
 
 # The main all target
 all: cmake_check_build_system
@@ -168,274 +168,19 @@ depend:
 .PHONY : depend
 
 # Convenience name for target.
-warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
+warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/rule
 
 # Convenience name for target.
-_run_tests_warthog_campus_navigation_gtest_campus_core_test: warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
+systemLocalPlanner: warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/rule
 
-.PHONY : _run_tests_warthog_campus_navigation_gtest_campus_core_test
+.PHONY : systemLocalPlanner
 
 # fast build rule for target.
-_run_tests_warthog_campus_navigation_gtest_campus_core_test/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build
-.PHONY : _run_tests_warthog_campus_navigation_gtest_campus_core_test/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
-
-# Convenience name for target.
-run_tests_warthog_campus_navigation_gtest_campus_core_test: warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
-
-.PHONY : run_tests_warthog_campus_navigation_gtest_campus_core_test
-
-# fast build rule for target.
-run_tests_warthog_campus_navigation_gtest_campus_core_test/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build
-.PHONY : run_tests_warthog_campus_navigation_gtest_campus_core_test/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
-
-# Convenience name for target.
-_run_tests_warthog_campus_navigation_gtest: warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
-
-.PHONY : _run_tests_warthog_campus_navigation_gtest
-
-# fast build rule for target.
-_run_tests_warthog_campus_navigation_gtest/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build
-.PHONY : _run_tests_warthog_campus_navigation_gtest/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/rule
-
-# Convenience name for target.
-run_tests_warthog_campus_navigation_gtest: warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/rule
-
-.PHONY : run_tests_warthog_campus_navigation_gtest
-
-# fast build rule for target.
-run_tests_warthog_campus_navigation_gtest/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/build
-.PHONY : run_tests_warthog_campus_navigation_gtest/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/rule
-
-# Convenience name for target.
-run_tests_warthog_campus_navigation: warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/rule
-
-.PHONY : run_tests_warthog_campus_navigation
-
-# fast build rule for target.
-run_tests_warthog_campus_navigation/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/build
-.PHONY : run_tests_warthog_campus_navigation/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/rule
-
-# Convenience name for target.
-pcl_ros_gencfg: warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/rule
-
-.PHONY : pcl_ros_gencfg
-
-# fast build rule for target.
-pcl_ros_gencfg/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/build
-.PHONY : pcl_ros_gencfg/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/rule
-
-# Convenience name for target.
-_run_tests_warthog_campus_navigation: warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/rule
-
-.PHONY : _run_tests_warthog_campus_navigation
-
-# fast build rule for target.
-_run_tests_warthog_campus_navigation/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/build
-.PHONY : _run_tests_warthog_campus_navigation/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/rule
-
-# Convenience name for target.
-pcl_msgs_generate_messages_lisp: warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/rule
-
-.PHONY : pcl_msgs_generate_messages_lisp
-
-# fast build rule for target.
-pcl_msgs_generate_messages_lisp/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/build
-.PHONY : pcl_msgs_generate_messages_lisp/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/rule
-
-# Convenience name for target.
-pcl_msgs_generate_messages_py: warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/rule
-
-.PHONY : pcl_msgs_generate_messages_py
-
-# fast build rule for target.
-pcl_msgs_generate_messages_py/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/build
-.PHONY : pcl_msgs_generate_messages_py/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/rule
-
-# Convenience name for target.
-campusTerrainAnalysisExt: warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/rule
-
-.PHONY : campusTerrainAnalysisExt
-
-# fast build rule for target.
-campusTerrainAnalysisExt/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/build.make warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/build
-.PHONY : campusTerrainAnalysisExt/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/rule
-
-# Convenience name for target.
-pcl_msgs_generate_messages_cpp: warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/rule
-
-.PHONY : pcl_msgs_generate_messages_cpp
-
-# fast build rule for target.
-pcl_msgs_generate_messages_cpp/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/build
-.PHONY : pcl_msgs_generate_messages_cpp/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/rule
-
-# Convenience name for target.
-warthog_campus_plugins: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/rule
-
-.PHONY : warthog_campus_plugins
-
-# fast build rule for target.
-warthog_campus_plugins/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build
-.PHONY : warthog_campus_plugins/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/rule
-
-# Convenience name for target.
-pcl_msgs_generate_messages_nodejs: warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/rule
-
-.PHONY : pcl_msgs_generate_messages_nodejs
-
-# fast build rule for target.
-pcl_msgs_generate_messages_nodejs/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/build
-.PHONY : pcl_msgs_generate_messages_nodejs/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/rule
-
-# Convenience name for target.
-clean_test_results_warthog_campus_navigation: warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/rule
-
-.PHONY : clean_test_results_warthog_campus_navigation
-
-# fast build rule for target.
-clean_test_results_warthog_campus_navigation/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/build
-.PHONY : clean_test_results_warthog_campus_navigation/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/rule
-
-# Convenience name for target.
-pcl_msgs_generate_messages_eus: warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/rule
-
-.PHONY : pcl_msgs_generate_messages_eus
-
-# fast build rule for target.
-pcl_msgs_generate_messages_eus/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/build
-.PHONY : pcl_msgs_generate_messages_eus/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/rule
-
-# Convenience name for target.
-campusSensorInterface: warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/rule
-
-.PHONY : campusSensorInterface
-
-# fast build rule for target.
-campusSensorInterface/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/build.make warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/build
-.PHONY : campusSensorInterface/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/rule
-
-# Convenience name for target.
-campusTerrainAnalysis: warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/rule
-
-.PHONY : campusTerrainAnalysis
-
-# fast build rule for target.
-campusTerrainAnalysis/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/build.make warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/build
-.PHONY : campusTerrainAnalysis/fast
-
-# Convenience name for target.
-warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/rule
-
-# Convenience name for target.
-nodelet_topic_tools_gencfg: warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/rule
-
-.PHONY : nodelet_topic_tools_gencfg
-
-# fast build rule for target.
-nodelet_topic_tools_gencfg/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/build.make warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/build
-.PHONY : nodelet_topic_tools_gencfg/fast
+systemLocalPlanner/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/build.make warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/build
+.PHONY : systemLocalPlanner/fast
 
 # Convenience name for target.
 warthog_campus_navigation/CMakeFiles/warthog_campus_core.dir/rule:
@@ -453,6 +198,216 @@ warthog_campus_core/fast:
 .PHONY : warthog_campus_core/fast
 
 # Convenience name for target.
+warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/rule
+
+# Convenience name for target.
+campusTerrainAnalysis: warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/rule
+
+.PHONY : campusTerrainAnalysis
+
+# fast build rule for target.
+campusTerrainAnalysis/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/build.make warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/build
+.PHONY : campusTerrainAnalysis/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/rule
+
+# Convenience name for target.
+clean_test_results_warthog_campus_navigation: warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/rule
+
+.PHONY : clean_test_results_warthog_campus_navigation
+
+# fast build rule for target.
+clean_test_results_warthog_campus_navigation/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/build
+.PHONY : clean_test_results_warthog_campus_navigation/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/rule
+
+# Convenience name for target.
+system_footprint_test: warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/rule
+
+.PHONY : system_footprint_test
+
+# fast build rule for target.
+system_footprint_test/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/build
+.PHONY : system_footprint_test/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/rule
+
+# Convenience name for target.
+warthog_campus_plugins: warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/rule
+
+.PHONY : warthog_campus_plugins
+
+# fast build rule for target.
+warthog_campus_plugins/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build
+.PHONY : warthog_campus_plugins/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/rule
+
+# Convenience name for target.
+nodelet_topic_tools_gencfg: warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/rule
+
+.PHONY : nodelet_topic_tools_gencfg
+
+# fast build rule for target.
+nodelet_topic_tools_gencfg/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/build.make warthog_campus_navigation/CMakeFiles/nodelet_topic_tools_gencfg.dir/build
+.PHONY : nodelet_topic_tools_gencfg/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/rule
+
+# Convenience name for target.
+pcl_msgs_generate_messages_cpp: warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/rule
+
+.PHONY : pcl_msgs_generate_messages_cpp
+
+# fast build rule for target.
+pcl_msgs_generate_messages_cpp/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_cpp.dir/build
+.PHONY : pcl_msgs_generate_messages_cpp/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/rule
+
+# Convenience name for target.
+campusTerrainAnalysisExt: warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/rule
+
+.PHONY : campusTerrainAnalysisExt
+
+# fast build rule for target.
+campusTerrainAnalysisExt/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/build.make warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir/build
+.PHONY : campusTerrainAnalysisExt/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/rule
+
+# Convenience name for target.
+_run_tests_warthog_campus_navigation_gtest_system_footprint_test: warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/rule
+
+.PHONY : _run_tests_warthog_campus_navigation_gtest_system_footprint_test
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build
+.PHONY : _run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/rule
+
+# Convenience name for target.
+pcl_msgs_generate_messages_py: warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/rule
+
+.PHONY : pcl_msgs_generate_messages_py
+
+# fast build rule for target.
+pcl_msgs_generate_messages_py/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_py.dir/build
+.PHONY : pcl_msgs_generate_messages_py/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/rule
+
+# Convenience name for target.
+pcl_msgs_generate_messages_lisp: warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/rule
+
+.PHONY : pcl_msgs_generate_messages_lisp
+
+# fast build rule for target.
+pcl_msgs_generate_messages_lisp/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_lisp.dir/build
+.PHONY : pcl_msgs_generate_messages_lisp/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/rule
+
+# Convenience name for target.
+pcl_msgs_generate_messages_eus: warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/rule
+
+.PHONY : pcl_msgs_generate_messages_eus
+
+# fast build rule for target.
+pcl_msgs_generate_messages_eus/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_eus.dir/build
+.PHONY : pcl_msgs_generate_messages_eus/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/rule
+
+# Convenience name for target.
+_run_tests_warthog_campus_navigation: warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/rule
+
+.PHONY : _run_tests_warthog_campus_navigation
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir/build
+.PHONY : _run_tests_warthog_campus_navigation/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/rule
+
+# Convenience name for target.
+pcl_ros_gencfg: warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/rule
+
+.PHONY : pcl_ros_gencfg
+
+# fast build rule for target.
+pcl_ros_gencfg/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_ros_gencfg.dir/build
+.PHONY : pcl_ros_gencfg/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/rule
+
+# Convenience name for target.
+pcl_msgs_generate_messages_nodejs: warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/rule
+
+.PHONY : pcl_msgs_generate_messages_nodejs
+
+# fast build rule for target.
+pcl_msgs_generate_messages_nodejs/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/build.make warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/build
+.PHONY : pcl_msgs_generate_messages_nodejs/fast
+
+# Convenience name for target.
 warthog_campus_navigation/CMakeFiles/campus_core_test.dir/rule:
 	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/campus_core_test.dir/rule
 .PHONY : warthog_campus_navigation/CMakeFiles/campus_core_test.dir/rule
@@ -466,6 +421,126 @@ campus_core_test: warthog_campus_navigation/CMakeFiles/campus_core_test.dir/rule
 campus_core_test/fast:
 	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/campus_core_test.dir/build
 .PHONY : campus_core_test/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/rule
+
+# Convenience name for target.
+run_tests_warthog_campus_navigation: warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/rule
+
+.PHONY : run_tests_warthog_campus_navigation
+
+# fast build rule for target.
+run_tests_warthog_campus_navigation/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir/build
+.PHONY : run_tests_warthog_campus_navigation/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/rule
+
+# Convenience name for target.
+campusSensorInterface: warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/rule
+
+.PHONY : campusSensorInterface
+
+# fast build rule for target.
+campusSensorInterface/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/build.make warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/build
+.PHONY : campusSensorInterface/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/rule
+
+# Convenience name for target.
+run_tests_warthog_campus_navigation_gtest: warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/rule
+
+.PHONY : run_tests_warthog_campus_navigation_gtest
+
+# fast build rule for target.
+run_tests_warthog_campus_navigation_gtest/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest.dir/build
+.PHONY : run_tests_warthog_campus_navigation_gtest/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
+
+# Convenience name for target.
+_run_tests_warthog_campus_navigation_gtest: warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
+
+.PHONY : _run_tests_warthog_campus_navigation_gtest
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation_gtest/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build
+.PHONY : _run_tests_warthog_campus_navigation_gtest/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
+
+# Convenience name for target.
+run_tests_warthog_campus_navigation_gtest_campus_core_test: warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
+
+.PHONY : run_tests_warthog_campus_navigation_gtest_campus_core_test
+
+# fast build rule for target.
+run_tests_warthog_campus_navigation_gtest_campus_core_test/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build
+.PHONY : run_tests_warthog_campus_navigation_gtest_campus_core_test/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/rule
+
+# Convenience name for target.
+systemPathFollower: warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/rule
+
+.PHONY : systemPathFollower
+
+# fast build rule for target.
+systemPathFollower/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/build.make warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/build
+.PHONY : systemPathFollower/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/rule
+
+# Convenience name for target.
+run_tests_warthog_campus_navigation_gtest_system_footprint_test: warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/rule
+
+.PHONY : run_tests_warthog_campus_navigation_gtest_system_footprint_test
+
+# fast build rule for target.
+run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir/build
+.PHONY : run_tests_warthog_campus_navigation_gtest_system_footprint_test/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
+
+# Convenience name for target.
+_run_tests_warthog_campus_navigation_gtest_campus_core_test: warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
+
+.PHONY : _run_tests_warthog_campus_navigation_gtest_campus_core_test
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation_gtest_campus_core_test/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build
+.PHONY : _run_tests_warthog_campus_navigation_gtest_campus_core_test/fast
 
 src/campus_core.o: src/campus_core.cpp.o
 
@@ -521,6 +596,87 @@ src/campus_local_planner.cpp.s:
 	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/campus_local_planner.cpp.s
 .PHONY : src/campus_local_planner.cpp.s
 
+src/free_space_layer.o: src/free_space_layer.cpp.o
+
+.PHONY : src/free_space_layer.o
+
+# target to build an object file
+src/free_space_layer.cpp.o:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.o
+.PHONY : src/free_space_layer.cpp.o
+
+src/free_space_layer.i: src/free_space_layer.cpp.i
+
+.PHONY : src/free_space_layer.i
+
+# target to preprocess a source file
+src/free_space_layer.cpp.i:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.i
+.PHONY : src/free_space_layer.cpp.i
+
+src/free_space_layer.s: src/free_space_layer.cpp.s
+
+.PHONY : src/free_space_layer.s
+
+# target to generate assembly for a file
+src/free_space_layer.cpp.s:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.s
+.PHONY : src/free_space_layer.cpp.s
+
+src/straight_line_planner.o: src/straight_line_planner.cpp.o
+
+.PHONY : src/straight_line_planner.o
+
+# target to build an object file
+src/straight_line_planner.cpp.o:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.o
+.PHONY : src/straight_line_planner.cpp.o
+
+src/straight_line_planner.i: src/straight_line_planner.cpp.i
+
+.PHONY : src/straight_line_planner.i
+
+# target to preprocess a source file
+src/straight_line_planner.cpp.i:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.i
+.PHONY : src/straight_line_planner.cpp.i
+
+src/straight_line_planner.s: src/straight_line_planner.cpp.s
+
+.PHONY : src/straight_line_planner.s
+
+# target to generate assembly for a file
+src/straight_line_planner.cpp.s:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/straight_line_planner.cpp.s
+.PHONY : src/straight_line_planner.cpp.s
+
+src/system_local_planner.o: src/system_local_planner.cpp.o
+
+.PHONY : src/system_local_planner.o
+
+# target to build an object file
+src/system_local_planner.cpp.o:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.o
+.PHONY : src/system_local_planner.cpp.o
+
+src/system_local_planner.i: src/system_local_planner.cpp.i
+
+.PHONY : src/system_local_planner.i
+
+# target to preprocess a source file
+src/system_local_planner.cpp.i:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.i
+.PHONY : src/system_local_planner.cpp.i
+
+src/system_local_planner.s: src/system_local_planner.cpp.s
+
+.PHONY : src/system_local_planner.s
+
+# target to generate assembly for a file
+src/system_local_planner.cpp.s:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/system_local_planner.cpp.s
+.PHONY : src/system_local_planner.cpp.s
+
 src/terrain_layer.o: src/terrain_layer.cpp.o
 
 .PHONY : src/terrain_layer.o
@@ -574,6 +730,60 @@ src/vendor/campus_sensor_interface.s: src/vendor/campus_sensor_interface.cpp.s
 src/vendor/campus_sensor_interface.cpp.s:
 	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/build.make warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir/src/vendor/campus_sensor_interface.cpp.s
 .PHONY : src/vendor/campus_sensor_interface.cpp.s
+
+src/vendor/localPlanner.o: src/vendor/localPlanner.cpp.o
+
+.PHONY : src/vendor/localPlanner.o
+
+# target to build an object file
+src/vendor/localPlanner.cpp.o:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/build.make warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o
+.PHONY : src/vendor/localPlanner.cpp.o
+
+src/vendor/localPlanner.i: src/vendor/localPlanner.cpp.i
+
+.PHONY : src/vendor/localPlanner.i
+
+# target to preprocess a source file
+src/vendor/localPlanner.cpp.i:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/build.make warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.i
+.PHONY : src/vendor/localPlanner.cpp.i
+
+src/vendor/localPlanner.s: src/vendor/localPlanner.cpp.s
+
+.PHONY : src/vendor/localPlanner.s
+
+# target to generate assembly for a file
+src/vendor/localPlanner.cpp.s:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/build.make warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.s
+.PHONY : src/vendor/localPlanner.cpp.s
+
+src/vendor/pathFollower.o: src/vendor/pathFollower.cpp.o
+
+.PHONY : src/vendor/pathFollower.o
+
+# target to build an object file
+src/vendor/pathFollower.cpp.o:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/build.make warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/src/vendor/pathFollower.cpp.o
+.PHONY : src/vendor/pathFollower.cpp.o
+
+src/vendor/pathFollower.i: src/vendor/pathFollower.cpp.i
+
+.PHONY : src/vendor/pathFollower.i
+
+# target to preprocess a source file
+src/vendor/pathFollower.cpp.i:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/build.make warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/src/vendor/pathFollower.cpp.i
+.PHONY : src/vendor/pathFollower.cpp.i
+
+src/vendor/pathFollower.s: src/vendor/pathFollower.cpp.s
+
+.PHONY : src/vendor/pathFollower.s
+
+# target to generate assembly for a file
+src/vendor/pathFollower.cpp.s:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/build.make warthog_campus_navigation/CMakeFiles/systemPathFollower.dir/src/vendor/pathFollower.cpp.s
+.PHONY : src/vendor/pathFollower.cpp.s
 
 src/vendor/terrainAnalysis.o: src/vendor/terrainAnalysis.cpp.o
 
@@ -656,51 +866,98 @@ test/campus_core_test.cpp.s:
 	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/campus_core_test.dir/test/campus_core_test.cpp.s
 .PHONY : test/campus_core_test.cpp.s
 
+test/footprint_test.o: test/footprint_test.cpp.o
+
+.PHONY : test/footprint_test.o
+
+# target to build an object file
+test/footprint_test.cpp.o:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.o
+.PHONY : test/footprint_test.cpp.o
+
+test/footprint_test.i: test/footprint_test.cpp.i
+
+.PHONY : test/footprint_test.i
+
+# target to preprocess a source file
+test/footprint_test.cpp.i:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.i
+.PHONY : test/footprint_test.cpp.i
+
+test/footprint_test.s: test/footprint_test.cpp.s
+
+.PHONY : test/footprint_test.s
+
+# target to generate assembly for a file
+test/footprint_test.cpp.s:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.s
+.PHONY : test/footprint_test.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
 	@echo "... all (the default if no target is provided)"
 	@echo "... clean"
 	@echo "... depend"
-	@echo "... list_install_components"
-	@echo "... rebuild_cache"
-	@echo "... edit_cache"
-	@echo "... _run_tests_warthog_campus_navigation_gtest_campus_core_test"
-	@echo "... run_tests_warthog_campus_navigation_gtest_campus_core_test"
-	@echo "... _run_tests_warthog_campus_navigation_gtest"
-	@echo "... run_tests_warthog_campus_navigation_gtest"
-	@echo "... install/local"
-	@echo "... run_tests_warthog_campus_navigation"
-	@echo "... pcl_ros_gencfg"
-	@echo "... _run_tests_warthog_campus_navigation"
-	@echo "... pcl_msgs_generate_messages_lisp"
-	@echo "... pcl_msgs_generate_messages_py"
-	@echo "... campusTerrainAnalysisExt"
-	@echo "... install"
-	@echo "... pcl_msgs_generate_messages_cpp"
-	@echo "... test"
-	@echo "... warthog_campus_plugins"
-	@echo "... pcl_msgs_generate_messages_nodejs"
-	@echo "... clean_test_results_warthog_campus_navigation"
-	@echo "... pcl_msgs_generate_messages_eus"
-	@echo "... campusSensorInterface"
-	@echo "... campusTerrainAnalysis"
-	@echo "... nodelet_topic_tools_gencfg"
-	@echo "... warthog_campus_core"
 	@echo "... install/strip"
+	@echo "... install"
+	@echo "... systemLocalPlanner"
+	@echo "... warthog_campus_core"
+	@echo "... campusTerrainAnalysis"
+	@echo "... clean_test_results_warthog_campus_navigation"
+	@echo "... system_footprint_test"
+	@echo "... warthog_campus_plugins"
+	@echo "... test"
+	@echo "... nodelet_topic_tools_gencfg"
+	@echo "... pcl_msgs_generate_messages_cpp"
+	@echo "... campusTerrainAnalysisExt"
+	@echo "... _run_tests_warthog_campus_navigation_gtest_system_footprint_test"
+	@echo "... pcl_msgs_generate_messages_py"
+	@echo "... pcl_msgs_generate_messages_lisp"
+	@echo "... pcl_msgs_generate_messages_eus"
+	@echo "... _run_tests_warthog_campus_navigation"
+	@echo "... install/local"
+	@echo "... pcl_ros_gencfg"
+	@echo "... list_install_components"
+	@echo "... pcl_msgs_generate_messages_nodejs"
 	@echo "... campus_core_test"
+	@echo "... run_tests_warthog_campus_navigation"
+	@echo "... campusSensorInterface"
+	@echo "... run_tests_warthog_campus_navigation_gtest"
+	@echo "... _run_tests_warthog_campus_navigation_gtest"
+	@echo "... run_tests_warthog_campus_navigation_gtest_campus_core_test"
+	@echo "... systemPathFollower"
+	@echo "... run_tests_warthog_campus_navigation_gtest_system_footprint_test"
+	@echo "... _run_tests_warthog_campus_navigation_gtest_campus_core_test"
+	@echo "... edit_cache"
+	@echo "... rebuild_cache"
 	@echo "... src/campus_core.o"
 	@echo "... src/campus_core.i"
 	@echo "... src/campus_core.s"
 	@echo "... src/campus_local_planner.o"
 	@echo "... src/campus_local_planner.i"
 	@echo "... src/campus_local_planner.s"
+	@echo "... src/free_space_layer.o"
+	@echo "... src/free_space_layer.i"
+	@echo "... src/free_space_layer.s"
+	@echo "... src/straight_line_planner.o"
+	@echo "... src/straight_line_planner.i"
+	@echo "... src/straight_line_planner.s"
+	@echo "... src/system_local_planner.o"
+	@echo "... src/system_local_planner.i"
+	@echo "... src/system_local_planner.s"
 	@echo "... src/terrain_layer.o"
 	@echo "... src/terrain_layer.i"
 	@echo "... src/terrain_layer.s"
 	@echo "... src/vendor/campus_sensor_interface.o"
 	@echo "... src/vendor/campus_sensor_interface.i"
 	@echo "... src/vendor/campus_sensor_interface.s"
+	@echo "... src/vendor/localPlanner.o"
+	@echo "... src/vendor/localPlanner.i"
+	@echo "... src/vendor/localPlanner.s"
+	@echo "... src/vendor/pathFollower.o"
+	@echo "... src/vendor/pathFollower.i"
+	@echo "... src/vendor/pathFollower.s"
 	@echo "... src/vendor/terrainAnalysis.o"
 	@echo "... src/vendor/terrainAnalysis.i"
 	@echo "... src/vendor/terrainAnalysis.s"
@@ -710,6 +967,9 @@ help:
 	@echo "... test/campus_core_test.o"
 	@echo "... test/campus_core_test.i"
 	@echo "... test/campus_core_test.s"
+	@echo "... test/footprint_test.o"
+	@echo "... test/footprint_test.i"
+	@echo "... test/footprint_test.s"
 .PHONY : help
 
 

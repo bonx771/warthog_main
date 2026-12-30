@@ -1,3 +1,30 @@
+# Validation of the straight-line flow at 1 m/s (simulation only)
+
+Isolated localhost ROS masters, no drivers, output on a private topic. The real
+robot was not driven for these checks. Closed loop with simulated LiDAR (1.2 m
+blind zone, body occlusion, noise), drifting odom, GNSS, waypoints 2 m apart:
+
+| Scene | Result |
+|---|---|
+| Straight route, 8 waypoints | no stop, 17 s (31 s at 0.5 m/s) |
+| 90 degree corner | no turn on the spot, at least 0.67 m/s, 0.5 m past the corner |
+| Winding route, start 60 degrees off | no turn on the spot |
+| Obstacles between waypoints, on a waypoint, on an 8 degree slope | clearance 0.24-0.58 m |
+| Empty 8 degree slope | no false obstacle, no stop |
+| Parked car over two waypoints | passed, clearance 0.58 m, two short stops |
+| 1.68 m gap (body 1.38 m) | passed without a stop, 0.12 m on each side |
+| Stray returns moving with the robot | finished, 3 short stops |
+| 1.3 m GNSS correction while driving | no stop |
+| LiDAR loss for 6 s, emergency stop for 19 s | stop, then resume; no waypoint skipped |
+| HOME | returns through the waypoints, clearance 0.43 m |
+| Person stepping in 1.6 m ahead of the bumper | stops 0.02 m short, but drives on after about 5 s with the 1.2 m blind zone; waits until the person leaves with 0.4 m |
+
+`system_footprint_test`: 23/23. `test/run_integration.py`: passed, also with
+`--normal-gps`. `campus_core_test`: 10/11, `Campus.PlansAroundObstacle` fails; it
+covers the former planner and also fails with the sources before this change.
+
+The section below describes the former planner.
+
 # Validation on 2026-12-29
 
 - Release build succeeded in `warthog/build_3d`, with output in `warthog/devel_3d`.

@@ -1,7 +1,16 @@
-# Campus parameters; dynamic returns retained, extended-map decay bounded.
+# terrain_analysis: same values as system_campus_outdoor.launch.
+# slopeCompensation removes the local road gradient (up to maxCompSlope deg)
+# from the height above ground, so a ramp ahead is not reported as an obstacle.
+# disNoiseRatio: height tolerance (m) per metre beyond disNoiseStart, for
+# roll/pitch error. Short decay: scans stacked while pitch changes split the
+# road into layers, which flicker as obstacles.
 terrain_analysis:
   scanVoxelSize: 0.05
-  decayTime: 0.3
+  decayTime: 0.15
+  slopeCompensation: true
+  maxCompSlope: 15.0
+  disNoiseRatio: 0.01
+  disNoiseStart: 2.0
   noDecayDis: 0.0
   clearingDis: 8.0
   useSorting: false
@@ -9,7 +18,7 @@ terrain_analysis:
   considerDrop: true
   limitGroundLift: false
   maxGroundLift: 0.15
-  clearDyObs: false
+  clearDyObs: true
   minDyObsDis: 0.3
   minDyObsAngle: 0.0
   minDyObsRelZ: -0.5
@@ -28,7 +37,11 @@ terrain_analysis:
   disRatioZ: 0.2
 terrain_analysis_ext:
   scanVoxelSize: 0.1
-  decayTime: 1.0
+  decayTime: 0.3
+  slopeCompensation: true
+  maxCompSlope: 15.0
+  disNoiseRatio: 0.02
+  disNoiseStart: 2.0
   noDecayDis: 0.0
   clearingDis: 30.0
   useSorting: false

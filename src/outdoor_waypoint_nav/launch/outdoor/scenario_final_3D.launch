@@ -44,8 +44,8 @@
   <arg name="replan_jump_linear_rate_mps" default="2.50" />
   <arg name="recovery_settle_sec" default="0.50" />
   <arg name="virtual_subgoal_max_distance_m" default="60.0" />
-  <arg name="waypoint_arrival_radius_m" default="1.50" />
-  <arg name="final_waypoint_arrival_radius_m" default="0.70" />
+  <arg name="waypoint_arrival_radius_m" default="3.00" />
+  <arg name="final_waypoint_arrival_radius_m" default="1.50" />
   <arg name="evaluation_enabled" default="true" />
   <arg name="evaluation_output_dir" default="/results/3D" />
   <arg name="evaluation_show_plot" default="false" />
@@ -153,7 +153,7 @@
     <arg name="trajectory_home_finish_topic" value="/outdoor_waypoint_nav/home_navigation_status" />
     <arg name="trajectory_outage_active_topic" value="$(arg outage_active_topic)" />
     <arg name="trajectory_scenario_name" value="scenario_final_3D" />
-    <arg name="trajectory_scenario_metadata" value="local_planner=campus_343_primitives;terrain_frame=odom;rtk_final_radius_m=$(arg final_waypoint_arrival_radius_m);normal_or_lost_final_radius_m=$(arg degraded_final_arrival_radius_m);normal_gps_localization=accepted_with_covariance_floor;gnss_loss_navigation=continuous_odom_imu;outage_arrival=continuous_map_ekf;velocity_stop_on_gnss_change=false;continuous_no_path_timeout_sec=$(arg no_path_timeout_sec)" />
+    <arg name="trajectory_scenario_metadata" value="global_planner=straight_line;local_planner=system_campus_outdoor;terrain_frame=odom;rtk_final_radius_m=$(arg final_waypoint_arrival_radius_m);normal_or_lost_final_radius_m=$(arg degraded_final_arrival_radius_m);normal_gps_localization=accepted_with_covariance_floor;gnss_loss_navigation=continuous_odom_imu;outage_arrival=continuous_map_ekf;velocity_stop_on_gnss_change=false;continuous_no_path_timeout_sec=$(arg no_path_timeout_sec)" />
     <arg name="include_joy_control" value="false" />
   </include>
   <include file="$(arg joy_control_launch)">

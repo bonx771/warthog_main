@@ -38,9 +38,11 @@
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/install/strip.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/list_install_components.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/rebuild_cache.dir
+/home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation.dir
+/home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/warthog_campus_core.dir
@@ -58,6 +60,7 @@
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/bond_generate_messages_nodejs.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/bond_generate_messages_lisp.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/bond_generate_messages_eus.dir
+/home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/campusSensorInterface.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/nodelet_generate_messages_nodejs.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/nodelet_generate_messages_eus.dir
@@ -69,6 +72,7 @@
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/std_srvs_generate_messages_eus.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/std_srvs_generate_messages_cpp.dir
+/home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/systemPathFollower.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/campusTerrainAnalysisExt.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/topic_tools_generate_messages_cpp.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/visualization_msgs_generate_messages_py.dir
@@ -132,6 +136,7 @@
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/std_msgs_generate_messages_lisp.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/costmap_2d_generate_messages_nodejs.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/tf2_msgs_generate_messages_nodejs.dir
+/home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/system_footprint_test.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/costmap_2d_generate_messages_py.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/costmap_2d_gencfg.dir
 /home/cuong/warthog/build_3d/warthog_campus_navigation/CMakeFiles/dynamic_reconfigure_generate_messages_cpp.dir

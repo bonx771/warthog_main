@@ -7,9 +7,11 @@
   <arg name="return_to_start_enabled" default="false" />
   <arg name="arrival_fix_topic" default="/outdoor_waypoint_nav/gps/fix_arrival_3D" />
   <arg name="virtual_subgoal_max_distance" default="60.0" />
-  <arg name="waypoint_arrival_radius" default="1.50" />
-  <arg name="final_waypoint_arrival_radius" default="0.70" />
+  <arg name="waypoint_arrival_radius" default="3.00" />
+  <arg name="final_waypoint_arrival_radius" default="1.50" />
   <arg name="arrival_hold_time_sec" default="0.0" />
+  <arg name="skip_passed_waypoint_distance" default="4.0" />
+  <arg name="skip_blocked_waypoint_timeout" default="15.0" />
   <include file="$(find outdoor_waypoint_nav)/launch/include/send_goals_obstacle_final.launch">
     <arg name="coordinates_file" value="$(arg coordinates_file)" />
     <arg name="reverse_waypoint_order" value="$(arg reverse_waypoint_order)" />
@@ -22,10 +24,22 @@
     <arg name="final_waypoint_arrival_radius" value="$(arg final_waypoint_arrival_radius)" />
   </include>
   <param name="/outdoor_waypoint_nav/rtk_arrival_hold_time" value="$(arg arrival_hold_time_sec)" type="double" />
-  <param name="/outdoor_waypoint_nav/proactive_waypoint_proxy_enabled" value="true" type="bool" />
-  <param name="/outdoor_waypoint_nav/global_costmap_topic" value="/move_base/global_costmap/costmap" type="string" />
-  <param name="/outdoor_waypoint_nav/global_costmap_timeout" value="1.5" type="double" />
-  <param name="/outdoor_waypoint_nav/proactive_proxy_max_cost" value="10" type="int" />
+  <!-- Đi thẳng tới từng waypoint: không dời goal theo global costmap và không
+       chia chặng 60 m (chỉ cần khi Dijkstra bị giới hạn bởi costmap). -->
+  <param name="/outdoor_waypoint_nav/proactive_waypoint_proxy_enabled" value="false" type="bool" />
+  <param name="/outdoor_waypoint_nav/blocked_waypoint_proxy_enabled" value="false" type="bool" />
+  <param name="/outdoor_waypoint_nav/virtual_subgoal_enabled" value="false" type="bool" />
+  <!-- Waypoint dày: đổi goal khi xe đang chạy, không dừng ở điểm trung gian. -->
+  <param name="/outdoor_waypoint_nav/smooth_waypoint_transition" value="true" type="bool" />
+  <!-- Vật cản nằm đè lên waypoint trung gian: sang điểm kế tiếp khi xe đã vượt
+       qua điểm đó (cách tối đa skip_passed_waypoint_distance m), hoặc khi đã ở
+       cách điểm dưới 3.5 m mà không tới gần thêm được trong
+       skip_blocked_waypoint_timeout s. 0 = tắt. Điểm cuối không bao giờ bị bỏ
+       qua; thời gian dừng khẩn cấp hoặc mất cảm biến không được tính. -->
+  <param name="/outdoor_waypoint_nav/skip_passed_waypoint_distance" value="$(arg skip_passed_waypoint_distance)" type="double" />
+  <param name="/outdoor_waypoint_nav/skip_blocked_waypoint_timeout" value="$(arg skip_blocked_waypoint_timeout)" type="double" />
+  <param name="/outdoor_waypoint_nav/skip_blocked_waypoint_distance" value="3.5" type="double" />
+  <param name="/outdoor_waypoint_nav/skip_blocked_status_topic" value="/command_guard_3d/status" type="string" />
   <param name="/outdoor_waypoint_nav/move_base_reconnect_timeout" value="0.0" type="double" />
   <param name="/outdoor_waypoint_nav/move_base_reconnect_poll_interval" value="0.25" type="double" />
 </launch>

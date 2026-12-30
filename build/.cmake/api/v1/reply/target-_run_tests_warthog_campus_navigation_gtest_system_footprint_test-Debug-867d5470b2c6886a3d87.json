@@ -1,0 +1,111 @@
+{
+	"backtrace" : 4,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_custom_target",
+			"catkin_run_tests_target",
+			"_catkin_add_google_test",
+			"catkin_add_gtest",
+			"add_dependencies"
+		],
+		"files" : 
+		[
+			"/opt/ros/noetic/share/catkin/cmake/test/tests.cmake",
+			"/opt/ros/noetic/share/catkin/cmake/test/gtest.cmake",
+			"warthog_campus_navigation/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 2
+			},
+			{
+				"command" : 3,
+				"file" : 2,
+				"line" : 70,
+				"parent" : 0
+			},
+			{
+				"command" : 2,
+				"file" : 1,
+				"line" : 37,
+				"parent" : 1
+			},
+			{
+				"command" : 1,
+				"file" : 1,
+				"line" : 98,
+				"parent" : 2
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 177,
+				"parent" : 3
+			},
+			{
+				"command" : 4,
+				"file" : 0,
+				"line" : 190,
+				"parent" : 3
+			}
+		]
+	},
+	"dependencies" : 
+	[
+		{
+			"backtrace" : 5,
+			"id" : "tests::@6890427a1f51a3e7e1df"
+		},
+		{
+			"backtrace" : 5,
+			"id" : "clean_test_results_warthog_campus_navigation::@2bb98ac34372d2b151bd"
+		},
+		{
+			"backtrace" : 5,
+			"id" : "system_footprint_test::@2bb98ac34372d2b151bd"
+		}
+	],
+	"id" : "_run_tests_warthog_campus_navigation_gtest_system_footprint_test::@2bb98ac34372d2b151bd",
+	"name" : "_run_tests_warthog_campus_navigation_gtest_system_footprint_test",
+	"paths" : 
+	{
+		"build" : "warthog_campus_navigation",
+		"source" : "warthog_campus_navigation"
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "",
+			"sourceIndexes" : 
+			[
+				0
+			]
+		},
+		{
+			"name" : "CMake Rules",
+			"sourceIndexes" : 
+			[
+				1
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 4,
+			"isGenerated" : true,
+			"path" : "/home/cuong/warthog/build/warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "/home/cuong/warthog/build/warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_system_footprint_test.rule",
+			"sourceGroupIndex" : 1
+		}
+	],
+	"type" : "UTILITY"
+}

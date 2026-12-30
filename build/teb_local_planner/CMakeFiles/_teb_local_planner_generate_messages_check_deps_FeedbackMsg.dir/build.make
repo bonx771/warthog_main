@@ -54,7 +54,7 @@ CMAKE_BINARY_DIR = /home/cuong/warthog/build
 include teb_local_planner/CMakeFiles/_teb_local_planner_generate_messages_check_deps_FeedbackMsg.dir/progress.make
 
 teb_local_planner/CMakeFiles/_teb_local_planner_generate_messages_check_deps_FeedbackMsg:
-	cd /home/cuong/warthog/build/teb_local_planner && ../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py teb_local_planner /home/cuong/warthog/src/teb_local_planner/msg/FeedbackMsg.msg geometry_msgs/TwistWithCovariance:geometry_msgs/Point32:geometry_msgs/Twist:geometry_msgs/Pose:costmap_converter/ObstacleMsg:geometry_msgs/Polygon:geometry_msgs/Vector3:teb_local_planner/TrajectoryMsg:std_msgs/Header:teb_local_planner/TrajectoryPointMsg:geometry_msgs/Point:geometry_msgs/Quaternion:costmap_converter/ObstacleArrayMsg
+	cd /home/cuong/warthog/build/teb_local_planner && ../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py teb_local_planner /home/cuong/warthog/src/teb_local_planner/msg/FeedbackMsg.msg teb_local_planner/TrajectoryPointMsg:teb_local_planner/TrajectoryMsg:geometry_msgs/Twist:costmap_converter/ObstacleArrayMsg:geometry_msgs/Pose:geometry_msgs/TwistWithCovariance:std_msgs/Header:geometry_msgs/Point32:geometry_msgs/Vector3:geometry_msgs/Polygon:geometry_msgs/Quaternion:costmap_converter/ObstacleMsg:geometry_msgs/Point
 
 _teb_local_planner_generate_messages_check_deps_FeedbackMsg: teb_local_planner/CMakeFiles/_teb_local_planner_generate_messages_check_deps_FeedbackMsg
 _teb_local_planner_generate_messages_check_deps_FeedbackMsg: teb_local_planner/CMakeFiles/_teb_local_planner_generate_messages_check_deps_FeedbackMsg.dir/build.make

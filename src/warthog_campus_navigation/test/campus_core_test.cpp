@@ -47,6 +47,15 @@ TEST(Campus,RejectsSteepSlopeAndCrossSlope) {
   grid.build(plane(0,std::tan(22*kPi/180)));
   EXPECT_FALSE(grid.footprintSafe({2,0,0}));EXPECT_TRUE(grid.footprintSafe({2,0,kPi/2}));
 }
+TEST(Campus,ThinRingArcIsNotASteepSlope) {
+  // Two adjacent rows of ground cells with 10 cm registration error.
+  std::vector<Point> points;
+  for(double y=-1.5;y<=1.5;y+=0.05) {points.push_back({3.0,y,0,0});points.push_back({3.15,y,0.1,0.09});}
+  TerrainGrid grid{Config()};grid.build(points);
+  EXPECT_TRUE(grid.footprintSafe({3,0,0}));
+  points.push_back({3.0,0,0.3,0.3});grid.build(points);
+  EXPECT_FALSE(grid.footprintSafe({3,0,0}));  // obstacle height still applies
+}
 TEST(Campus,UnknownGroundPolicyIsExplicit) {
   Config cfg;cfg.require_ground=true;TerrainGrid grid(cfg);grid.build({});
   EXPECT_FALSE(grid.footprintSafe({2,0,0}));

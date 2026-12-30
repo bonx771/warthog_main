@@ -6,6 +6,14 @@
 
 #IncludeRegexTransform: 
 
+/home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/ground_slope.h
+algorithm
+-
+cmath
+-
+vector
+-
+
 /home/cuong/warthog/src/warthog_campus_navigation/src/vendor/terrainAnalysisExt.cpp
 math.h
 -
@@ -48,6 +56,8 @@ pcl/point_cloud.h
 pcl/point_types.h
 -
 pcl_conversions/pcl_conversions.h
+-
+warthog_campus_navigation/ground_slope.h
 -
 
 /opt/ros/noetic/include/geometry_msgs/Point.h

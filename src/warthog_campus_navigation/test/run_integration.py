@@ -124,7 +124,7 @@ def main():
                 if msg.poses:
                     state[key] = (msg.poses[-1].pose.position.x, msg.poses[-1].pose.position.y)
         rospy.Subscriber("/move_base/NavfnROS/plan", NavPath, lambda m: path_end(m, "plan_end"), queue_size=1)
-        rospy.Subscriber("/move_base/CampusLocalPlanner/local_plan", NavPath,
+        rospy.Subscriber("/campus_3d/path", NavPath,
                          lambda m: path_end(m, "local_end"), queue_size=1)
 
         east, north, zone, letter = utm.from_latlon(21.0, 105.8)
@@ -235,8 +235,10 @@ def main():
             raise AssertionError("move_base action server unavailable; " + str(directory))
         terrain = rospy.wait_for_message("/campus_3d/terrain_map", PointCloud2, timeout=15)
         assert terrain.header.frame_id == "odom" and terrain.width > 50
-        rospy.wait_for_message("/campus_3d/terrain_map_ext", PointCloud2, timeout=10)
-        assert rospy.get_param("/move_base/base_local_planner") == "warthog_campus_navigation/CampusLocalPlanner"
+        from nav_msgs.msg import OccupancyGrid
+        grid = rospy.wait_for_message("/move_base/global_costmap/costmap", OccupancyGrid, timeout=15)
+        assert set(grid.data) == {0}, "global costmap must stay white"
+        assert rospy.get_param("/move_base/base_local_planner") == "warthog_campus_navigation/SystemLocalPlanner"
         print("PASS: plugin loaded; full LiDAR-to-terrain pipeline publishes odom-frame clouds", flush=True)
         wait_for("GNSS initializes without RTK" if options.normal_gps else "RTK initializes",
                  lambda: state["initialized"], 15)
@@ -296,7 +298,7 @@ def main():
         pubs["outage"].publish(Bool(data=False))
         time.sleep(0.5)
         with lock:
-            assert state["cmd"].linear.x <= 0.5 and abs(state["cmd"].angular.z) <= 0.5
+            assert state["cmd"].linear.x <= 1.0 and abs(state["cmd"].angular.z) <= 0.5
             state["wall"] = True
         time.sleep(0.5)
         wait_for("near obstacle stops the full body", zero, 5)

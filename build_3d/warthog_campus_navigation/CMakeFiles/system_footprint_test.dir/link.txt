@@ -1,0 +1,1 @@
+/usr/bin/c++  -O3 -DNDEBUG  -rdynamic CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.o  -o /home/cuong/warthog/devel_3d/lib/warthog_campus_navigation/system_footprint_test   -L/home/cuong/warthog/build_3d/gtest  -Wl,-rpath,/home/cuong/warthog/build_3d/gtest:/home/cuong/warthog/build_3d/gtest/lib ../gtest/lib/libgtest.so -lpthread 
