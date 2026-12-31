@@ -1,33 +1,31 @@
 # Warthog campus navigation through move_base
 
 ROS Noetic package in `/home/cuong/warthog`. The entry points are
-`final_3D.launch` and `scenario_final_3D.launch` in
+`final_3D.launch`, which starts `scenario_final_3D.launch` by itself, in
 `outdoor_waypoint_nav/launch/outdoor`. `outdoor_waypoint_nav/src/gps_waypoint.cpp`
 is shared with the older launches; its new behaviour is off unless enabled by
 `send_goals_3D.launch`.
 
-## Build once
+## Build
 
-Use a separate build/devel space so existing generated files are preserved:
+One build space for the whole workspace, `build` and `devel`:
 
 ```bash
 cd /home/cuong/warthog
-source /opt/ros/noetic/setup.bash
-source /home/cuong/warthog_full/devel/setup.bash --extend
-source /home/cuong/warthog/devel/setup.bash --extend
-catkin_make --build build_3d -DCATKIN_DEVEL_PREFIX=/home/cuong/warthog/devel_3d \
-  -DCATKIN_WHITELIST_PACKAGES=warthog_campus_navigation -DCMAKE_BUILD_TYPE=Release
-source /home/cuong/warthog/devel_3d/setup.bash --extend
+catkin_make
 ```
 
-The new CMake configuration adds libexec links inside `devel_3d` for the reused
-underlay packages. This avoids catkin's executable shadowing when two devel
-spaces share the same source tree, without modifying the original devel space.
+This package and the LiDAR driver always compile as Release, the others with the
+build type of the workspace. The order of the workspaces (`warthog`, then
+`warthog_full`) is stored in `build/CMakeCache.txt`, so it does not depend on what
+the terminal has sourced. After deleting `build`, build once from a new terminal with:
 
-The existing `outdoor_waypoint_nav`, `gps_pkg`, `imu_pkg`, `rslidar_sdk`,
-navigation and robot_localization packages must already be built, as for
-`final_teb.launch`. All campus sources and path data needed here are included
-in this package; the exploration workspace does not need to be sourced.
+```bash
+catkin_make "-DCMAKE_PREFIX_PATH=/home/cuong/warthog/devel;/home/cuong/warthog_full/devel;/opt/ros/noetic"
+```
+
+All campus sources and path data needed here are included in this package; the
+exploration workspace does not need to be sourced.
 
 ## Run
 
@@ -35,17 +33,64 @@ The Warthog hardware/controller/twist_mux must already be running. Stop the
 old campus/TEB navigation launches before starting this flow: it owns the
 sensor drivers, EKFs and autonomous `/cmd_vel` output.
 
-Source the same overlay above in both terminals, then:
+Open a new terminal (`~/.bashrc` sources the workspace) and start everything there:
 
 ```bash
-# Terminal 1
 roslaunch outdoor_waypoint_nav final_3D.launch
-# Terminal 2
-roslaunch outdoor_waypoint_nav scenario_final_3D.launch
 ```
 
-Keep the vehicle stationary through the startup guard (12 seconds plus a
-stable-heading window) and wait for navigation readiness and a GNSS datum.
+Keep the vehicle stationary until the green line `[1 launch] SẴN SÀNG` appears
+(only the first start after switching on needs a short drive by hand, see below),
+then use the keys below in the same terminal. `start_scenario_3d.py` runs the
+former second launch, `scenario_final_3D.launch`, by itself, in this order:
+
+1. Drivers, EKFs, perception, move_base and the guards start. It waits for
+   `NAVIGATION READY` (12 seconds plus a stable-heading window) and names the
+   reason every 10 s.
+2. It waits until the zero of the IMU heading is known (`[căn hướng] Xong`).
+3. It waits up to `rtk_wait` (15 s) for precise RTK, then goes on with ordinary GPS.
+4. The scenario starts: GNSS gate and map origin, waypoint control, reports, keyboard.
+5. `SẴN SÀNG` appears once the map origin, the LiDAR map and all scenario nodes are there.
+
+- Arguments of the scenario go on the same command line, for example
+  `final_3D.launch waypoint_file:=/waypoint_files/other.txt`. A name that neither
+  launch knows is reported; roslaunch alone ignores it silently.
+- **Ctrl+C stops the robot and ends everything**, also while driving. `q` ends only
+  the keyboard node, the robot drives on. `?` shows the keys again.
+- If a required scenario node fails, everything stops.
+- Do not start `scenario_final_3D.launch` as well: the two copies push each other
+  out and everything stops. For the former way with two terminals start
+  `final_3D.launch run_scenario:=false` first.
+
+### Heading: only from the IMU
+
+The IMU measures the heading from a zero of its own, which can change whenever it is
+switched off. `navsat_transform` needs the angle between that zero and east to lay GNSS on
+IMU and wheels. With the constant in `navsat_params.yaml` the GNSS track was turned by
+33 degrees on 2026-12-31, after the robot had been switched off and on. `heading_align.py`
+therefore finds the angle itself:
+
+- **First start after switching on:** drive about 10 m straight by hand (20-40 m with
+  ordinary GPS) when `[căn hướng]` asks for it, then stand still. It compares the track of
+  the GNSS positions with the track of IMU and wheels. Alternatively run
+  `roslaunch imu_pkg start_calib.launch` first (gyrocompass, 8 minutes standing).
+- **Later starts:** the angle is remembered in `~/.ros/warthog_heading_offset.json` until the
+  computer restarts, and used at once, also with poor GPS. 30 m with RTK make it finer.
+- **While driving** it keeps comparing. If RTK is off by more than 15 degrees after 5 m,
+  the zero has changed: everything stops, the new angle is remembered, start again.
+
+`cali_yaw_offset.launch` is not needed for this launch. The heading of the two GNSS
+antennas is not used anywhere. `auto_heading:=false` returns to the constant.
+
+Two constants in `final_3D.launch` were measured against RTK: `wheel_distance_scale` (0.98, the
+wheels report 2 % too much distance) and `encoder_yaw_scale` (0.89, only for the displayed
+`/odometry/encoder`). Measure them again after changing tyres or their pressure.
+
+The map shows the position of the GNSS antenna as the position of the robot (its TF is 0).
+From the turns of four drives the antenna is about 0.3 m in front of and 0.32 m to the left
+of `base_link`. Way point files hold antenna positions too, so a route driven in the
+direction in which it was recorded is not affected; backwards the robot is 0.6 m beside it.
+
 The geographic waypoint layer still needs GNSS initialization; local LiDAR
 navigation does not provide saved-map relocalization.
 
@@ -81,11 +126,11 @@ map, not a guarantee of 3 m physical accuracy. LiDAR obstacle and terrain
 checks remain active. Starting with no valid GNSS/datum cannot initialize a
 geographic route; once initialized, the existing odometry/IMU fallback remains.
 
-Collection and coarse arrival settings can be adjusted on the scenario launch;
-the controller forwards collection settings into its child launch:
+Collection and coarse arrival settings are arguments of the scenario; the
+controller forwards collection settings into its child launch:
 
 ```bash
-roslaunch outdoor_waypoint_nav scenario_final_3D.launch \
+roslaunch outdoor_waypoint_nav final_3D.launch \
   waypoint_allow_non_rtk:=true \
   waypoint_normal_max_horizontal_stddev_m:=5.0 \
   waypoint_normal_projection_distance_m:=3.0 \
@@ -95,7 +140,7 @@ roslaunch outdoor_waypoint_nav scenario_final_3D.launch \
 
 Set `waypoint_allow_non_rtk:=false` to require precise RTK for collection.
 After changing collection settings, finish/stop the old collector and restart
-the scenario before beginning a new route.
+the launch before beginning a new route.
 
 Heading recalibration from this scenario is disabled because the legacy
 calibration writes old parameter files. Existing heading calibration values
@@ -158,6 +203,14 @@ raw LiDAR + wheel/IMU EKF + IMU roll/pitch
   `direct_goal_angle` off and everything along the straight way is farther than
   `preferred_clearance`, it goes straight to the goal. This path passes the same
   body, rotation and 2 s motion checks; near obstacles nothing changes.
+- **Moving obstacles** (off by default, `moving_obstacle_speed:=0.3` turns it on).
+  The local planner takes everything as standing still and sees about 5 m. The node
+  `moving_obstacle_tracker` finds upright things up to 2.5 m long that move
+  faster than 0.3 m/s, up to 16 m around the LiDAR. With that the local planner
+  prefers paths that pass clear of where they will be in the next 7 s, and lowers
+  the speed when they will meet the robot within 3 s. It never stops the robot and never
+  rejects a path for them. Somebody catching up from behind is ignored.
+  Without the tracker (crashed, no pose) the planner works as when it is off.
 - **LiDAR echoes from the robot itself.** `config/self_occlusion.yaml` lists where
   the body blocks the LiDAR. Points on such rays are echoes; the ones 1.2 m below
   the ground made the road at the front right an obstacle. Measure the
@@ -178,10 +231,16 @@ still in the package but no launch file uses them.
 
 | `final_3D.launch` argument | Default | Meaning |
 |---|---|---|
+| `run_scenario` | true | `false`: does not start `scenario_final_3D.launch`, for a second terminal |
+| `rtk_wait` | 15.0 | longest wait for precise RTK before the map origin is taken (s); `0`: none |
+| `auto_heading` | true | finds the zero of the IMU heading itself; `false`: constant `yaw_offset` of `navsat_params.yaml` |
+| `fused_sigma_factor` | 10 | how little ordinary GPS (not precise RTK) counts against wheels and IMU: it pulls the position within about 100 s; `1`: 10 s |
 | `max_speed`, `max_yaw_rate` | 1.00, 0.80 | speed limits (m/s, rad/s); the heading jump lock of `localization_guard_3d` scales with `max_yaw_rate` |
 | `arc_yaw_rate` | 0.50 | the yaw rate the real robot reaches; sets the speed in bends and the motion assumed by the collision checks |
 | `arc_drive_angle` | 1.0 | drives while turning up to this heading error (rad); `0`: turns on the spot |
 | `near_obstacle_speed` | 0.5 | speed when the path passes close to obstacles (from 0.8 m clearance down); never stops the robot; `0`: off |
+| `moving_obstacle_speed` | 0.0 | slowest speed for people and cyclists who are going to meet the robot, never stops it; suggested 0.3; `0`: everything about moving obstacles is off |
+| `moving_obstacle_dodge` | true | with the setting above: also turns aside early for somebody coming towards the robot; `false`: only slows down |
 | `max_decel` | 1.5 | braking for a blocked path or that limit (m/s2); bends use `max_accel` |
 | `max_accel`, `max_yaw_accel` | 0.50, 1.50 | ramps, same as AEDE |
 | `two_way_drive` | true | `false`: never drive backwards |
@@ -198,6 +257,7 @@ use `publish_sensor_extrinsics:=false` if the robot already provides these TFs.
 rostopic echo /campus_3d/local_planner/status
 rostopic echo /move_base/SystemLocalPlanner/status
 rostopic echo /command_guard_3d/status
+rostopic echo /campus_3d/moving_obstacles     # with moving_obstacle_speed > 0
 rostopic hz /campus_3d/registered_scan
 rostopic hz /campus_3d/terrain_map
 rosparam get /move_base/base_local_planner
@@ -225,13 +285,30 @@ HOME with `two_way_drive:=false` grazed a 0.6 m high box by 2 cm this way; the
 default two-way mode did not touch it. Unobserved ground is not blocked, so holes,
 drop-offs, water and overhangs are not guaranteed to be detected.
 
+### Data of a drive with moving obstacles
+
+Every drive is recorded in `outdoor_waypoint_nav/results/3D/run_<date>_<time>`
+(`record_data`, on by default). With `moving_obstacle_speed` > 0 it also contains
+
+- `moving_encounters.csv`: one line per person met: kind (`head_on`, `crossing`,
+  `same_way`), distance when first seen, smallest gap to the body, speed at that
+  moment, lowest speed, seconds slowed down, how far the path led aside;
+- `moving_obstacles.csv`: each of them at each scan, with the pose, speed,
+  command, path and speed limit of the robot;
+- `/campus_3d/moving_obstacle_points` in the bag: what the tracker looked at, to
+  run it again with other settings.
+
+The LiDAR sees nothing closer than 1.2 m, so a gap below about 0.4 m is not
+measured: `last_gap` with a positive `last_closing_speed` means that it became
+smaller than written. The outline is a circle, so for a cyclist passing sideways
+the real gap is larger. Walk behind the robot, not beside it, during such a test:
+a companion counts as a moving obstacle.
+
 ## Validation
 
 ```bash
-catkin_make --build build_3d -DCATKIN_DEVEL_PREFIX=/home/cuong/warthog/devel_3d \
-  -DCATKIN_WHITELIST_PACKAGES=warthog_campus_navigation \
-  run_tests_warthog_campus_navigation
-catkin_test_results build_3d/test_results/warthog_campus_navigation
+catkin_make run_tests_warthog_campus_navigation
+catkin_test_results build/test_results/warthog_campus_navigation
 ```
 
 The core tests cover primitive loading, flat ground, body width, swept corners,
@@ -243,7 +320,7 @@ planner. `Campus.PlansAroundObstacle` in `campus_core_test` currently fails; it
 tests the former planner, which is no longer used.
 
 ```bash
-source /home/cuong/warthog/devel_3d/setup.bash
+source /home/cuong/warthog/devel/setup.bash
 python3 /home/cuong/warthog/src/warthog_campus_navigation/test/run_integration.py
 ```
 
@@ -252,6 +329,11 @@ closed loop: ray-cast LiDAR (`--echo` adds the echoes of the real one) and a rob
 that turns as sluggishly as in the logs. It prints time, turning, speed drops and
 the clearance to the obstacles; run two or three at the same time at most, or
 the nodes get too little CPU.
+
+`test/launch_simulation.py <case>` types the launch command into a simulated terminal
+and drives the route with the keys, with the real EKFs, navsat, guards and scenario.
+Its cases cover the heading of the IMU, late, poor or missing sensors, Ctrl+C, a closed terminal and failing nodes;
+`--mode two` uses two terminals and `--mode together` starts both without waiting.
 
 The integration script starts its own localhost master, disables all hardware
 drivers, publishes only to a private test velocity topic, supplies synthetic

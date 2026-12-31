@@ -9,7 +9,7 @@ Panels:
     Expanded:
     - /Global Options1
     Splitter Ratio: 0.5
-  Tree Height: 663
+  Tree Height: 787
 - Class: rviz/Selection
   Name: Selection
 - Class: rviz/Tool Properties
@@ -470,6 +470,14 @@ Visualization Manager:
     Queue Size: 10
     Value: true
   - Class: rviz/Marker
+    Enabled: true
+    Marker Topic: /campus_3d/moving_obstacle_markers
+    Name: Moving Obstacles
+    Namespaces:
+      {}
+    Queue Size: 10
+    Value: true
+  - Class: rviz/Marker
     Enabled: false
     Marker Topic: /campus_3d/local_planner/collision_points
     Name: Collision Points
@@ -651,7 +659,18 @@ Visualization Manager:
 Window Geometry:
   Displays:
     collapsed: false
-  Height: 800
+  Height: 1016
   Hide Left Dock: false
   Hide Right Dock: false
-  Width: 1280
+  QMainWindow State: 000000ff00000000fd0000000100000000000001c20000039efc0200000005fb000000100044006900730070006c006100790073010000003d0000039e000000c900fffffffb0000001200530065006c0065006300740069006f006e00000001860000009c0000005c00fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007300000002280000009d0000005c00fffffffb0000000a0056006900650077007300000002cb000000d1000000a400fffffffb0000000800540069006d006500000003a2000000390000003900ffffff000005700000039e00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  Selection:
+    collapsed: false
+  Time:
+    collapsed: false
+  Tool Properties:
+    collapsed: false
+  Views:
+    collapsed: false
+  Width: 1848
+  X: 72
+  Y: 27

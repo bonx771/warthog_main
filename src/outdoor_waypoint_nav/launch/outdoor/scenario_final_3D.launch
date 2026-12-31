@@ -24,6 +24,7 @@
   <arg name="degraded_jump_allowance_m" default="2.0" />
   <arg name="max_interfix_gap_sec" default="2.0" />
   <arg name="degraded_min_horizontal_sigma_m" default="1.50" />
+  <arg name="fused_sigma_factor" default="10.0" />
   <arg name="waypoint_allow_non_rtk" default="true" />
   <arg name="waypoint_normal_max_horizontal_stddev_m" default="5.0" />
   <arg name="waypoint_normal_projection_distance_m" default="3.0" />
@@ -71,6 +72,11 @@
   <node pkg="outdoor_waypoint_nav" type="final_gnss_gate_teb.py" name="final_gnss_gate_3D" output="screen" required="true">
     <param name="input_topic" value="$(arg raw_fix_topic)" />
     <param name="output_topic" value="$(arg selected_fix_topic)" />
+    <!-- Bản cho EKF map: GPS thường sai theo kiểu trôi chậm, còn bánh xe + IMU rất chính xác, nên
+         sai số GPS thường được nhân lên để nó chỉ kéo vị trí về từ từ (khoảng 100 s thay vì
+         10 s). RTK chính xác giữ nguyên. -->
+    <param name="fused_topic" value="/outdoor_waypoint_nav/gps/fix_fused" />
+    <param name="fused_sigma_factor" value="$(arg fused_sigma_factor)" type="double" />
     <param name="manual_outage_topic" value="$(arg manual_outage_topic)" />
     <param name="outage_active_topic" value="$(arg outage_active_topic)" />
     <param name="state_topic" value="$(arg gnss_state_topic)" />

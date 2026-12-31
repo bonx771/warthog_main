@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 
+import json
+import os
 import sys
 import struct
+import time
 
+import rospkg
 import rospy
 import serial
 
@@ -18,6 +22,10 @@ ALLOWED_OUTPUT_HZ = (1, 2, 5, 10, 25, 50)
 GYROCOMPASS_START_FRAME = bytes.fromhex("10 10 86 09 AF 00 00 00 00")
 GYROCOMPASS_STARTED_FRAME = bytes.fromhex("10 10 03 09 2C 00 00 00 00")
 GYROCOMPASS_FINISHED_FRAME = bytes.fromhex("10 10 03 09 2D 00 00 00 01")
+# Read by heading_align.py of outdoor_waypoint_nav (final_3D.launch). After every
+# gyrocompass so far the true heading was the IMU heading -90 degrees, within 2.
+HEADING_OFFSET_FILE = os.path.join(rospkg.get_ros_home(), "warthog_heading_offset.json")
+HEADING_OFFSET_DEG = -90.0
 WORK_MODE_LABELS = {
     0: "idle",
     1: "gyrocompass",
@@ -54,6 +62,26 @@ def format_remaining(seconds):
 
 def screen(message):
     print(message, flush=True)
+
+
+def forget_heading_offset():
+    """The gyrocompass moves the zero of the IMU heading."""
+    try:
+        os.remove(HEADING_OFFSET_FILE)
+    except OSError:
+        pass
+
+
+def save_heading_offset():
+    with open("/proc/sys/kernel/random/boot_id") as handle:
+        boot = handle.read().strip()
+    data = dict(offset_deg=HEADING_OFFSET_DEG, source="start_calib.launch",
+                time=time.strftime("%H:%M %d/%m/%Y"), boot_id=boot)
+    try:
+        with open(HEADING_OFFSET_FILE, "w") as handle:
+            json.dump(data, handle, indent=1)
+    except OSError as error:
+        rospy.logwarn("Cannot write %s: %s", HEADING_OFFSET_FILE, error)
 
 
 class StartCalibNode:
@@ -156,6 +184,7 @@ class StartCalibNode:
 
     def send_start(self):
         self.open()
+        forget_heading_offset()
         self.serial.write(GYROCOMPASS_START_FRAME)
         self.serial.flush()
         self.sent = True
@@ -275,6 +304,7 @@ class StartCalibNode:
         if self.finished_ack:
             return
         self.finished_ack = True
+        save_heading_offset()
         self.reapply_output_on_terminal_state("after gyrocompass finish")
         success_message = f"CALIBRATION SUCCESS: {reason}"
         screen(success_message)

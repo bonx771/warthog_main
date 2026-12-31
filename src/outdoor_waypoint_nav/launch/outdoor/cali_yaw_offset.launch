@@ -11,6 +11,9 @@
   Heading comes only from /imu/data_new. /gps/fix supplies position/course; the
   GNSS heading topics are deliberately not subscribed. On a successful and
   sufficiently straight run, only yaw_offset in navsat_params.yaml is replaced.
+
+  Not needed for final_3D.launch: its heading_align.py finds the offset itself
+  (auto_heading:=true). The other launches still use yaw_offset.
 -->
 <launch>
   <arg name="gps_topic" default="/gps/fix" />

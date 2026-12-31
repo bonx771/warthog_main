@@ -3,6 +3,7 @@
 
 warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/system_planner/footprint_collision.h
 warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/system_planner/footprint_planner.h
+warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/system_planner/moving_obstacles.h
 warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/system_planner/obstacle_memory.h
 warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/test/footprint_test.cpp
 warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.o: /usr/src/googletest/googletest/include/gtest/gtest-death-test.h

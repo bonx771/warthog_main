@@ -7,6 +7,17 @@
   <!-- With centimetre-level RTK, let the map EKF use navsat_transform output
        directly.  The legacy gate/Kalman path is retained for noisy GNSS runs. -->
   <arg name="direct_rtk_position" default="false" />
+  <!-- true: heading_align.py finds the heading offset of the IMU, yaw_offset in
+       navsat_params.yaml is not used. The zero of the IMU changes when it is switched
+       off, so a constant offset then turns the GNSS track against the IMU. -->
+  <arg name="auto_heading" default="false" />
+  <!-- Turns of /odometry/encoder (display and evaluation, not used by the EKFs). -->
+  <arg name="encoder_yaw_scale" default="1.0" />
+  <!-- Wheel speeds that differ from the prediction of the odom EKF by more sigmas are dropped.
+       A hard stop does so: on 2026-12-30 the EKF then drove on by 7 m while the robot stood. -->
+  <arg name="wheel_speed_rejection" default="" /> <!-- empty: as in ekf_odom_params -->
+  <!-- Real distance over the distance of the wheels, for the odom EKF. -->
+  <arg name="wheel_distance_scale" default="1.0" />
 
   <group ns="/outdoor_waypoint_nav">
     <rosparam if="$(arg use_gps)" command="load" file="$(dirname)/../../params/navsat_params.yaml" />
@@ -16,6 +27,14 @@
           name="ekf_se_odom"
           clear_params="true">
       <rosparam command="load" file="$(arg ekf_odom_params)" />
+      <param unless="$(eval wheel_speed_rejection == '')" name="odom0_twist_rejection_threshold"
+             value="$(arg wheel_speed_rejection)" type="double" />
+      <param unless="$(eval wheel_distance_scale == 1.0)" name="odom0" value="/outdoor_waypoint_nav/odometry/wheel" />
+    </node>
+    <!-- required: without wheel speeds the EKF would go on with the last speed. -->
+    <node unless="$(eval wheel_distance_scale == 1.0)" pkg="outdoor_waypoint_nav" type="wheel_scale.py" name="wheel_scale"
+          clear_params="true" required="true" output="screen">
+      <param name="scale" value="$(arg wheel_distance_scale)" />
     </node>
 
     <node pkg="topic_tools"
@@ -40,10 +59,12 @@
     <node pkg="robot_localization" type="navsat_transform_node" name="navsat_transform" clear_params="true" output="screen">
       <remap from="odometry/filtered" to="odometry/filtered_map"/>
       <remap from="gps/fix" to="$(arg gps_fix_topic)" />
-      <!-- The sole heading source is the INS IMU. GPS heading is intentionally
-           not connected anywhere in the localization chain. -->
-      <remap from="imu/data" to="/imu/data_new" />
+      <!-- The sole heading source is the INS IMU, the GPS heading is never used. With
+           auto_heading heading_align.py adds the present offset of the IMU. -->
+      <remap from="imu/data" to="$(eval '/outdoor_waypoint_nav/imu/navsat' if auto_heading else '/imu/data_new')" />
     </node>
+    <node if="$(arg auto_heading)" pkg="outdoor_waypoint_nav" type="heading_align.py" name="heading_align"
+          clear_params="true" output="screen" />
 
     <!-- Outdoor GNSS chain (relative names resolve in /outdoor_waypoint_nav):
          navsat odometry/gps -> stationary gate -> odometry/gps_stationary
@@ -116,6 +137,7 @@
       <param name="imu_topic" value="/imu/data_new" />
       <param name="align_yaw_to_imu" value="true" />
       <param name="imu_anchor_timeout_sec" value="5.0" />
+      <param name="yaw_scale" value="$(arg encoder_yaw_scale)" />
     </node>
 
     <node pkg="outdoor_waypoint_nav"

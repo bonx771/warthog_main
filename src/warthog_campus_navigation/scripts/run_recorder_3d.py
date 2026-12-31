@@ -8,13 +8,18 @@ Every start makes one folder, <output_dir>/run_<date>_<time>, with
   params_*.yaml  all parameters, at the start and at the start of each route
   code.txt, code.patch, code_new_files.tar.gz   the state of the sources
   system.csv     CPU load, temperature, memory, free disk space, CPU per node
+  moving_obstacles.csv    only with the moving obstacle tracker: each obstacle at
+                 each scan, with the state of the robot and what it was told to do
+  moving_encounters.csv   one line per person met: from where, smallest gap, speeds
 
 It only subscribes, runs at low priority and is not `required`: when it fails the
 robot drives on. The full LiDAR cloud is large, `lidar_hz` scans per second are
-kept (0: none, 10 or more: all).
+kept (0: none, 10 or more: all). /campus_3d/moving_obstacle_points holds what the
+moving obstacle tracker looked at in every scan, to run it again.
 """
 import csv
 import ctypes
+import math
 import os
 import shutil
 import signal
@@ -27,7 +32,11 @@ import rosgraph
 import rospkg
 import rospy
 import yaml
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PoseStamped, TwistStamped
+from nav_msgs.msg import Odometry, Path
+from sensor_msgs import point_cloud2
+from sensor_msgs.msg import PointCloud2
+from std_msgs.msg import String
 
 LIDAR_COPY = "/campus_3d/recorder/lidar_points"
 NAV = "/outdoor_waypoint_nav/"
@@ -38,7 +47,7 @@ TOPICS = [
     # localization
     NAV + "odometry/filtered", NAV + "odometry/filtered_map", NAV + "odometry/filtered_odom",
     NAV + "odometry/gps", NAV + "odometry/gps_stationary", NAV + "odometry/gps_filter",
-    NAV + "gps/fix_selected", NAV + "gps/fix_arrival_3D", "/odometry/encoder",
+    NAV + "heading_offset", NAV + "gps/fix_selected", NAV + "gps/fix_arrival_3D", "/odometry/encoder",
     "/campus_3d/state_estimation", "/campus_3d/state_at_scan",
     # route
     "/move_base/goal", "/move_base/cancel", "/move_base/current_goal", "/move_base/status", "/move_base/result",
@@ -49,7 +58,7 @@ TOPICS = [
     NAV + "final/manual_gnss_outage", NAV + "final/no_path_timeout_active", NAV + "final/home_stop_active",
     # local planner: what it sees, decides and why it stops
     "/campus_3d/terrain_map", "/campus_3d/way_point", "/campus_3d/path", "/campus_3d/local_planner/status",
-    "/move_base/SystemLocalPlanner/status", "/command_guard_3d/status", "/campus_3d/emergency_stop",
+    "/campus_3d/moving_obstacles", "/campus_3d/moving_obstacle_points", "/move_base/SystemLocalPlanner/status", "/command_guard_3d/status", "/campus_3d/emergency_stop",
     "/campus_3d/operator_stop",
     # commands, from the planner to the wheels
     "/campus_3d/local_planner/cmd_vel", "/cmd_vel_raw_obstacle", "/cmd_vel_pre_align_obstacle", "/cmd_vel",
@@ -62,12 +71,127 @@ TOPICS = [
 ESSENTIAL = ["/imu/data_new", NAV + "odometry/filtered", NAV + "odometry/filtered_map", "/campus_3d/terrain_map",
              "/campus_3d/path", "/campus_3d/local_planner/cmd_vel", "/warthog_velocity_controller/odom"]
 NODES = ("rslidar_sdk_node", "campusSensorInterface", "campusTerrainAnalysis", "systemLocalPlanner",
-         "systemPathFollower", "move_base", "command_guard_3d", "ekf_localization_node", "rviz", "gps_waypoint", "record")
+         "systemPathFollower", "movingObstacleTracker", "move_base", "command_guard_3d", "ekf_localization_node", "rviz", "gps_waypoint", "record")
 
 
 def child_setup():
     os.nice(10)
     ctypes.CDLL("libc.so.6").prctl(1, signal.SIGINT)  # ends with this node, whatever happens to it
+
+
+class MovingObstacleLog:
+    """Tables of the moving obstacles the robot met. Positions are relative to the
+    body centre: ahead and left in m, gap from the body to the outline. Closer than
+    1.2 m to the LiDAR nothing is seen: a last_gap that was still closing means that
+    the smallest gap was smaller than written here."""
+    ROW = ("time encounter id ahead left v_ahead v_left radius gap robot_x robot_y robot_yaw robot_v robot_w "
+           "cmd_v cmd_w speed_limit path_ahead path_left path_poses moving_limit meets_in planner").split()
+    LINE = ("encounter start duration kind first_gap min_gap v_at_min_gap last_gap last_closing_speed speed "
+            "v_before v_min limit_min slowed_s path_left_min path_left_max stopped_s").split()
+
+    def __init__(self, folder):
+        self.folder, self.lock = folder, threading.Lock()
+        self.files, self.met, self.count = [], [], 0
+        self.state = self.command = self.path = None
+        self.status = {}
+        size = rospy.get_param("/campus_3d/localPlanner/vehicleLength", 1.52), rospy.get_param("/campus_3d/localPlanner/vehicleWidth", 1.38)
+        self.half = [float(v)/2 for v in size]
+        self.lidar_z = float(rospy.get_param("/campus_3d/localPlanner/sensorOffsetZ", 0.93))
+        self.subscribers = [rospy.Subscriber("/campus_3d/moving_obstacles", PointCloud2, self.obstacles_cb, queue_size=5)]
+
+    def begin(self):   # at the first message: the tracker is running
+        self.rows = self.table("moving_obstacles.csv", self.ROW)
+        self.lines = self.table("moving_encounters.csv", self.LINE)
+        self.subscribers += [
+            rospy.Subscriber("/campus_3d/state_estimation", Odometry, lambda m: setattr(self, "state", m), queue_size=1),
+            rospy.Subscriber("/campus_3d/local_planner/cmd_vel", TwistStamped, lambda m: setattr(self, "command", m.twist), queue_size=1),
+            rospy.Subscriber("/campus_3d/path", Path, self.path_cb, queue_size=1),
+            rospy.Subscriber("/campus_3d/local_planner/status", String, self.status_cb, queue_size=1)]
+
+    def path_cb(self, m):
+        end = m.poses[-1].pose.position if m.poses else None
+        self.path = (m.poses[0].pose.orientation.w, end.x, end.y, len(m.poses)) if end else (0, 0, 0, 0)
+
+    def status_cb(self, m):
+        self.status = dict(word.split("=", 1) for word in m.data.split() if "=" in word)
+
+    def table(self, name, header):
+        self.files.append(open(os.path.join(self.folder, name), "w", newline=""))
+        writer = csv.writer(self.files[-1])
+        writer.writerow(header)
+        return writer
+
+    def obstacles_cb(self, m):
+        now, state = m.header.stamp.to_sec(), self.state
+        obstacles = list(point_cloud2.read_points(m, ("x", "y", "vx", "vy", "radius", "id")))
+        with self.lock:
+            if not self.files:
+                self.begin()
+            self.finish(now)
+            if state is None or self.path is None:
+                return
+            for o in obstacles:
+                self.add(now, state, *o)
+
+    def add(self, now, state, x, y, vx, vy, radius, number):
+        p, q, twist = state.pose.pose.position, state.pose.pose.orientation, state.twist.twist
+        yaw = math.atan2(2*(q.w*q.z + q.x*q.y), 1 - 2*(q.y*q.y + q.z*q.z))
+        c, s = math.cos(yaw), math.sin(yaw)
+        # The state is the LiDAR pose; on a slope the body centre is not below it.
+        dx = x - p.x + self.lidar_z*2*(q.x*q.z + q.w*q.y)
+        dy = y - p.y + self.lidar_z*2*(q.y*q.z - q.w*q.x)
+        ahead, left, v_ahead, v_left = dx*c + dy*s, dy*c - dx*s, vx*c + vy*s, vy*c - vx*s
+        gap = math.hypot(max(0, abs(ahead) - self.half[0]), max(0, abs(left) - self.half[1])) - radius
+        limit, path_ahead, path_left, poses = self.path
+        v = twist.linear.x
+        e = next((e for e in self.met if e["id"] == number), None) or next(
+            (e for e in self.met if e["seen"] < now and math.hypot(e["x"] + e["vx"]*(now - e["seen"]) - x,
+                                                                   e["y"] + e["vy"]*(now - e["seen"]) - y) < 1.0), None)
+        if e is None:
+            self.count += 1
+            e = dict(n=self.count, start=now, seen=now, first=gap, gap=gap, v=v, before=abs(v), low=abs(v), limit=limit,
+                     slowed=0.0, stopped=0.0, left0=path_left, left1=path_left, sum=[0.0, 0.0], count=0, last=gap, closing=0.0)
+            self.met.append(e)
+        step = min(0.3, now - e["seen"])
+        if gap <= e["gap"]:
+            e["gap"], e["v"] = gap, v
+        if step > 0:
+            e["closing"] += 0.3*((e["last"] - gap)/step - e["closing"])
+        moving_limit = float(self.status.get("moving_limit", -1))
+        e["slowed"] += step*(float(self.status.get("meets_in", -1)) >= 0)
+        e["stopped"] += step*(abs(v) < 0.05)
+        sign = -1 if path_ahead < 0 else 1   # against the way the robot drives
+        e["sum"][0] += sign*v_ahead
+        e["sum"][1] += v_left
+        e.update(id=number, seen=now, x=x, y=y, vx=vx, vy=vy, last=gap, count=e["count"] + 1, low=min(e["low"], abs(v)),
+                 limit=min(e["limit"], limit), left0=min(e["left0"], path_left), left1=max(e["left1"], path_left))
+        command = self.command
+        numbers = [ahead, left, v_ahead, v_left, radius, gap, p.x, p.y, yaw, v, twist.angular.z,
+                   command.linear.x if command else 0, command.angular.z if command else 0, limit, path_ahead, path_left]
+        self.rows.writerow(["%.3f" % now, e["n"], int(number)] + ["%.2f" % n for n in numbers] +
+                           [poses, "%.2f" % moving_limit, self.status.get("meets_in", ""), self.status.get("state", "")])
+
+    def finish(self, now):   # with the lock
+        for e in [e for e in self.met if now - e["seen"] > 1.5]:
+            self.met.remove(e)
+            if e["count"] < 5:   # a few scans only: most likely nobody
+                continue
+            forward, side = e["sum"]
+            angle = math.degrees(math.atan2(abs(side), forward))
+            kind = "head_on" if angle > 135 else "crossing" if angle > 45 else "same_way"
+            self.lines.writerow([e["n"], "%.2f" % e["start"], "%.1f" % (e["seen"] - e["start"]), kind] + ["%.2f" % n for n in (
+                e["first"], e["gap"], e["v"], e["last"], e["closing"], math.hypot(forward, side)/e["count"],
+                e["before"], e["low"], e["limit"], e["slowed"], e["left0"], e["left1"], e["stopped"])])
+            if e["gap"] < 2.0:
+                rospy.loginfo("Moving obstacle met: %s, first seen at %.1f m, smallest gap %.2f m at %.2f m/s, slowed for %.1f s",
+                              kind, e["first"], e["gap"], abs(e["v"]), e["slowed"])
+
+    def save(self, last=False):
+        with self.lock:
+            if last and self.files:
+                self.finish(float("inf"))
+            for f in self.files:
+                f.flush()
 
 
 class Recorder:
@@ -100,8 +224,21 @@ class Recorder:
         self.processes = {}
         for job in (self.save_code, self.save_params):
             threading.Thread(target=self.guarded, args=(job,), daemon=True).start()
+        self.moving = None
+        self.guarded(self.start_moving_log)
         self.goal = rospy.Subscriber("/move_base/current_goal", PoseStamped, self.goal_cb, queue_size=5)
         rospy.loginfo("RECORDING to %s", self.folder)
+
+    def start_moving_log(self):
+        self.moving = MovingObstacleLog(self.folder)
+
+    def save_moving_log(self):
+        if self.moving:
+            self.moving.save()
+
+    def finish_moving_log(self):   # with whoever is still in sight
+        if self.moving:
+            self.moving.save(last=True)
 
     def run(self, command):
         return subprocess.Popen(command, stdout=self.log, stderr=self.log, start_new_session=True, preexec_fn=child_setup)
@@ -179,6 +316,7 @@ class Recorder:
             rospy.loginfo("Recorder: %.1f MB in the first 30 s", size / 1e6)
 
     def stop(self):
+        self.guarded(self.finish_moving_log)
         for process in [self.bag] + self.children:
             if process.poll() is None:
                 process.send_signal(signal.SIGINT)
@@ -191,7 +329,7 @@ class Recorder:
 
     def spin(self):
         while not rospy.is_shutdown():
-            for job in (self.check, self.save_system):
+            for job in (self.check, self.save_system, self.save_moving_log):
                 self.guarded(job)
             rospy.rostime.wallsleep(2.0)
 

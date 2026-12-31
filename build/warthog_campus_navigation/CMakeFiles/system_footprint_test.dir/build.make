@@ -79,7 +79,7 @@ system_footprint_test_EXTERNAL_OBJECTS =
 
 /home/cuong/warthog/devel/lib/warthog_campus_navigation/system_footprint_test: warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.o
 /home/cuong/warthog/devel/lib/warthog_campus_navigation/system_footprint_test: warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/build.make
-/home/cuong/warthog/devel/lib/warthog_campus_navigation/system_footprint_test: gtest/lib/libgtestd.so
+/home/cuong/warthog/devel/lib/warthog_campus_navigation/system_footprint_test: gtest/lib/libgtest.so
 /home/cuong/warthog/devel/lib/warthog_campus_navigation/system_footprint_test: warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/cuong/warthog/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable /home/cuong/warthog/devel/lib/warthog_campus_navigation/system_footprint_test"
 	cd /home/cuong/warthog/build/warthog_campus_navigation && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/system_footprint_test.dir/link.txt --verbose=$(VERBOSE)

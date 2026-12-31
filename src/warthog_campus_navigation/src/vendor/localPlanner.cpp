@@ -21,6 +21,7 @@
 #include <geometry_msgs/PolygonStamped.h>
 #include <sensor_msgs/Imu.h>
 #include <sensor_msgs/PointCloud2.h>
+#include <sensor_msgs/point_cloud2_iterator.h>
 #include <sensor_msgs/Joy.h>
 
 #include <tf/transform_datatypes.h>
@@ -33,6 +34,7 @@
 #include <pcl/kdtree/kdtree_flann.h>
 
 #include <warthog_campus_navigation/system_planner/footprint_planner.h>
+#include <warthog_campus_navigation/system_planner/moving_obstacles.h>
 #include <warthog_campus_navigation/system_planner/obstacle_memory.h>
 
 using namespace std;
@@ -110,12 +112,18 @@ double nearObstacleSpeed = 0;   // m/s beside obstacles, 0: no limit
 double nearObstacleDistance = 0.6;  // m, path clearance for full speed
 double lidarMinRange = 1.2;     // min_distance of the LiDAR driver
 bool publishFootprintMarkers = true;
+double movingObstacleSpeed = 0;     // m/s, slowest speed for moving obstacles, 0: off
+double movingObstacleHorizon = 3.0; // s, how far their way is predicted
+bool movingObstacleDodge = true;    // also prefer paths that pass them clear
+const double movingObstacleTimeout = 0.5;  // s, older reports are ignored
 
 local_planner::FootprintPlanner footprintPlanner;
 local_planner::ObstacleMemory obstacleMemory;
 std::vector<char> footprintValid(36 * 343, 0);
 double terrainCloudTime = 0;
 float vehicleSpeedMeasured = 0, vehicleYawRateMeasured = 0;
+std::vector<local_planner::MovingObstacle> movingObstacles;  // map frame, at movingObstacleTime
+double movingObstacleTime = 0;
 
 float joySpeed = 0;
 float joySpeedRaw = 0;
@@ -354,6 +362,19 @@ void addedObstaclesHandler(const sensor_msgs::PointCloud2ConstPtr& addedObstacle
   }
 }
 
+void movingObstaclesHandler(const sensor_msgs::PointCloud2ConstPtr& msg)
+{
+  movingObstacles.clear();
+  movingObstacleTime = msg->header.stamp.toSec();
+  if (msg->width * msg->height == 0) return;
+  sensor_msgs::PointCloud2ConstIterator<float> x(*msg, "x"), y(*msg, "y"), vx(*msg, "vx"), vy(*msg, "vy"),
+                                               radius(*msg, "radius"), id(*msg, "id");
+  for (; x != x.end(); ++x, ++y, ++vx, ++vy, ++radius, ++id) {
+    if (isfinite(*x) && isfinite(*y) && isfinite(*vx) && isfinite(*vy) && isfinite(*radius))
+      movingObstacles.push_back({*x, *y, *vx, *vy, *radius, int(*id)});
+  }
+}
+
 void checkObstacleHandler(const std_msgs::Bool::ConstPtr& checkObs)
 {
   double checkObsTime = ros::Time::now().toSec();
@@ -580,6 +601,24 @@ void bodyCenterOffset(float &x, float &y)
   y = sensorOffsetZ * sin(vehicleRoll);
 }
 
+// Moving obstacles relative to the body centre, where they are by now. None when
+// the tracker is off or silent: the planner then works as without it.
+std::vector<local_planner::MovingObstacle> relativeMovingObstacles()
+{
+  std::vector<local_planner::MovingObstacle> relative;
+  const double age = ros::Time::now().toSec() - movingObstacleTime;
+  if (movingObstacles.empty() || age < -0.1 || age > movingObstacleTimeout) return relative;
+  float offX, offY;
+  bodyCenterOffset(offX, offY);
+  const double c = cos(vehicleYaw), s = sin(vehicleYaw);
+  for (const auto& o : movingObstacles) {
+    const double dx = o.x + o.vx * age - vehicleX, dy = o.y + o.vy * age - vehicleY;
+    relative.push_back({dx * c + dy * s - offX, -dx * s + dy * c - offY,
+                        o.vx * c + o.vy * s, -o.vx * s + o.vy * c, o.radius, o.id});
+  }
+  return relative;
+}
+
 // Obstacles for the footprint checker, relative to the body centre. Uses every
 // point above the obstacle threshold, not the 0.2 m voxel centroids.
 std::vector<local_planner::Point2> footprintObstacles()
@@ -619,6 +658,19 @@ std::vector<local_planner::Point2> footprintObstacles()
   for (const auto& p : boundaryCloud->points) add(p.x, p.y);
   for (const auto& p : addedObstacles->points) add(p.x, p.y);
   return obstacles;
+}
+
+// Speed limit for moving obstacles that are going to meet the robot. Between
+// movingObstacleSpeed and full: it slows down, it never stops the robot.
+local_planner::MovingLimit movingObstacleLimit(const std::vector<local_planner::Pose2>& path, double full)
+{
+  if (path.size() < 2) return {full, -1, -1};
+  const bool reverse = local_planner::drivesReverse(atan2(path.back().y, path.back().x), twoWayDrive);
+  // With dodging the path already leads round them: only the path counts, or
+  // the turn away from somebody would slow the robot down as well.
+  return local_planner::movingSpeedLimit(path, reverse, vehicleSpeedMeasured, vehicleYawRateMeasured, relativeMovingObstacles(),
+                                         footprintPlanner.footprint, full, movingObstacleSpeed, movingObstacleHorizon,
+                                         !movingObstacleDodge);
 }
 
 visualization_msgs::Marker footprintMarker(const char* ns, int type, float r, float g, float b, float width)
@@ -725,12 +777,16 @@ int main(int argc, char** argv)
   nhPrivate.getParam("nearObstacleSpeed", nearObstacleSpeed);
   nhPrivate.getParam("nearObstacleDistance", nearObstacleDistance);
   nhPrivate.getParam("publishFootprintMarkers", publishFootprintMarkers);
+  nhPrivate.getParam("movingObstacleSpeed", movingObstacleSpeed);
+  nhPrivate.getParam("movingObstacleHorizon", movingObstacleHorizon);
+  nhPrivate.getParam("movingObstacleDodge", movingObstacleDodge);
 
   if (useFootprintCollision) {
     if (!(vehicleLength > 0) || !(vehicleWidth > 0) || !(footprintSafetyMargin >= 0) || !(footprintRolloutMargin >= 0) ||
         !(footprintSampleStep >= 0.01 && footprintSampleStep <= 0.2) || !(preferredClearance >= 0) ||
         !(directGoalAngle >= 0 && directGoalAngle <= 45) || !(directTurnDistance > 0) || !(directTurnDamping >= 0) ||
         !(clearanceWeight >= 0 && clearanceWeight <= 1) || !(terrainTimeout > 0) || !(odomTimeout > 0) ||
+        !(movingObstacleSpeed >= 0) || !(movingObstacleHorizon > 0 && movingObstacleHorizon <= 10) ||
         fabs(footprintCenterX) >= vehicleLength / 2 || fabs(footprintCenterY) >= vehicleWidth / 2) {
       ROS_FATAL("Invalid footprint collision parameters.");
       return 1;
@@ -801,6 +857,9 @@ int main(int argc, char** argv)
   ros::Subscriber subAddedObstacles = nh.subscribe<sensor_msgs::PointCloud2> ("/added_obstacles", 5, addedObstaclesHandler);
 
   ros::Subscriber subCheckObstacle = nh.subscribe<std_msgs::Bool> ("/check_obstacle", 5, checkObstacleHandler);
+
+  ros::Subscriber subMovingObstacles;
+  if (movingObstacleSpeed > 0) subMovingObstacles = nh.subscribe<sensor_msgs::PointCloud2> ("/moving_obstacles", 2, movingObstaclesHandler);
 
   ros::Subscriber subClearing = nh.subscribe<std_msgs::Float32> ("/map_clearing", 5, clearingHandler);
 
@@ -999,6 +1058,10 @@ int main(int argc, char** argv)
         // Keeps the memory up to date during an override as well.
         footprintPlanner.setObstacles(footprintObstacles(), max(pathScale, minPathScale));
         footprintPlanner.follower.max_speed = maxSpeed * joySpeed;
+        if (movingObstacleSpeed > 0 && movingObstacleDodge) {
+          footprintPlanner.movers = relativeMovingObstacles();
+          footprintPlanner.mover_speed = max(0.5, min(maxSpeed * joySpeed, fabs(double(vehicleSpeedMeasured)) + 0.2));
+        }
       }
 
       // The CMU prefilter must not reject paths for points dropped above.
@@ -1014,6 +1077,7 @@ int main(int argc, char** argv)
       }
 
       std::vector<local_planner::Pose2> footprintResultPath;
+      local_planner::MovingLimit movingLimit{-1, -1, -1};
       bool pathFound = false;
       float defPathScale = pathScale;
       if (pathScaleBySpeed) pathScale = defPathScale * joySpeed;
@@ -1227,6 +1291,11 @@ int main(int argc, char** argv)
               path.poses[0].header.frame_id = footprintResult.turn_in_place ? "turn_in_place" : "";
               path.poses[0].pose.orientation.w = nearObstacleSpeed <= 0 ? full : local_planner::clearanceSpeed(
                   footprintPlanner.stats.clearance, nearObstacleDistance, nearObstacleSpeed, full);
+              if (movingObstacleSpeed > 0) {
+                movingLimit = movingObstacleLimit(footprintResult.path, full);
+                double& limit = path.poses[0].pose.orientation.w;
+                limit = min(limit, movingLimit.speed);
+              }
             }
           }
 
@@ -1342,11 +1411,18 @@ int main(int argc, char** argv)
                  stats.clearance, int(obstacleMemory.size()), computeTime);
         std_msgs::String status;
         status.data = text;
+        if (movingObstacleSpeed > 0) {
+          snprintf(text, sizeof(text), " moving=%d moving_limit=%.2f meets_in=%.1f", int(movingObstacles.size()),
+                   movingLimit.speed, movingLimit.time);
+          status.data += text;
+          if (movingLimit.id >= 0) ROS_INFO_THROTTLE(1.0, "localPlanner: moving obstacle meets the robot in %.1f s, speed limit %.2f m/s.",
+                                                     movingLimit.time, movingLimit.speed);
+        }
         pubStatus.publish(status);
         const double window = (ros::WallTime::now() - statTime).toSec();
         if (window > 5.0) {
           ROS_INFO("localPlanner %.1f Hz, compute mean %.1f max %.1f ms, %s", computeNum / window,
-                   computeSum / computeNum, computeMax, text);
+                   computeSum / computeNum, computeMax, status.data.c_str());
           statTime = ros::WallTime::now();
           computeSum = computeMax = 0;
           computeNum = 0;

@@ -25,7 +25,27 @@ vector
 /home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/system_planner/footprint_planner.h
 warthog_campus_navigation/system_planner/footprint_collision.h
 -
+warthog_campus_navigation/system_planner/moving_obstacles.h
+-
 functional
+-
+
+/home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/system_planner/moving_obstacles.h
+algorithm
+-
+cmath
+-
+cstdint
+-
+deque
+-
+limits
+-
+unordered_map
+-
+vector
+-
+warthog_campus_navigation/system_planner/footprint_collision.h
 -
 
 /home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/system_planner/obstacle_memory.h

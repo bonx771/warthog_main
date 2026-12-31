@@ -336,4 +336,51 @@ TEST_F(Planner, StraightPathIsTheSameWithAnObstacleOutOfReach) {
   ASSERT_TRUE(a.direct && b.direct); ASSERT_EQ(a.path.size(), b.path.size());
   for (size_t i = 0; i < a.path.size(); ++i) { EXPECT_EQ(a.path[i].x, b.path[i].x); EXPECT_EQ(a.path[i].y, b.path[i].y); }
 }
+// A person walking towards the robot, 0.1 m left of its lane: every path keeps
+// a score, and the one chosen leads away on the free side early.
+TEST_F(Planner, DodgesSomebodyWalkingTowardsTheRobot) {
+  for (const double side : {-0.1, 0.1}) {
+    planner.mover_side = 0;
+    planner.movers = {{11, side, -1.4, 0, 0.3, 1}};
+    const auto r = plan(0);
+    ASSERT_GE(r.group, 0);
+    EXPECT_LT(r.path.back().y*side, 0) << side;
+    EXPECT_GT(std::fabs(r.path.back().y), 0.15) << side;
+  }
+}
+TEST_F(Planner, KeepsTheSideOnceChosen) {
+  planner.mover_side = 0.5;   // was going left, now the right would be a little better
+  planner.movers = {{8, 0.05, -1.2, 0, 0.3, 1}};
+  EXPECT_GT(plan(0).path.back().y, 0.15);
+}
+TEST_F(Planner, PassesBehindSomebodyCrossing) {
+  planner.movers = {{5, -4.5, 0, 1.0, 0.3, 1}};   // from the right, meets the robot after 5 s
+  const auto r = plan(0);
+  ASSERT_GE(r.group, 0);
+  EXPECT_LT(r.path.back().y, 0.05);               // not to the left, where the person is going
+}
+TEST_F(Planner, MovingObstaclesNeverTakeAwayTheLastPath) {
+  std::mt19937 rng(8);
+  std::uniform_real_distribution<double> p(-3, 3), v(-1.5, 1.5);
+  for (int i = 0; i < 60; ++i) {
+    planner.movers.clear();
+    for (int k = 0; k < 6; ++k) planner.movers.push_back({p(rng), p(rng), v(rng), v(rng), 0.4, k});
+    EXPECT_GE(plan(0).group, 0) << i;
+  }
+}
+TEST_F(Planner, SomebodyWhoIsNoDangerChangesNothing) {
+  const auto alone = plan(0);
+  for (const MovingObstacle o : {MovingObstacle{-3, 0, 1.4, 0, 0.3, 1}, {4, 3, 0, 1.0, 0.3, 1}, {4, 0, 1.4, 0, 0.3, 1}, {0.3, 2.2, 0.8, 0, 0.3, 1}}) {
+    planner.movers = {o};
+    const auto r = plan(0);
+    EXPECT_EQ(alone.direct, r.direct) << o.x;
+    EXPECT_NEAR(alone.path.back().y, r.path.back().y, 1e-6) << o.x;
+  }
+  // Beside the robot at 0.6 m: a little away from them, and still ahead.
+  planner.movers = {{0.3, 1.6, 0.8, 0, 0.3, 1}};
+  const auto r = plan(0);
+  ASSERT_GE(r.group, 0);
+  EXPECT_LE(r.path.back().y, 0); EXPECT_GT(r.path.back().x, 0.8);
+}
+
 int main(int argc, char** argv) { testing::InitGoogleTest(&argc, argv); return RUN_ALL_TESTS(); }

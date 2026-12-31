@@ -2,7 +2,7 @@
 """Hardware-free integration checks on a NEW isolated localhost ROS master.
 
 No driver is launched and final output is /campus_3d/test_cmd, not the base.
-Run after sourcing devel_3d. Logs and temporary waypoint files stay in /tmp.
+Run after sourcing devel. Logs and temporary waypoint files stay in /tmp.
 """
 import argparse
 import math
@@ -23,6 +23,8 @@ def main():
                         help="collect and follow three points with FIX status and 4m^2 variance")
     parser.add_argument("--skip-collection", action="store_true",
                         help="use a temporary route directly to isolate navigation checks")
+    parser.add_argument("--two-launches", action="store_true",
+                        help="start scenario_final_3D.launch separately instead of through final_3D.launch")
     options = parser.parse_args()
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
@@ -210,30 +212,36 @@ def main():
         timer = rospy.Timer(rospy.Duration(0.02), sensors)
         pubs["ready"].publish(Bool(data=True))
 
-        final = launch("final", ["roslaunch", "outdoor_waypoint_nav", "final_3D.launch",
+        final_args = ["roslaunch", "outdoor_waypoint_nav", "final_3D.launch",
             "run_lidar:=false", "run_imu:=false", "run_gps:=false", "run_localization:=false",
             "run_startup_guard:=false", "launch_rviz:=false", "record_data:=false", "enable_lidar_deskew:=false",
-            "command_output_topic:=/campus_3d/test_cmd"])
+            "command_output_topic:=/campus_3d/test_cmd"]
         legacy_path = rospkg.RosPack().get_path("outdoor_waypoint_nav")
         route_file = directory / "waypoints.txt"
         route_x = (0, 5.0, 10.0) if options.normal_gps else (0, 2.0, 4.0)
         route_file.write_text("\n".join("%.10f %.10f" % utm.to_latlon(east+dx, north, zone, letter)
                                       for dx in route_x) + "\n")
         relative_route = "/" + os.path.relpath(str(route_file), legacy_path)
-        scenario_args = ["roslaunch", "outdoor_waypoint_nav", "scenario_final_3D.launch",
-            "run_keyboard:=false", "evaluation_enabled:=false", "trajectory_logging_enabled:=false",
+        scenario_args = ["run_keyboard:=false", "evaluation_enabled:=false", "trajectory_logging_enabled:=false",
             "waypoint_file:="+relative_route, "waypoint_arrival_radius_m:=0.45",
             "final_waypoint_arrival_radius_m:=0.35"]
         if not options.normal_gps:
             # Keep this regression's short RTK route meaningful during its
             # deliberately injected outage. Normal GPS uses the real 3m default.
             scenario_args.append("degraded_final_arrival_radius_m:=1.0")
-        scenario = launch("scenario", scenario_args)
-        wait_for("both launches stay running", lambda: final.poll() is None and scenario.poll() is None, 5)
+        if options.two_launches:
+            launches = [launch("final", final_args + ["run_scenario:=false"]),
+                        launch("scenario", ["roslaunch", "outdoor_waypoint_nav", "scenario_final_3D.launch"] + scenario_args)]
+        else:
+            launches = [launch("final", final_args + scenario_args)]
+        wait_for("launch stays running", lambda: all(process.poll() is None for process in launches), 5)
         client = actionlib.SimpleActionClient("/move_base", MoveBaseAction)
         if not client.wait_for_server(rospy.Duration(25)):
             raise AssertionError("move_base action server unavailable; " + str(directory))
+        limit = time.monotonic() + 15   # the first cloud may still be sparse
         terrain = rospy.wait_for_message("/campus_3d/terrain_map", PointCloud2, timeout=15)
+        while terrain.width <= 50 and time.monotonic() < limit:
+            terrain = rospy.wait_for_message("/campus_3d/terrain_map", PointCloud2, timeout=15)
         assert terrain.header.frame_id == "odom" and terrain.width > 50
         from nav_msgs.msg import OccupancyGrid
         grid = rospy.wait_for_message("/move_base/global_costmap/costmap", OccupancyGrid, timeout=15)
@@ -241,7 +249,9 @@ def main():
         assert rospy.get_param("/move_base/base_local_planner") == "warthog_campus_navigation/SystemLocalPlanner"
         print("PASS: plugin loaded; full LiDAR-to-terrain pipeline publishes odom-frame clouds", flush=True)
         wait_for("GNSS initializes without RTK" if options.normal_gps else "RTK initializes",
-                 lambda: state["initialized"], 15)
+                 lambda: state["initialized"], 45)   # final_3D.launch first waits for RTK
+        if not options.two_launches:   # as the operator, press nothing before this message
+            wait_for("ready message", lambda: "SẴN SÀNG" in (directory / "final.log").read_text("utf-8", "replace"), 30)
 
         neutral = Joy(axes=[0.0]*8, buttons=[0]*8)
         def press(button):

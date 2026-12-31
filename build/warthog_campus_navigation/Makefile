@@ -80,6 +80,38 @@ install/fast: preinstall/fast
 	/usr/bin/cmake -P cmake_install.cmake
 .PHONY : install/fast
 
+# Special rule for the target list_install_components
+list_install_components:
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Available install components are: \"Unspecified\""
+.PHONY : list_install_components
+
+# Special rule for the target list_install_components
+list_install_components/fast: list_install_components
+
+.PHONY : list_install_components/fast
+
+# Special rule for the target rebuild_cache
+rebuild_cache:
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Running CMake to regenerate build system..."
+	/usr/bin/cmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+.PHONY : rebuild_cache
+
+# Special rule for the target rebuild_cache
+rebuild_cache/fast: rebuild_cache
+
+.PHONY : rebuild_cache/fast
+
+# Special rule for the target edit_cache
+edit_cache:
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "No interactive CMake dialog available..."
+	/usr/bin/cmake -E echo No\ interactive\ CMake\ dialog\ available.
+.PHONY : edit_cache
+
+# Special rule for the target edit_cache
+edit_cache/fast: edit_cache
+
+.PHONY : edit_cache/fast
+
 # Special rule for the target test
 test:
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Running tests..."
@@ -102,38 +134,6 @@ install/local/fast: preinstall/fast
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Installing only the local directory..."
 	/usr/bin/cmake -DCMAKE_INSTALL_LOCAL_ONLY=1 -P cmake_install.cmake
 .PHONY : install/local/fast
-
-# Special rule for the target list_install_components
-list_install_components:
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Available install components are: \"Unspecified\""
-.PHONY : list_install_components
-
-# Special rule for the target list_install_components
-list_install_components/fast: list_install_components
-
-.PHONY : list_install_components/fast
-
-# Special rule for the target edit_cache
-edit_cache:
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "No interactive CMake dialog available..."
-	/usr/bin/cmake -E echo No\ interactive\ CMake\ dialog\ available.
-.PHONY : edit_cache
-
-# Special rule for the target edit_cache
-edit_cache/fast: edit_cache
-
-.PHONY : edit_cache/fast
-
-# Special rule for the target rebuild_cache
-rebuild_cache:
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --cyan "Running CMake to regenerate build system..."
-	/usr/bin/cmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
-.PHONY : rebuild_cache
-
-# Special rule for the target rebuild_cache
-rebuild_cache/fast: rebuild_cache
-
-.PHONY : rebuild_cache/fast
 
 # The main all target
 all: cmake_check_build_system
@@ -211,6 +211,21 @@ campusTerrainAnalysis: warthog_campus_navigation/CMakeFiles/campusTerrainAnalysi
 campusTerrainAnalysis/fast:
 	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/build.make warthog_campus_navigation/CMakeFiles/campusTerrainAnalysis.dir/build
 .PHONY : campusTerrainAnalysis/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/rule
+
+# Convenience name for target.
+run_tests_warthog_campus_navigation_gtest_moving_obstacles_test: warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/rule
+
+.PHONY : run_tests_warthog_campus_navigation_gtest_moving_obstacles_test
+
+# fast build rule for target.
+run_tests_warthog_campus_navigation_gtest_moving_obstacles_test/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/build
+.PHONY : run_tests_warthog_campus_navigation_gtest_moving_obstacles_test/fast
 
 # Convenience name for target.
 warthog_campus_navigation/CMakeFiles/clean_test_results_warthog_campus_navigation.dir/rule:
@@ -393,6 +408,51 @@ pcl_ros_gencfg/fast:
 .PHONY : pcl_ros_gencfg/fast
 
 # Convenience name for target.
+warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/rule
+
+# Convenience name for target.
+_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test: warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/rule
+
+.PHONY : _run_tests_warthog_campus_navigation_gtest_moving_obstacles_test
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/build
+.PHONY : _run_tests_warthog_campus_navigation_gtest_moving_obstacles_test/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/rule
+
+# Convenience name for target.
+movingObstacleTracker: warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/rule
+
+.PHONY : movingObstacleTracker
+
+# fast build rule for target.
+movingObstacleTracker/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/build.make warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/build
+.PHONY : movingObstacleTracker/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
+
+# Convenience name for target.
+_run_tests_warthog_campus_navigation_gtest: warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
+
+.PHONY : _run_tests_warthog_campus_navigation_gtest
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation_gtest/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build
+.PHONY : _run_tests_warthog_campus_navigation_gtest/fast
+
+# Convenience name for target.
 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/rule:
 	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/rule
 .PHONY : warthog_campus_navigation/CMakeFiles/pcl_msgs_generate_messages_nodejs.dir/rule
@@ -468,21 +528,6 @@ run_tests_warthog_campus_navigation_gtest/fast:
 .PHONY : run_tests_warthog_campus_navigation_gtest/fast
 
 # Convenience name for target.
-warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule:
-	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
-.PHONY : warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
-
-# Convenience name for target.
-_run_tests_warthog_campus_navigation_gtest: warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/rule
-
-.PHONY : _run_tests_warthog_campus_navigation_gtest
-
-# fast build rule for target.
-_run_tests_warthog_campus_navigation_gtest/fast:
-	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build
-.PHONY : _run_tests_warthog_campus_navigation_gtest/fast
-
-# Convenience name for target.
 warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule:
 	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
 .PHONY : warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/rule
@@ -541,6 +586,21 @@ _run_tests_warthog_campus_navigation_gtest_campus_core_test: warthog_campus_navi
 _run_tests_warthog_campus_navigation_gtest_campus_core_test/fast:
 	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build
 .PHONY : _run_tests_warthog_campus_navigation_gtest_campus_core_test/fast
+
+# Convenience name for target.
+warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/rule:
+	cd /home/cuong/warthog/build && $(MAKE) -f CMakeFiles/Makefile2 warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/rule
+.PHONY : warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/rule
+
+# Convenience name for target.
+moving_obstacles_test: warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/rule
+
+.PHONY : moving_obstacles_test
+
+# fast build rule for target.
+moving_obstacles_test/fast:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/build.make warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/build
+.PHONY : moving_obstacles_test/fast
 
 src/campus_core.o: src/campus_core.cpp.o
 
@@ -622,6 +682,33 @@ src/free_space_layer.s: src/free_space_layer.cpp.s
 src/free_space_layer.cpp.s:
 	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/build.make warthog_campus_navigation/CMakeFiles/warthog_campus_plugins.dir/src/free_space_layer.cpp.s
 .PHONY : src/free_space_layer.cpp.s
+
+src/moving_obstacle_tracker.o: src/moving_obstacle_tracker.cpp.o
+
+.PHONY : src/moving_obstacle_tracker.o
+
+# target to build an object file
+src/moving_obstacle_tracker.cpp.o:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/build.make warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/src/moving_obstacle_tracker.cpp.o
+.PHONY : src/moving_obstacle_tracker.cpp.o
+
+src/moving_obstacle_tracker.i: src/moving_obstacle_tracker.cpp.i
+
+.PHONY : src/moving_obstacle_tracker.i
+
+# target to preprocess a source file
+src/moving_obstacle_tracker.cpp.i:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/build.make warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/src/moving_obstacle_tracker.cpp.i
+.PHONY : src/moving_obstacle_tracker.cpp.i
+
+src/moving_obstacle_tracker.s: src/moving_obstacle_tracker.cpp.s
+
+.PHONY : src/moving_obstacle_tracker.s
+
+# target to generate assembly for a file
+src/moving_obstacle_tracker.cpp.s:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/build.make warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/src/moving_obstacle_tracker.cpp.s
+.PHONY : src/moving_obstacle_tracker.cpp.s
 
 src/straight_line_planner.o: src/straight_line_planner.cpp.o
 
@@ -893,6 +980,33 @@ test/footprint_test.cpp.s:
 	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/build.make warthog_campus_navigation/CMakeFiles/system_footprint_test.dir/test/footprint_test.cpp.s
 .PHONY : test/footprint_test.cpp.s
 
+test/moving_obstacles_test.o: test/moving_obstacles_test.cpp.o
+
+.PHONY : test/moving_obstacles_test.o
+
+# target to build an object file
+test/moving_obstacles_test.cpp.o:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/build.make warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/test/moving_obstacles_test.cpp.o
+.PHONY : test/moving_obstacles_test.cpp.o
+
+test/moving_obstacles_test.i: test/moving_obstacles_test.cpp.i
+
+.PHONY : test/moving_obstacles_test.i
+
+# target to preprocess a source file
+test/moving_obstacles_test.cpp.i:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/build.make warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/test/moving_obstacles_test.cpp.i
+.PHONY : test/moving_obstacles_test.cpp.i
+
+test/moving_obstacles_test.s: test/moving_obstacles_test.cpp.s
+
+.PHONY : test/moving_obstacles_test.s
+
+# target to generate assembly for a file
+test/moving_obstacles_test.cpp.s:
+	cd /home/cuong/warthog/build && $(MAKE) -f warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/build.make warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/test/moving_obstacles_test.cpp.s
+.PHONY : test/moving_obstacles_test.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -901,13 +1015,17 @@ help:
 	@echo "... depend"
 	@echo "... install/strip"
 	@echo "... install"
+	@echo "... list_install_components"
+	@echo "... rebuild_cache"
+	@echo "... edit_cache"
+	@echo "... test"
 	@echo "... systemLocalPlanner"
 	@echo "... warthog_campus_core"
 	@echo "... campusTerrainAnalysis"
+	@echo "... run_tests_warthog_campus_navigation_gtest_moving_obstacles_test"
 	@echo "... clean_test_results_warthog_campus_navigation"
 	@echo "... system_footprint_test"
 	@echo "... warthog_campus_plugins"
-	@echo "... test"
 	@echo "... nodelet_topic_tools_gencfg"
 	@echo "... pcl_msgs_generate_messages_cpp"
 	@echo "... campusTerrainAnalysisExt"
@@ -918,19 +1036,19 @@ help:
 	@echo "... _run_tests_warthog_campus_navigation"
 	@echo "... install/local"
 	@echo "... pcl_ros_gencfg"
-	@echo "... list_install_components"
+	@echo "... _run_tests_warthog_campus_navigation_gtest_moving_obstacles_test"
+	@echo "... movingObstacleTracker"
+	@echo "... _run_tests_warthog_campus_navigation_gtest"
 	@echo "... pcl_msgs_generate_messages_nodejs"
 	@echo "... campus_core_test"
 	@echo "... run_tests_warthog_campus_navigation"
 	@echo "... campusSensorInterface"
 	@echo "... run_tests_warthog_campus_navigation_gtest"
-	@echo "... _run_tests_warthog_campus_navigation_gtest"
 	@echo "... run_tests_warthog_campus_navigation_gtest_campus_core_test"
 	@echo "... systemPathFollower"
 	@echo "... run_tests_warthog_campus_navigation_gtest_system_footprint_test"
 	@echo "... _run_tests_warthog_campus_navigation_gtest_campus_core_test"
-	@echo "... edit_cache"
-	@echo "... rebuild_cache"
+	@echo "... moving_obstacles_test"
 	@echo "... src/campus_core.o"
 	@echo "... src/campus_core.i"
 	@echo "... src/campus_core.s"
@@ -940,6 +1058,9 @@ help:
 	@echo "... src/free_space_layer.o"
 	@echo "... src/free_space_layer.i"
 	@echo "... src/free_space_layer.s"
+	@echo "... src/moving_obstacle_tracker.o"
+	@echo "... src/moving_obstacle_tracker.i"
+	@echo "... src/moving_obstacle_tracker.s"
 	@echo "... src/straight_line_planner.o"
 	@echo "... src/straight_line_planner.i"
 	@echo "... src/straight_line_planner.s"
@@ -970,6 +1091,9 @@ help:
 	@echo "... test/footprint_test.o"
 	@echo "... test/footprint_test.i"
 	@echo "... test/footprint_test.s"
+	@echo "... test/moving_obstacles_test.o"
+	@echo "... test/moving_obstacles_test.i"
+	@echo "... test/moving_obstacles_test.s"
 .PHONY : help
 
 

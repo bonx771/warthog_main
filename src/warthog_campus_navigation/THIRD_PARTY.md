@@ -11,7 +11,9 @@ The new package reuses material from the local checkout of
   the blind zone; driving while turning; speed limit beside obstacles; separate
   braking deceleration; bounded planning time when everything is blocked;
   straight path to a nearly aligned goal when the way is clear; separate yaw rate
-  for the speed in bends (`arcYawRate`).
+  for the speed in bends (`arcYawRate`); moving obstacles (`moving_obstacles.h`,
+  `movingObstacleSpeed`, `movingObstacleDodge`) lower the speed and the score of
+  paths that meet them.
 - `paths/*`: `local_planner/paths`, the original 343 campus motion primitives and correspondences.
 
 The source package manifests declare BSD licensing. The terrain analysis and

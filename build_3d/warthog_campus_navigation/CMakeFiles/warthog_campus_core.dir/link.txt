@@ -1,1 +1,0 @@
-/usr/bin/c++ -fPIC -O3 -DNDEBUG  -shared -Wl,-soname,libwarthog_campus_core.so -o /home/cuong/warthog/devel_3d/lib/libwarthog_campus_core.so CMakeFiles/warthog_campus_core.dir/src/campus_core.cpp.o 

@@ -42,6 +42,17 @@
        near_obstacle_speed (m/s). Không bao giờ làm xe dừng. 0 = tắt. -->
   <arg name="near_obstacle_speed" default="0.5"/>
   <arg name="near_obstacle_distance" default="0.8"/>
+  <!-- Vật đang di chuyển sắp gặp xe thì giảm tốc sớm, thấp nhất về tốc độ này
+       (m/s), không bao giờ làm xe dừng. 0 = tắt hết phần vật động, node theo dõi
+       cũng không chạy. -->
+  <arg name="moving_obstacle_speed" default="0.0"/>
+  <!-- Khi phần trên bật: chọn đường lách sớm người đi tới, đi sau lưng người cắt
+       ngang. false = chỉ giảm tốc, không lách. -->
+  <arg name="moving_obstacle_dodge" default="true"/>
+  <!-- Tầm theo dõi quanh LiDAR (m); localPlanner tự nó chỉ thấy khoảng 5 m. -->
+  <arg name="moving_obstacle_range" default="16.0"/>
+  <!-- Giảm tốc khi sẽ gặp nhau trong chừng này (s); đường lách nhìn trước 7 s. -->
+  <arg name="moving_obstacle_horizon" default="3.0"/>
   <!-- Phanh (m/s2) khi hết đường đi hoặc sát vật cản; vào cua vẫn dùng max_accel. -->
   <arg name="max_decel" default="1.5"/>
   <arg name="stop_distance" value="0.3"/>
@@ -57,6 +68,9 @@
     <remap from="/map_clearing" to="/campus_3d/map_clearing"/>
     <remap from="/navigation_boundary" to="/campus_3d/navigation_boundary"/>
     <remap from="/added_obstacles" to="/campus_3d/added_obstacles"/>
+    <remap from="/moving_obstacles" to="/campus_3d/moving_obstacles"/>
+    <remap from="/moving_obstacle_points" to="/campus_3d/moving_obstacle_points"/>
+    <remap from="/moving_obstacle_markers" to="/campus_3d/moving_obstacle_markers"/>
     <remap from="/cmd_vel" to="/campus_3d/local_planner/cmd_vel"/>
     <remap from="/local_planner/robot_footprint" to="/campus_3d/local_planner/robot_footprint"/>
     <remap from="/local_planner/safety_footprint" to="/campus_3d/local_planner/safety_footprint"/>
@@ -142,6 +156,15 @@
       <param name="nearObstacleSpeed" value="$(arg near_obstacle_speed)"/>
       <param name="nearObstacleDistance" value="$(arg near_obstacle_distance)"/>
       <param name="followerSlowDwnDisThre" value="$(arg slow_distance)"/>
+      <param name="movingObstacleSpeed" value="$(arg moving_obstacle_speed)"/>
+      <param name="movingObstacleHorizon" value="$(arg moving_obstacle_horizon)"/>
+      <param name="movingObstacleDodge" value="$(arg moving_obstacle_dodge)"/>
+    </node>
+
+    <!-- Không required: node này hỏng thì xe vẫn chạy như khi tắt nó. -->
+    <node if="$(eval float(moving_obstacle_speed) &gt; 0)" pkg="warthog_campus_navigation" type="movingObstacleTracker"
+          name="moving_obstacle_tracker" output="screen" respawn="true" respawn_delay="1.0">
+      <param name="range" value="$(arg moving_obstacle_range)"/>
     </node>
 
     <node pkg="warthog_campus_navigation" type="systemPathFollower" name="pathFollower" output="screen" required="true">

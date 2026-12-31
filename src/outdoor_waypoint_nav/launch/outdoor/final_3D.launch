@@ -27,6 +27,11 @@
   <arg name="arc_drive_angle" default="1.0"/>
   <!-- Sát vật cản (đường đi hở dưới 0.8 m) thì giảm dần về tốc độ này, không dừng. 0 = tắt. -->
   <arg name="near_obstacle_speed" default="0.5"/>
+  <!-- Người, xe đạp... đang di chuyển và sắp gặp xe thì giảm tốc sớm, thấp nhất về
+       tốc độ này (m/s), không dừng xe. 0 = tắt. Đề nghị khi bật: 0.3. -->
+  <arg name="moving_obstacle_speed" default="0.0"/>
+  <!-- Khi phần trên bật: lách sớm người đi tới. false = chỉ giảm tốc. -->
+  <arg name="moving_obstacle_dodge" default="true"/>
   <!-- Phanh (m/s2) khi hết đường đi hoặc sát vật cản; vào cua vẫn dùng max_accel. -->
   <arg name="max_decel" default="1.5"/>
   <!-- Gia tốc và tham số tránh vật cản lấy từ system_campus_outdoor.launch.
@@ -48,6 +53,18 @@
   <arg name="publish_sensor_extrinsics" default="true"/>
   <!-- Ghi rosbag, tham số, tải CPU của mỗi lần chạy vào results/3D/run_... -->
   <arg name="record_data" default="true"/>
+  <!-- Tự chạy scenario_final_3D.launch (ở cuối file) khi định vị đã ổn định, không
+       cần terminal thứ 2. Tham số của scenario gõ thẳng vào lệnh final_3D.launch.
+       false = cách cũ: tự chạy scenario_final_3D.launch ở terminal khác. -->
+  <arg name="run_scenario" default="true"/>
+  <!-- Định vị đã ổn định mà chưa có RTK chính xác thì chờ thêm tối đa số giây này
+       rồi mới lấy gốc bản đồ. Hết giờ vẫn chạy tiếp với GPS thường. 0 = không chờ. -->
+  <arg name="rtk_wait" default="15.0"/>
+  <!-- Hướng xe chỉ lấy từ IMU. Gốc IMU đổi sau khi tắt nguồn, nên lần chạy đầu sau khi bật
+       máy phải lái tay khoảng 10 m để đo (hoặc chạy start_calib.launch trước); các lần sau
+       dùng số đã nhớ, không cần cali_yaw_offset.launch. Chưa biết gốc thì chưa dùng GPS và
+       chưa chạy scenario. false = cách cũ: yaw_offset cố định trong navsat_params.yaml. -->
+  <arg name="auto_heading" default="true"/>
   <param name="/use_sim_time" value="$(arg use_sim_time)"/>
 
   <include if="$(arg run_lidar)" file="$(find rslidar_sdk)/launch/start.launch">
@@ -60,8 +77,18 @@
     <arg name="serial_port" value="$(arg gps_serial_port)"/>
   </include>
   <include if="$(arg run_localization)" file="$(find outdoor_waypoint_nav)/launch/include/localization_run.launch">
-    <arg name="gps_fix_topic" value="/outdoor_waypoint_nav/gps/fix_selected"/>
+    <arg name="gps_fix_topic" value="/outdoor_waypoint_nav/gps/fix_fused"/>
     <arg name="direct_rtk_position" value="true"/>
+    <arg name="auto_heading" value="$(arg auto_heading)"/>
+    <!-- Bánh trượt khi quay nên encoder báo quay nhiều hơn thật khoảng 12% (so với IMU trong
+         5 lần chạy). Chỉ sửa vệt /odometry/encoder để xem và đánh giá, EKF không dùng nó. -->
+    <arg name="encoder_yaw_scale" value="0.89"/>
+    <!-- Luôn tin vận tốc bánh xe. Mức cũ (2.0) loại mất số 0 khi xe phanh gấp, làm vị trí
+         odom chạy tiếp 7 m rồi giật về trong khi xe đã đứng yên (30/12). -->
+    <arg name="wheel_speed_rejection" value="1000.0"/>
+    <!-- Bánh xe đo dài hơn thật khoảng 2% (so với RTK trong 4 lần chạy). Bù rồi thì 227 m
+         không có GPS chỉ lệch dưới 1 m. Đo lại nếu đổi lốp hoặc áp suất lốp. -->
+    <arg name="wheel_distance_scale" value="0.98"/>
   </include>
   <group if="$(arg publish_sensor_extrinsics)">
     <node pkg="tf2_ros" type="static_transform_publisher" name="campus_3d_base_to_lidar"
@@ -86,6 +113,8 @@
     <arg name="two_way_drive" value="$(arg two_way_drive)"/>
     <arg name="arc_drive_angle" value="$(arg arc_drive_angle)"/>
     <arg name="near_obstacle_speed" value="$(arg near_obstacle_speed)"/>
+    <arg name="moving_obstacle_speed" value="$(arg moving_obstacle_speed)"/>
+    <arg name="moving_obstacle_dodge" value="$(arg moving_obstacle_dodge)"/>
     <arg name="max_decel" value="$(arg max_decel)"/>
     <arg name="lidar_x" value="$(arg lidar_x)"/>
     <arg name="lidar_y" value="$(arg lidar_y)"/>
@@ -127,4 +156,12 @@
   </include>
   <node if="$(arg launch_rviz)" pkg="rviz" type="rviz" name="rviz_3d"
         args="-d $(find warthog_campus_navigation)/config/navigation_3d.rviz"/>
+  <!-- required: scenario chết thì tắt tất cả, xe không chạy tiếp mà không ai điều khiển. -->
+  <node if="$(arg run_scenario)" pkg="warthog_campus_navigation" type="start_scenario_3d.py"
+        name="start_scenario_3d" output="screen" required="true">
+    <param name="scenario_file" value="$(find outdoor_waypoint_nav)/launch/outdoor/scenario_final_3D.launch"/>
+    <param name="wait_for_navigation_ready" value="$(arg run_startup_guard)"/>
+    <param name="rtk_wait" value="$(arg rtk_wait)"/>
+    <param name="wait_for_heading" value="$(eval run_localization and auto_heading)"/>
+  </node>
 </launch>

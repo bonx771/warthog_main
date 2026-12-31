@@ -61,6 +61,13 @@ SCENES = {
     "gnss_step": dict(route=[(0, 0), (12, 0), (12, 14)], gnss_step=(6.0, 0.6, -0.8)),
     # someone crosses the route
     "crossing": dict(route=[(0, 0), (18, 0)], moving=((0.5, 0.5, 1.7), (7, -4), (0, 0.8), 1.0)),
+    # moving obstacles timed to meet the robot, for moving_obstacle_speed; nobody makes way
+    "crossing_fast": dict(route=[(0, 0), (18, 0)], moving=((0.4, 0.5, 1.7), (8.8, -12.6), (0, 1.4), 0.0)),
+    "diagonal": dict(route=[(0, 0), (18, 0)], moving=((0.45, 0.45, 1.7), (13.65, -5.65), (-0.707, 0.707), 0.0)),
+    "cyclist": dict(route=[(0, 0), (18, 0)], moving=((0.5, 1.7, 1.7), (8.8, -27), (0, 3.0), 0.0)),
+    "head_on": dict(route=[(0, 0), (18, 0)], moving=((0.4, 0.5, 1.7), (15.3, 0.15), (-0.7, 0), 0.0)),
+    "head_on_fast": dict(route=[(0, 0), (18, 0)], moving=((0.4, 0.5, 1.7), (22, 0.15), (-1.4, 0), 0.0)),
+    "walker_ahead": dict(route=[(0, 0), (18, 0)], moving=((0.4, 0.5, 1.7), (4, 0.2), (0.8, 0), 0.0)),
     # a wall across the route: the way point cannot be reached, only the clearance counts
     "wall": dict(route=[(0, 0), (14, 0)], boxes=[box(8, 0, 0.3, 16)], reachable=False),
 }
@@ -149,6 +156,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0, help="move obstacles and start a little, to repeat a scene differently")
     parser.add_argument("--name", default="")
     parser.add_argument("--log", help="write the motion to this .npz file")
+    parser.add_argument("--record", help="run the recorder of final_3D.launch as well, into this folder")
     options = parser.parse_args()
     scene = dict(SCENES[options.scene])
     shift = np.random.RandomState(options.seed).uniform(-1, 1, 6) if options.seed else np.zeros(6)
@@ -310,7 +318,10 @@ def main():
             thread.start()
         launch("final", ["roslaunch", "outdoor_waypoint_nav", "final_3D.launch", "run_lidar:=false", "run_imu:=false", "run_gps:=false",
                          "run_localization:=false", "run_startup_guard:=false", "launch_rviz:=false", "record_data:=false",
-                         "command_output_topic:=/campus_3d/test_cmd"] + options.launch)
+                         "run_scenario:=false", "command_output_topic:=/campus_3d/test_cmd"] + options.launch)
+        if options.record:
+            launch("record", ["roslaunch", "warthog_campus_navigation", "record_3D.launch", "lidar_hz:=0",
+                              "output_dir:=" + os.path.abspath(options.record)])
         rospy.wait_for_message("/campus_3d/terrain_map", PointCloud2, timeout=40)
         rospy.wait_for_message("/move_base/status", rospy.AnyMsg, timeout=40)
         time.sleep(2.0)
@@ -355,7 +366,7 @@ def main():
             length=round(float((np.abs(v) * dt).sum()), 1), turned_deg=round(float(np.degrees((np.abs(w) * dt).sum()))),
             weave=int((np.diff(np.sign(turning)) != 0).sum()), saturated_pct=round(float(100 * dt[np.abs(cw) > 0.96 * top].sum() / t[-1])),
             dips=dips, below_half_s=round(float(dt[np.abs(cv) < 0.5].sum()), 1), reverse_s=round(float(dt[cv < -0.05].sum()), 1),
-            gap_m=round(float(gap.min()), 2), false_obstacle_pct=round(100.0 * state["false"] / max(1, state["terrain"])),
+            gap_m=round(float(gap.min()), 2), contact_speed=round(float(abs(v[gap <= 0][0])), 2) if gap.min() <= 0 else None, false_obstacle_pct=round(100.0 * state["false"] / max(1, state["terrain"])),
             stale_poses=state["back"])), flush=True)
         return 0 if ok else 1
     finally:

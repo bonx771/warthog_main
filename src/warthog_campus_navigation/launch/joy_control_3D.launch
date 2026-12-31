@@ -32,7 +32,7 @@
   <param name="/outdoor_waypoint_nav/keyboard_waypoint_control_enabled" value="true" type="bool" />
   <param name="/outdoor_waypoint_nav/keyboard_joy_topic" value="$(arg keyboard_joy_topic)" type="string" />
   <param name="/outdoor_waypoint_nav/reverse_waypoint_control_enabled" value="true" type="bool" />
-  <node ns="/outdoor_waypoint_nav" pkg="outdoor_waypoint_nav" type="keyboard_final_control.py" name="keyboard_waypoint_control" output="screen" launch-prefix="bash -lc" if="$(arg run_keyboard)">
+  <node ns="/outdoor_waypoint_nav" pkg="warthog_campus_navigation" type="keyboard_control_3d.py" name="keyboard_waypoint_control" output="screen" if="$(arg run_keyboard)">
     <param name="output_topic" value="$(arg keyboard_joy_topic)" />
     <param name="cmd_topic" value="" />
     <param name="button_count" value="8" type="int" />

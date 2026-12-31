@@ -85,6 +85,18 @@ class FinalGnssGateTeb(FinalGnssGate):
             if not math.isfinite(value) or value <= 0.0:
                 raise rospy.ROSException("~{} must be finite and > 0".format(name))
 
+        # Optional second output for the map EKF. The error of ordinary GPS wanders
+        # slowly, so its many fixes are worth much less than their sigma says.
+        self.fused_topic = rospy.get_param("~fused_topic", "")
+        self.fused_sigma_factor = float(rospy.get_param("~fused_sigma_factor", 1.0))
+        if not math.isfinite(self.fused_sigma_factor) or self.fused_sigma_factor < 1.0:
+            raise rospy.ROSException("~fused_sigma_factor must be finite and >= 1")
+        self.fused_publisher = (
+            rospy.Publisher(self.fused_topic, NavSatFix, queue_size=20)
+            if self.fused_topic
+            else None
+        )
+
         self.position_baseline = None
         self.latest_distance_odom_position = None
         self.latest_distance_odom_receipt = None
@@ -181,8 +193,23 @@ class FinalGnssGateTeb(FinalGnssGate):
             # wheel/IMU odometry displacement instead. This still permits a
             # legitimate reconnect after the robot travelled during the outage.
             baseline_odom = baseline[2]
-            if baseline_odom is None or odom_position is None:
+            if odom_position is None:
                 return False, distance, dt, 0.0
+            if baseline_odom is None:
+                # The last accepted fix came without fresh odometry, so nothing
+                # can be compared. Start again as after the launch, otherwise
+                # GNSS would stay rejected for the rest of the run.
+                rospy.logwarn(
+                    "TEB GNSS gate: no odometry with the last fix, starting "
+                    "again from the present fix."
+                )
+                self.position_baseline = (
+                    now,
+                    copy.deepcopy(msg),
+                    odom_position,
+                    precise,
+                )
+                return True, distance, dt, distance
             odom_displacement = math.hypot(
                 odom_position[0] - baseline_odom[0],
                 odom_position[1] - baseline_odom[1],
@@ -229,6 +256,15 @@ class FinalGnssGateTeb(FinalGnssGate):
         adapted.position_covariance = covariance
         adapted.position_covariance_type = NavSatFix.COVARIANCE_TYPE_DIAGONAL_KNOWN
         return adapted
+
+    def _fused_fix(self, selected, precise):
+        if precise:
+            return selected
+        fused = copy.deepcopy(selected)
+        fused.position_covariance = [
+            value * self.fused_sigma_factor ** 2 for value in fused.position_covariance
+        ]
+        return fused
 
     def _fix_callback(self, msg):
         now = time.monotonic()
@@ -308,7 +344,10 @@ class FinalGnssGateTeb(FinalGnssGate):
                 )
 
             self._publish_status(quality_state, outage=False)
-            self.fix_publisher.publish(self._localization_fix(msg, precise))
+            selected = self._localization_fix(msg, precise)
+            self.fix_publisher.publish(selected)
+            if self.fused_publisher is not None:
+                self.fused_publisher.publish(self._fused_fix(selected, precise))
 
 
 if __name__ == "__main__":

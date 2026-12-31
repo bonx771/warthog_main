@@ -79,7 +79,7 @@ campus_core_test_EXTERNAL_OBJECTS =
 
 /home/cuong/warthog/devel/lib/warthog_campus_navigation/campus_core_test: warthog_campus_navigation/CMakeFiles/campus_core_test.dir/test/campus_core_test.cpp.o
 /home/cuong/warthog/devel/lib/warthog_campus_navigation/campus_core_test: warthog_campus_navigation/CMakeFiles/campus_core_test.dir/build.make
-/home/cuong/warthog/devel/lib/warthog_campus_navigation/campus_core_test: gtest/lib/libgtestd.so
+/home/cuong/warthog/devel/lib/warthog_campus_navigation/campus_core_test: gtest/lib/libgtest.so
 /home/cuong/warthog/devel/lib/warthog_campus_navigation/campus_core_test: /home/cuong/warthog/devel/lib/libwarthog_campus_core.so
 /home/cuong/warthog/devel/lib/warthog_campus_navigation/campus_core_test: warthog_campus_navigation/CMakeFiles/campus_core_test.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/cuong/warthog/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable /home/cuong/warthog/devel/lib/warthog_campus_navigation/campus_core_test"

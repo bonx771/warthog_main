@@ -1,8 +1,0 @@
-prefix=/home/cuong/warthog/install
-
-Name: warthog_campus_navigation
-Description: Description of warthog_campus_navigation
-Version: 0.1.0
-Cflags: -I${prefix}/include
-Libs: -L${prefix}/lib -lwarthog_campus_plugins
-Requires: roscpp nav_core costmap_2d pluginlib geometry_msgs nav_msgs sensor_msgs tf2 tf2_ros tf2_geometry_msgs pcl_ros pcl_conversions

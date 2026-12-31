@@ -1,1 +1,1 @@
-/usr/bin/aarch64-linux-gnu-g++ -fPIC -g  -shared -Wl,-soname,libwarthog_campus_core.so -o /home/cuong/warthog/devel/lib/libwarthog_campus_core.so CMakeFiles/warthog_campus_core.dir/src/campus_core.cpp.o 
+/usr/bin/aarch64-linux-gnu-g++ -fPIC -O3 -DNDEBUG  -shared -Wl,-soname,libwarthog_campus_core.so -o /home/cuong/warthog/devel/lib/libwarthog_campus_core.so CMakeFiles/warthog_campus_core.dir/src/campus_core.cpp.o 

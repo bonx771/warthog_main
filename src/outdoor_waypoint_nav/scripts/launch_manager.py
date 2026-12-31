@@ -24,17 +24,11 @@ LAUNCH_MAP = {
             WORKSPACE_SETUP_EKF
         ),
     ],
-    "final_teb_sim": [
+   
+    "final_3D": [
         "bash",
         "-lc",
-        "source {} && roslaunch outdoor_waypoint_nav final_teb_sim.launch".format(
-            WORKSPACE_SETUP_EKF
-        ),
-    ],
-    "scenario_final_teb_sim": [
-        "bash",
-        "-lc",
-        "source {} && roslaunch outdoor_waypoint_nav scenario_final_teb_sim.launch".format(
+        "source {} && roslaunch outdoor_waypoint_nav final_3D.launch".format(
             WORKSPACE_SETUP_EKF
         ),
     ],
@@ -45,29 +39,18 @@ LAUNCH_MAP = {
         "source {} && roslaunch rslidar_sdk start.launch".format(WORKSPACE_SETUP),
     ],
 
-    # Quét địa hình
-    "aloam_rtk_mapping": [
+    # Quét địa hình tạo và lưu bản đồ slam
+    "helios_slam_mapping": [
         "bash",
         "-lc",
-        "source {} && roslaunch aloam_gps_localization aloam_rtk_mapping.launch".format(
-            WORKSPACE_SETUP
-        ),
+        "source /home/cuong/loc_ws/moi_truong.sh && export ROS_MASTER_URI=http://192.168.166.1:11311 ROS_IP=192.168.166.207 && export DISPLAY=${DISPLAY:-$(ls /tmp/.X11-unix 2>/dev/null | tail -1 | tr X :)} XAUTHORITY=${XAUTHORITY:-/run/user/$(id -u)/gdm/Xauthority} && roslaunch helios_slam mapping.launch rviz:=$(python3 /home/cuong/warthog/src/outdoor_waypoint_nav/scripts/hmi_mission_node.py rviz)",
     ],
 
-    # Lưu bản đồ 2D
-    "save_aloam_2d_map_rtk": [
+    # Chạy slam tránh vật cản.
+    "map_localization_observe": [
         "bash",
         "-lc",
-        "source {} && roslaunch aloam_gps_localization save_aloam_2d_map_rtk.launch".format(
-            WORKSPACE_SETUP
-        ),
-    ],
-
-    # Chạy Navfn + TEB với map RTK mặc định của launch.
-    "helios32_rtk_map_navigation_teb": [
-        "bash",
-        "-lc",
-        "source {} && roslaunch aloam_gps_localization helios32_rtk_map_navigation_teb.launch".format(WORKSPACE_SETUP),
+        "source /home/cuong/loc_ws/moi_truong.sh && export ROS_MASTER_URI=http://192.168.166.1:11311 ROS_IP=192.168.166.207 && export DISPLAY=${DISPLAY:-$(ls /tmp/.X11-unix 2>/dev/null | tail -1 | tr X :)} XAUTHORITY=${XAUTHORITY:-/run/user/$(id -u)/gdm/Xauthority} && { python3 /home/cuong/warthog/src/outdoor_waypoint_nav/scripts/hmi_mission_node.py run --with-parent & exec roslaunch map_localization map_localization_observe.launch run_rviz:=$(python3 /home/cuong/warthog/src/outdoor_waypoint_nav/scripts/hmi_mission_node.py rviz); }",
     ],
 
     "imu_start_calib": [

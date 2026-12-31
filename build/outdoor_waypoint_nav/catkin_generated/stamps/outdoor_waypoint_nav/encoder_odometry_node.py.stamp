@@ -58,6 +58,10 @@ class EncoderOdometryNode:
         self.default_child_frame_id = rospy.get_param(
             "~default_child_frame_id", "base_link"
         )
+        # A skid-steer robot turns less than its wheel speeds say. 1 = as reported.
+        self.yaw_scale = float(rospy.get_param("~yaw_scale", 1.0))
+        self.last_raw = None
+        self.scaled = None
         self.anchor_ready = False
         self.wheel_history = deque(maxlen=200)
 
@@ -190,11 +194,33 @@ class EncoderOdometryNode:
 
         self._publish_anchored_odometry(wheel_msg)
 
+    def _scale_turns(self, x, y, yaw):
+        """Wheel pose with every turn since the start multiplied by yaw_scale."""
+        if self.last_raw is None:
+            self.scaled = (x, y, yaw)
+        else:
+            last_x, last_y, last_yaw = self.last_raw
+            turn = _normalize_angle(yaw - last_yaw)
+            scaled_x, scaled_y, scaled_yaw = self.scaled
+            scaled_turn = self.yaw_scale * turn
+            # Both headings in the middle of the step.
+            angle = (scaled_yaw + 0.5 * scaled_turn) - (last_yaw + 0.5 * turn)
+            step_x, step_y = x - last_x, y - last_y
+            self.scaled = (
+                scaled_x + math.cos(angle) * step_x - math.sin(angle) * step_y,
+                scaled_y + math.sin(angle) * step_x + math.cos(angle) * step_y,
+                scaled_yaw + scaled_turn,
+            )
+        self.last_raw = (x, y, yaw)
+        return self.scaled
+
     def _publish_anchored_odometry(self, wheel_msg):
         raw_x = wheel_msg.pose.pose.position.x
         raw_y = wheel_msg.pose.pose.position.y
         raw_z = wheel_msg.pose.pose.position.z
         raw_yaw = _yaw_from_quaternion(wheel_msg.pose.pose.orientation)
+        if self.yaw_scale != 1.0:
+            raw_x, raw_y, raw_yaw = self._scale_turns(raw_x, raw_y, raw_yaw)
 
         delta_x_world = raw_x - self.wheel_anchor_x
         delta_y_world = raw_y - self.wheel_anchor_y
@@ -238,6 +264,7 @@ class EncoderOdometryNode:
         anchored_msg.pose.covariance = list(wheel_msg.pose.covariance)
 
         anchored_msg.twist = copy.deepcopy(wheel_msg.twist)
+        anchored_msg.twist.twist.angular.z *= self.yaw_scale
 
         self.publisher.publish(anchored_msg)
 

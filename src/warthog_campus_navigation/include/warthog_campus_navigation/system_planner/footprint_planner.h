@@ -1,6 +1,7 @@
 #pragma once
 // ROS free glue between localPlanner's scoring loop and the footprint checker.
 #include <warthog_campus_navigation/system_planner/footprint_collision.h>
+#include <warthog_campus_navigation/system_planner/moving_obstacles.h>
 #include <functional>
 
 namespace local_planner {
@@ -19,6 +20,14 @@ class FootprintPlanner {
   // the robot steers back in time: it keeps turning long after the command ends.
   double direct_angle = 0, direct_turn = 1.0, direct_damping = 0;
   TrajectoryLibrary library;
+
+  // Moving obstacles, relative to the body centre now. Every path is compared
+  // with where they will be when the robot gets there, for mover_horizon s.
+  // This only lowers the score of a path: it never leaves the robot without one.
+  std::vector<MovingObstacle> movers;
+  double mover_speed = 1.0, mover_horizon = 7.0;
+  double mover_clearance = 0.6;   // m wanted, on top of the growing uncertainty
+  double mover_side = 0;          // > 0: left was chosen last, < 0: right
 
   struct Stats {
     int candidates = 0, prefilter_rejected = 0, footprint_rejected = 0, valid = 0;
@@ -101,6 +110,7 @@ class FootprintPlanner {
         double score = q.score(rot, id);
         if (use_clearance) score *= clearanceFactor(clearance, footprint.margin,
                                                     preferred_clearance, clearance_weight);
+        if (!movers.empty() && score > 0) score *= moverFactor(path, c, s, angle, reverse[g]);
         if (score > 0) group_score[kGroups*rot + g] += score;
       }
     }
@@ -112,7 +122,11 @@ class FootprintPlanner {
     for (int i : order) {
       Result r;
       r.rotation = i/kGroups; r.group = i%kGroups;
-      if (confirm(q, crop, &r)) return r;
+      if (confirm(q, crop, &r)) {
+        if (movers.empty()) mover_side = 0;
+        else if (std::fabs(r.path.back().y) > 0.15) mover_side = r.path.back().y;
+        return r;
+      }
       ++stats.groups_rejected;
     }
     return result;
@@ -131,11 +145,44 @@ class FootprintPlanner {
     return out;
   }
 
+  // Smallest clearance to the moving obstacles while driving a path. at(r):
+  // pose of the path r metres from its start. Far away is quickly done: the gap
+  // closes no faster than both move, plus the corners of a turning body.
+  template <typename F> double moverGap(F at, bool reverse, double enough) const {
+    double best = enough;
+    for (const auto& o : movers) {
+      const double margin = moverMargin(o, footprint, reverse);
+      if (margin < 0) continue;
+      const double closing = 2.0*mover_speed + std::hypot(o.vx, o.vy) + 0.1;
+      for (double t = 0.1; t <= mover_horizon && best > 0;) {
+        const Point2 there{static_cast<float>(o.x + o.vx*t), static_cast<float>(o.y + o.vy*t)};
+        const double gap = pointClearance(there, makeSample(at(mover_speed*t)), footprint) - o.radius - std::min(margin, 0.10 + 0.06*t);
+        t += std::max(0.1, (gap - best)/closing);
+        best = std::min(best, gap);
+      }
+    }
+    return best;
+  }
+
  private:
   static size_t cropEnd(const std::vector<Sample>& p, size_t limit, double crop) {
     size_t n = 0;
     while (n < limit && p[n].r <= crop) ++n;
     return std::min(limit, n + 1);  // one beyond: covers the cropped end point
+  }
+  double moverFactor(const std::vector<Sample>& path, double c, double s, double angle, bool reverse) const {
+    size_t i = 0;
+    const double gap = moverGap([&](double r) {
+      while (i > 0 && path[i].r > r) i = 0;
+      while (i + 1 < path.size() && path[i].r < r) ++i;
+      const Sample a = placeSample(path[i], c, s, angle, reverse);
+      const double beyond = (reverse ? -1 : 1)*std::max(0.0, r - path[i].r);  // straight on after its end
+      return Pose2{a.x + beyond*a.c, a.y + beyond*a.s, a.yaw};
+    }, reverse, mover_clearance);
+    double factor = gap <= 0 ? 0.01 : 0.1 + 0.9*gap/mover_clearance;
+    // Not from one side to the other and back: the robot turns too slowly for it.
+    if (mover_side*(s*path.back().x + c*path.back().y) < 0) factor *= 0.4;
+    return factor;
   }
   double lookDirection(const std::vector<Sample>& p, size_t limit, double crop) const {
     size_t i = 0;
@@ -190,6 +237,10 @@ class FootprintPlanner {
     if (field_.firstCollision(samples, 0, samples.size(), footprint, footprint.margin) >= 0) return false;
     for (const auto& a : samples)
       if (field_.clearance(a, footprint, preferred_clearance) < preferred_clearance - 1e-6) return false;
+    if (!movers.empty()) {
+      const double yaw = r->path.back().yaw;
+      if (moverGap([&](double d) { return Pose2{sign*d*std::cos(yaw), sign*d*std::sin(yaw), yaw}; }, reverse, 1.0) < 0.3) return false;
+    }
     r->direct = true;
     r->rotation = static_cast<int>(std::lround(q.goal_direction*18/M_PI + 18)) % 36;
     r->group = 3;  // nearest straight group, for the caller's bookkeeping only

@@ -6993,6 +6993,19 @@ campusTerrainAnalysis/fast:
 .PHONY : campusTerrainAnalysis/fast
 
 #=============================================================================
+# Target rules for targets named run_tests_warthog_campus_navigation_gtest_moving_obstacles_test
+
+# Build rule for target.
+run_tests_warthog_campus_navigation_gtest_moving_obstacles_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 run_tests_warthog_campus_navigation_gtest_moving_obstacles_test
+.PHONY : run_tests_warthog_campus_navigation_gtest_moving_obstacles_test
+
+# fast build rule for target.
+run_tests_warthog_campus_navigation_gtest_moving_obstacles_test/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/build.make warthog_campus_navigation/CMakeFiles/run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/build
+.PHONY : run_tests_warthog_campus_navigation_gtest_moving_obstacles_test/fast
+
+#=============================================================================
 # Target rules for targets named clean_test_results_warthog_campus_navigation
 
 # Build rule for target.
@@ -7149,6 +7162,45 @@ pcl_ros_gencfg/fast:
 .PHONY : pcl_ros_gencfg/fast
 
 #=============================================================================
+# Target rules for targets named _run_tests_warthog_campus_navigation_gtest_moving_obstacles_test
+
+# Build rule for target.
+_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_warthog_campus_navigation_gtest_moving_obstacles_test
+.PHONY : _run_tests_warthog_campus_navigation_gtest_moving_obstacles_test
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_moving_obstacles_test.dir/build
+.PHONY : _run_tests_warthog_campus_navigation_gtest_moving_obstacles_test/fast
+
+#=============================================================================
+# Target rules for targets named movingObstacleTracker
+
+# Build rule for target.
+movingObstacleTracker: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 movingObstacleTracker
+.PHONY : movingObstacleTracker
+
+# fast build rule for target.
+movingObstacleTracker/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/build.make warthog_campus_navigation/CMakeFiles/movingObstacleTracker.dir/build
+.PHONY : movingObstacleTracker/fast
+
+#=============================================================================
+# Target rules for targets named _run_tests_warthog_campus_navigation_gtest
+
+# Build rule for target.
+_run_tests_warthog_campus_navigation_gtest: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_warthog_campus_navigation_gtest
+.PHONY : _run_tests_warthog_campus_navigation_gtest
+
+# fast build rule for target.
+_run_tests_warthog_campus_navigation_gtest/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build
+.PHONY : _run_tests_warthog_campus_navigation_gtest/fast
+
+#=============================================================================
 # Target rules for targets named pcl_msgs_generate_messages_nodejs
 
 # Build rule for target.
@@ -7214,19 +7266,6 @@ run_tests_warthog_campus_navigation_gtest/fast:
 .PHONY : run_tests_warthog_campus_navigation_gtest/fast
 
 #=============================================================================
-# Target rules for targets named _run_tests_warthog_campus_navigation_gtest
-
-# Build rule for target.
-_run_tests_warthog_campus_navigation_gtest: cmake_check_build_system
-	$(MAKE) -f CMakeFiles/Makefile2 _run_tests_warthog_campus_navigation_gtest
-.PHONY : _run_tests_warthog_campus_navigation_gtest
-
-# fast build rule for target.
-_run_tests_warthog_campus_navigation_gtest/fast:
-	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest.dir/build
-.PHONY : _run_tests_warthog_campus_navigation_gtest/fast
-
-#=============================================================================
 # Target rules for targets named run_tests_warthog_campus_navigation_gtest_campus_core_test
 
 # Build rule for target.
@@ -7277,6 +7316,19 @@ _run_tests_warthog_campus_navigation_gtest_campus_core_test: cmake_check_build_s
 _run_tests_warthog_campus_navigation_gtest_campus_core_test/fast:
 	$(MAKE) -f warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build.make warthog_campus_navigation/CMakeFiles/_run_tests_warthog_campus_navigation_gtest_campus_core_test.dir/build
 .PHONY : _run_tests_warthog_campus_navigation_gtest_campus_core_test/fast
+
+#=============================================================================
+# Target rules for targets named moving_obstacles_test
+
+# Build rule for target.
+moving_obstacles_test: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 moving_obstacles_test
+.PHONY : moving_obstacles_test
+
+# fast build rule for target.
+moving_obstacles_test/fast:
+	$(MAKE) -f warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/build.make warthog_campus_navigation/CMakeFiles/moving_obstacles_test.dir/build
+.PHONY : moving_obstacles_test/fast
 
 #=============================================================================
 # Target rules for targets named run_tests_warthog_control
@@ -8999,6 +9051,7 @@ help:
 	@echo "... systemLocalPlanner"
 	@echo "... warthog_campus_core"
 	@echo "... campusTerrainAnalysis"
+	@echo "... run_tests_warthog_campus_navigation_gtest_moving_obstacles_test"
 	@echo "... clean_test_results_warthog_campus_navigation"
 	@echo "... system_footprint_test"
 	@echo "... warthog_campus_plugins"
@@ -9011,16 +9064,19 @@ help:
 	@echo "... pcl_msgs_generate_messages_eus"
 	@echo "... _run_tests_warthog_campus_navigation"
 	@echo "... pcl_ros_gencfg"
+	@echo "... _run_tests_warthog_campus_navigation_gtest_moving_obstacles_test"
+	@echo "... movingObstacleTracker"
+	@echo "... _run_tests_warthog_campus_navigation_gtest"
 	@echo "... pcl_msgs_generate_messages_nodejs"
 	@echo "... campus_core_test"
 	@echo "... run_tests_warthog_campus_navigation"
 	@echo "... campusSensorInterface"
 	@echo "... run_tests_warthog_campus_navigation_gtest"
-	@echo "... _run_tests_warthog_campus_navigation_gtest"
 	@echo "... run_tests_warthog_campus_navigation_gtest_campus_core_test"
 	@echo "... systemPathFollower"
 	@echo "... run_tests_warthog_campus_navigation_gtest_system_footprint_test"
 	@echo "... _run_tests_warthog_campus_navigation_gtest_campus_core_test"
+	@echo "... moving_obstacles_test"
 	@echo "... run_tests_warthog_control"
 	@echo "... _run_tests_warthog_control"
 	@echo "... _run_tests_warthog_control_roslaunch-check"

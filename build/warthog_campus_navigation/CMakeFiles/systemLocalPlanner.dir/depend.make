@@ -3,6 +3,7 @@
 
 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/system_planner/footprint_collision.h
 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/system_planner/footprint_planner.h
+warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/system_planner/moving_obstacles.h
 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/include/warthog_campus_navigation/system_planner/obstacle_memory.h
 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /home/cuong/warthog/src/warthog_campus_navigation/src/vendor/localPlanner.cpp
 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /opt/ros/noetic/include/geometry_msgs/Point.h
@@ -99,6 +100,8 @@ warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlan
 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /opt/ros/noetic/include/sensor_msgs/Joy.h
 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /opt/ros/noetic/include/sensor_msgs/PointCloud2.h
 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /opt/ros/noetic/include/sensor_msgs/PointField.h
+warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /opt/ros/noetic/include/sensor_msgs/impl/point_cloud2_iterator.h
+warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /opt/ros/noetic/include/sensor_msgs/point_cloud2_iterator.h
 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /opt/ros/noetic/include/std_msgs/Bool.h
 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /opt/ros/noetic/include/std_msgs/ColorRGBA.h
 warthog_campus_navigation/CMakeFiles/systemLocalPlanner.dir/src/vendor/localPlanner.cpp.o: /opt/ros/noetic/include/std_msgs/Float32.h
